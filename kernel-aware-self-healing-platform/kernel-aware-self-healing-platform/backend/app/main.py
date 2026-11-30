@@ -10,6 +10,7 @@ from fastapi.middleware.cors import CORSMiddleware
 
 from database.connection import engine
 from models.incidents import Incident
+from models.network_interfaces import NetworkInterface
 
 from routers.users import router as users_router
 from routers.health import router as health_router
@@ -55,6 +56,7 @@ def ensure_incidents_table():
     # Create only the Incident table.
     # Avoid creating unrelated tables through Base.metadata.create_all().
     Incident.__table__.create(bind=engine, checkfirst=True)
+    NetworkInterface.__table__.create(bind=engine, checkfirst=True)
 
 
 app.add_middleware(
