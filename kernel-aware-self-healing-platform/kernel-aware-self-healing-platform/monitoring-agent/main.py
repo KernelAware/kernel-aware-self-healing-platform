@@ -22,6 +22,8 @@ from collectors.network_details.network_interface_discovery import (
     get_network_interface_inventory,
 )
 
+from sender.promethes_sender.exporter_network import update_packet_loss_metrics
+
 import logging
 import threading
 import time
@@ -92,6 +94,7 @@ def collect_metrics():
     start_collector("memory", update_memory_metrics, 5)
     start_collector("disk", update_disk_metrics, 5)
     start_collector("network", update_network_metrics, 5)
+    start_collector("packet_loss", update_packet_loss_metrics, 60)
 
     #start_collector("logs", update_logs_metrics, 60)
 
