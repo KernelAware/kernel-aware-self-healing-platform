@@ -1,11 +1,52 @@
-import React from 'react'
+import React, { useEffect, useState } from 'react'
 import { Download, RefreshCw, Radio, Wifi, WifiOff } from 'lucide-react'
 import { PageHeader, ActionButton, Panel, PanelHeader, StatusBadge } from '@/components/kit'
 import NetworkSpeedDisplay from '@/components/network/NetworkSpeedDisplay'
 import NetworkTrafficGraph from '@/components/network/NetworkTrafficGraph'
 import ConnectionsTable from '@/components/network/ConnectionsTable'
+import { getNetworkInterfaces } from '@/services/api'
 
 export default function NetworkPage() {
+  const [networkInterfaces, setNetworkInterfaces] = useState([])
+  const [loading, setLoading] = useState(true)
+  const [error, setError] = useState('')
+
+  useEffect(() => {
+    let isMounted = true
+
+    async function loadNetworkInterfaces() {
+      try {
+        setLoading(true)
+        setError('')
+
+        const response = await getNetworkInterfaces()
+
+        if (isMounted) {
+          setNetworkInterfaces(
+            Array.isArray(response?.network_interfaces)
+              ? response.network_interfaces
+              : []
+          )
+        }
+
+      } catch (err) {
+        if (isMounted) {
+          setError(err.message || 'Failed to load network interfaces')
+        }
+
+      } finally {
+        if (isMounted) {
+          setLoading(false)
+        }
+      }
+    }
+
+    loadNetworkInterfaces()
+
+    return () => {
+      isMounted = false
+    }
+  }, [])
   return (
     <>
       <PageHeader
@@ -29,31 +70,114 @@ export default function NetworkPage() {
           {/* Left Panel takes 1 column */}
           <Panel>
             <PanelHeader title="Interface Diagnostics" icon={Radio} />
-            <div className="flex flex-col gap-3 p-4 pt-0">
-              <div className="rounded-md border border-primary/30 bg-primary/5 p-3">
-                <div className="flex items-center gap-2 font-mono text-sm">
-                  <Wifi className="size-4 text-primary" />
-                  <span className="text-primary">eth0</span>
-                  <StatusBadge tone="success">Connected</StatusBadge>
-                  <span className="ml-auto text-muted-foreground">10.0.42.15</span>
+
+            <div className="flex max-h-96 flex-col gap-3 overflow-y-auto p-4 pt-0">
+
+              {loading && (
+                <p className="py-4 text-center text-sm text-muted-foreground">
+                  Loading network interfaces...
+                </p>
+              )}
+
+              {!loading && error && (
+                <div className="rounded-md border border-destructive/30 bg-destructive/5 p-3">
+                  <p className="text-sm text-destructive">
+                    {error}
+                  </p>
                 </div>
-                <div className="mt-3 grid grid-cols-2 gap-2 font-mono text-[11px]">
-                  <span className="text-muted-foreground">ERRORS <span className="text-foreground">0 TX / 0 RX</span></span>
-                  <span className="text-muted-foreground">DROPS <span className="text-warning">12 RX</span></span>
-                </div>
-              </div>
-              <div className="rounded-md border border-border bg-secondary/30 p-3">
-                <div className="flex items-center gap-2 font-mono text-sm">
-                  <WifiOff className="size-4 text-muted-foreground" />
-                  <span className="text-foreground/70">wlan0</span>
-                  <StatusBadge tone="muted">Idle</StatusBadge>
-                  <span className="ml-auto text-muted-foreground">Disconnected</span>
-                </div>
-                <div className="mt-3 grid grid-cols-2 gap-2 font-mono text-[11px] text-muted-foreground">
-                  <span>ERRORS --</span>
-                  <span>DROPS --</span>
-                </div>
-              </div>
+              )}
+
+              {!loading && !error && networkInterfaces.length === 0 && (
+                <p className="py-4 text-center text-sm text-muted-foreground">
+                  No network interfaces found for this system.
+                </p>
+              )}
+
+              {!loading && !error && networkInterfaces.map((networkInterface) => {
+                const status = String(
+                  networkInterface.operational_status || 'UNKNOWN'
+                ).toUpperCase()
+
+                const isUp = status === 'UP'
+                const isDown = status === 'DOWN'
+
+                const isWifi =
+                  networkInterface.interface_type === 'Wi-Fi'
+
+                const InterfaceIcon = isWifi
+                  ? (isUp ? Wifi : WifiOff)
+                  : Radio
+
+                return (
+                  <div
+                    key={networkInterface.id}
+                    className={`rounded-md border border-l-4 p-3 transition-colors ${
+                      isUp
+                        ? 'border-emerald-500/40 border-l-emerald-500 bg-emerald-500/5'
+                        : isDown
+                          ? 'border-rose-500/40 border-l-rose-500 bg-rose-500/5'
+                          : 'border-border border-l-muted-foreground bg-secondary/30'
+                    }`}
+                  >
+                    <div className="flex min-w-0 items-center gap-2 font-mono text-sm">
+                      <InterfaceIcon
+                        className={`size-4 shrink-0 ${
+                          isUp
+                            ? 'text-primary'
+                            : 'text-muted-foreground'
+                        }`}
+                      />
+
+                      <div className="flex min-w-0 flex-col">
+                        <span className="truncate font-medium">
+                          {networkInterface.interface_name}
+                        </span>
+
+                        <span className="text-xs text-muted-foreground">
+                          {networkInterface.interface_type || 'Unknown'}
+                        </span>
+                      </div>
+
+                      <div className="ml-auto shrink-0">
+                        <span
+                          className={`rounded-md border px-2 py-1 text-[10px] font-semibold tracking-wide ${
+                            isUp
+                              ? 'border-emerald-500/40 bg-emerald-500/15 text-emerald-400'
+                              : isDown
+                                ? 'border-rose-500/40 bg-rose-500/15 text-rose-400'
+                                : 'border-border bg-secondary text-muted-foreground'
+                          }`}
+                        >
+                          {status}
+                        </span>
+                      </div>
+                    </div>
+
+                    <div className="mt-3 grid grid-cols-1 gap-2 font-mono text-[11px]">
+                      <div className="flex justify-between gap-2">
+                        <span className="text-muted-foreground">
+                          IP ADDRESS
+                        </span>
+
+                        <span className="break-all text-foreground text-right">
+                          {networkInterface.ip_address || 'Not assigned'}
+                        </span>
+                      </div>
+
+                      <div className="flex justify-between gap-2">
+                        <span className="text-muted-foreground">
+                          MAC ADDRESS
+                        </span>
+
+                        <span className="break-all text-foreground text-right">
+                          {networkInterface.mac_address || 'Unavailable'}
+                        </span>
+                      </div>
+                    </div>
+                  </div>
+                )
+              })}
+
             </div>
           </Panel>
 

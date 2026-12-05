@@ -4,19 +4,18 @@
   "metadata": {
     "name": "ad2vwcg",
     "namespace": "default",
-    "uid": "f4bcdace-f1c4-48dc-b291-eac2a9d2d048",
-    "resourceVersion": "1785146393219013",
-    "generation": 32,
-    "creationTimestamp": "2026-07-22T07:25:18Z",
+    "uid": "a848ed4f-0a7a-4708-9b3d-e7470fc9e0c7",
+    "resourceVersion": "1796292708781980",
+    "generation": 9,
+    "creationTimestamp": "2026-11-15T11:53:35Z",
     "labels": {
-      "grafana.app/deprecatedInternalID": "3670699279736832"
+      "grafana.app/deprecatedInternalID": "739212030701568"
     },
     "annotations": {
-      "grafana.app/createdBy": "user:dfsuu3di9p3pcc",
-      "grafana.app/folder": "",
-      "grafana.app/saved-from-ui": "Grafana v13.1.1 (a9cee6e172)",
-      "grafana.app/updatedBy": "user:dfsuu3di9p3pcc",
-      "grafana.app/updatedTimestamp": "2026-07-27T09:59:53Z"
+      "grafana.app/createdBy": "user:ag4d7eubp9gcge",
+      "grafana.app/saved-from-ui": "Grafana v13.3.1 (da3aa3ff57)",
+      "grafana.app/updatedBy": "user:ag4d7eubp9gcge",
+      "grafana.app/updatedTimestamp": "2026-12-03T10:11:48Z"
     }
   },
   "spec": {
@@ -61,10 +60,10 @@
                   "spec": {
                     "query": {
                       "kind": "DataQuery",
-                      "group": "prometheus",
+                      "group": "datasource",
                       "version": "v0",
                       "datasource": {
-                        "name": "dfsuu81xa8m4gd"
+                        "name": "grafana"
                       },
                       "spec": {
                         "editorMode": "builder",
@@ -85,7 +84,7 @@
           "vizConfig": {
             "kind": "VizConfig",
             "group": "stat",
-            "version": "13.1.1",
+            "version": "13.3.1",
             "spec": {
               "options": {
                 "colorMode": "value",
@@ -143,10 +142,10 @@
                   "spec": {
                     "query": {
                       "kind": "DataQuery",
-                      "group": "prometheus",
+                      "group": "datasource",
                       "version": "v0",
                       "datasource": {
-                        "name": "dfsuu81xa8m4gd"
+                        "name": "grafana"
                       },
                       "spec": {
                         "editorMode": "builder",
@@ -167,7 +166,7 @@
           "vizConfig": {
             "kind": "VizConfig",
             "group": "stat",
-            "version": "13.1.1",
+            "version": "13.3.1",
             "spec": {
               "options": {
                 "colorMode": "value",
@@ -225,10 +224,10 @@
                   "spec": {
                     "query": {
                       "kind": "DataQuery",
-                      "group": "prometheus",
+                      "group": "datasource",
                       "version": "v0",
                       "datasource": {
-                        "name": "dfsuu81xa8m4gd"
+                        "name": "grafana"
                       },
                       "spec": {
                         "editorMode": "builder",
@@ -249,7 +248,7 @@
           "vizConfig": {
             "kind": "VizConfig",
             "group": "stat",
-            "version": "13.1.1",
+            "version": "13.3.1",
             "spec": {
               "options": {
                 "colorMode": "value",
@@ -310,10 +309,10 @@
                   "spec": {
                     "query": {
                       "kind": "DataQuery",
-                      "group": "prometheus",
+                      "group": "datasource",
                       "version": "v0",
                       "datasource": {
-                        "name": "dfsuu81xa8m4gd"
+                        "name": "grafana"
                       },
                       "spec": {
                         "editorMode": "code",
@@ -334,7 +333,7 @@
           "vizConfig": {
             "kind": "VizConfig",
             "group": "stat",
-            "version": "13.1.1",
+            "version": "13.3.1",
             "spec": {
               "options": {
                 "colorMode": "value",
@@ -396,10 +395,10 @@
                   "spec": {
                     "query": {
                       "kind": "DataQuery",
-                      "group": "prometheus",
+                      "group": "datasource",
                       "version": "v0",
                       "datasource": {
-                        "name": "dfsuu81xa8m4gd"
+                        "name": "grafana"
                       },
                       "spec": {
                         "editorMode": "code",
@@ -418,10 +417,10 @@
                   "spec": {
                     "query": {
                       "kind": "DataQuery",
-                      "group": "prometheus",
+                      "group": "datasource",
                       "version": "v0",
                       "datasource": {
-                        "name": "dfsuu81xa8m4gd"
+                        "name": "grafana"
                       },
                       "spec": {
                         "editorMode": "builder",
@@ -443,7 +442,7 @@
           "vizConfig": {
             "kind": "VizConfig",
             "group": "timeseries",
-            "version": "13.1.1",
+            "version": "13.3.1",
             "spec": {
               "options": {
                 "annotations": {
@@ -545,12 +544,12 @@
                       "group": "prometheus",
                       "version": "v0",
                       "datasource": {
-                        "name": "dfsuu81xa8m4gd"
+                        "name": "eg64mhsiur3eof"
                       },
                       "spec": {
                         "editorMode": "code",
                         "exemplar": false,
-                        "expr": "network_connection_info",
+                        "expr": "network_connection_info{system_id=\"3\"}",
                         "format": "table",
                         "instant": true,
                         "legendFormat": "__auto",
@@ -560,73 +559,39 @@
                     "refId": "A",
                     "hidden": false
                   }
-                },
-                {
-                  "kind": "PanelQuery",
-                  "spec": {
-                    "query": {
-                      "kind": "DataQuery",
-                      "group": "prometheus",
-                      "version": "v0",
-                      "datasource": {
-                        "name": "dfsuu81xa8m4gd"
-                      },
-                      "spec": {
-                        "editorMode": "code",
-                        "exemplar": false,
-                        "expr": "rate(network_process_network_rate_bytes_per_second[1m])",
-                        "format": "table",
-                        "instant": true,
-                        "legendFormat": "__auto",
-                        "range": false
-                      }
-                    },
-                    "refId": "B",
-                    "hidden": false
-                  }
                 }
               ],
               "transformations": [
-                {
-                  "kind": "Transformation",
-                  "group": "joinByField",
-                  "spec": {
-                    "options": {
-                      "byField": "connection",
-                      "mode": "outer"
-                    }
-                  }
-                },
                 {
                   "kind": "Transformation",
                   "group": "organize",
                   "spec": {
                     "options": {
                       "excludeByName": {
-                        "Time": false,
-                        "Value #A": true,
+                        "Time": true,
+                        "Value": true,
                         "__name__": true,
-                        "connection": false,
+                        "connection": true,
                         "instance": true,
-                        "job": true
+                        "job": true,
+                        "system_id": true
                       },
                       "includeByName": {},
                       "indexByName": {
-                        "Time": 0,
-                        "Value #A": 9,
-                        "__name__": 3,
-                        "connection": 1,
-                        "instance": 4,
-                        "ip": 5,
-                        "job": 6,
+                        "Time": 4,
+                        "Value": 10,
+                        "__name__": 5,
+                        "connection": 6,
+                        "instance": 7,
+                        "ip": 1,
+                        "job": 8,
                         "port": 2,
-                        "process": 7,
-                        "state": 8
+                        "process": 0,
+                        "state": 3,
+                        "system_id": 9
                       },
                       "renameByName": {
-                        "ip": "REMOTE IP",
-                        "job": "",
-                        "port": "PORT"
+                        "ip": "REMOTE IP"
                       }
                     }
                   }
@@ -638,13 +603,14 @@
           "vizConfig": {
             "kind": "VizConfig",
             "group": "table",
-            "version": "13.1.1",
+            "version": "13.3.1",
             "spec": {
               "options": {
                 "cellHeight": "sm",
                 "frameIndex": 0,
                 "showHeader": true,
-                "sortBy": []
+                "sortBy": [],
+                "zebraStriping": false
               },
               "fieldConfig": {
                 "defaults": {
@@ -837,6 +803,120 @@
             }
           }
         }
+      },
+      "panel-7": {
+        "kind": "Panel",
+        "spec": {
+          "id": 7,
+          "title": "Network Packet Loss",
+          "description": "",
+          "links": [],
+          "data": {
+            "kind": "QueryGroup",
+            "spec": {
+              "queries": [
+                {
+                  "kind": "PanelQuery",
+                  "spec": {
+                    "query": {
+                      "kind": "DataQuery",
+                      "group": "prometheus",
+                      "version": "v0",
+                      "datasource": {
+                        "name": "eg64mhsiur3eof"
+                      },
+                      "spec": {
+                        "editorMode": "code",
+                        "expr": "network_packet_loss_percent{system_id=\"3\"}",
+                        "legendFormat": "{{target_type}} - {{target}}",
+                        "range": true
+                      }
+                    },
+                    "refId": "A",
+                    "hidden": false
+                  }
+                }
+              ],
+              "transformations": [],
+              "queryOptions": {}
+            }
+          },
+          "vizConfig": {
+            "kind": "VizConfig",
+            "group": "timeseries",
+            "version": "13.3.1",
+            "spec": {
+              "options": {
+                "legend": {
+                  "calcs": [],
+                  "displayMode": "list",
+                  "placement": "bottom",
+                  "showLegend": true
+                },
+                "tooltip": {
+                  "hideZeros": false,
+                  "mode": "single",
+                  "sort": "none"
+                }
+              },
+              "fieldConfig": {
+                "defaults": {
+                  "thresholds": {
+                    "mode": "absolute",
+                    "steps": [
+                      {
+                        "value": 0,
+                        "color": "green"
+                      },
+                      {
+                        "value": 80,
+                        "color": "red"
+                      }
+                    ]
+                  },
+                  "color": {
+                    "mode": "palette-classic"
+                  },
+                  "custom": {
+                    "axisBorderShow": false,
+                    "axisCenteredZero": false,
+                    "axisColorMode": "text",
+                    "axisLabel": "",
+                    "axisPlacement": "auto",
+                    "barAlignment": 0,
+                    "barWidthFactor": 0.6,
+                    "drawStyle": "line",
+                    "fillOpacity": 0,
+                    "gradientMode": "none",
+                    "hideFrom": {
+                      "legend": false,
+                      "tooltip": false,
+                      "viz": false
+                    },
+                    "insertNulls": false,
+                    "lineInterpolation": "linear",
+                    "lineWidth": 1,
+                    "pointSize": 5,
+                    "scaleDistribution": {
+                      "type": "linear"
+                    },
+                    "showPoints": "auto",
+                    "showValues": false,
+                    "spanNulls": false,
+                    "stacking": {
+                      "group": "A",
+                      "mode": "none"
+                    },
+                    "thresholdsStyle": {
+                      "mode": "off"
+                    }
+                  }
+                },
+                "overrides": []
+              }
+            }
+          }
+        }
       }
     },
     "layout": {
@@ -918,6 +998,19 @@
               "element": {
                 "kind": "ElementReference",
                 "name": "panel-6"
+              }
+            }
+          },
+          {
+            "kind": "GridLayoutItem",
+            "spec": {
+              "x": 0,
+              "y": 24,
+              "width": 12,
+              "height": 8,
+              "element": {
+                "kind": "ElementReference",
+                "name": "panel-7"
               }
             }
           }
