@@ -18,6 +18,12 @@ from sender.backend_sender.send_backend import send_inventory
 
 from collectors.service_details.service_collector import get_services
 
+from collectors.network_details.network_interface_discovery import (
+    get_network_interface_inventory,
+)
+
+from sender.promethes_sender.exporter_network import update_packet_loss_metrics
+
 import logging
 import threading
 import time
@@ -88,6 +94,7 @@ def collect_metrics():
     start_collector("memory", update_memory_metrics, 5)
     start_collector("disk", update_disk_metrics, 5)
     start_collector("network", update_network_metrics, 5)
+    start_collector("packet_loss", update_packet_loss_metrics, 60)
 
     #start_collector("logs", update_logs_metrics, 60)
 
@@ -150,6 +157,37 @@ def collect_service_inventory():
 
 
 # --------------------------------------------------
+# NETWORK INTERFACE INVENTORY COLLECTION
+# --------------------------------------------------
+
+def collect_network_interface_inventory():
+
+    while True:
+
+        try:
+            interfaces = get_network_interface_inventory()
+
+            send_inventory(
+                system_id=SYSTEM_ID,
+                items=interfaces,
+                inventory_type="network_interfaces",
+            )
+
+            logger.info(
+                "Network interface inventory sent successfully. "
+                "Interfaces discovered: %s",
+                len(interfaces),
+            )
+
+        except Exception:
+            logger.exception(
+                "Network interface inventory collection failed"
+            )
+
+        time.sleep(30)
+
+
+# --------------------------------------------------
 # START BACKGROUND THREADS
 # --------------------------------------------------
 
@@ -171,6 +209,13 @@ threading.Thread(
     target=collect_service_inventory,
     daemon=True,
     name="service-inventory"
+).start()
+
+
+threading.Thread(
+    target=collect_network_interface_inventory,
+    daemon=True,
+    name="network-interface-inventory"
 ).start()
 
 

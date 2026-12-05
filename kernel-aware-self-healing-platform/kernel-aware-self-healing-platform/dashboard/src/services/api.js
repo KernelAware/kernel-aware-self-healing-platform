@@ -297,6 +297,27 @@ export async function getService(system_id = SYSTEM_ID) {
 }
 
 // --------------------------------------------------
+// Network Interface Inventory API
+// --------------------------------------------------
+
+export async function getNetworkInterfaces(system_id = SYSTEM_ID) {
+  const response = await fetch(
+      `${API_BASE_URL}/network_interfaces_inventory/${encodeURIComponent(system_id)}`,
+      {
+        method: "GET",
+        headers: {
+          "Content-Type": "application/json",
+        },
+      }
+  )
+
+  return handleResponse(
+      response,
+      "Failed to fetch network interface details."
+  )
+}
+
+// --------------------------------------------------
 // User Rules API
 // --------------------------------------------------
 
