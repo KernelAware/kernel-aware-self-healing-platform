@@ -17,7 +17,18 @@ export default function Step3({ form, setForm }) {
         {MONITOR_SOURCES.map(src => { const Icon = src.icon; const sel = form.monitorSource === src.id; return (
           <label key={src.id} onClick={() => setForm(f => {
               if (f.monitorSource === src.id) return f;
-              const base = { ...f, monitorSource: src.id };
+              const base = {
+                ...f,
+                monitorSource: src.id,
+                targets: [],
+                recovery: {
+                  required: f.recovery?.required ?? true,
+                  metric: [],
+                },
+                recoveryThreshold: "",
+                recoveryDuration: "",
+                condOperatorMetric: "",
+              };
               if (src.id === "network") {
                 return { ...base, metric: "", targetType: "", aggregation: "Average (60s)", condMetric: "Error Rate (errors/sec)", condThreshold: "", recoveryThreshold: "", condInterval: "Every 20 seconds", actionType: "alert" };
               } else if (src.id === "disk") {
@@ -45,7 +56,7 @@ export default function Step3({ form, setForm }) {
               } else if (src.id === "memory") {
                 return { ...base, metric: "system_memory_usage_percent", targetType: "Host", aggregation: "Latest", condMetric: "system_memory_usage_percent",condOperator: "Greater Than (>)", condThreshold: "",condDurationUnit: "Minutes", recoveryThreshold: "", condInterval: "Every 30 seconds", actionType: "alert", memoryCategory: "ram", memoryMetric: "system_memory_usage_percent" };
               } else if (src.id === "hardware") {
-                return { ...base, metric: "hardware_cpu_package_temperature_celsius", targetType: "Host", aggregation: "Average (Avg)", condMetric: "hardware_cpu_package_temperature_celsius", condThreshold: "", recoveryThreshold: "", condInterval: "Every 30 seconds", actionType: "alert", hardwareCategory: "CPU Temperature", hardwareMetric: "hardware_cpu_package_temperature_celsius" };
+                return { ...base, metric: "hardware_cpu_average_temperature_celsius", targetType: "Host", aggregation: "Average (Avg)", condMetric: "hardware_cpu_average_temperature_celsius", condOperator: "Greater Than (>)", condThreshold: "", condDuration: "", condDurationUnit: "Minutes", recoveryThreshold: "", condInterval: "Every 30 seconds", actionType: "alert", hardwareCategory: "CPU Temperature", hardwareMetric: "hardware_cpu_average_temperature_celsius" };
               } else if (src.id === "cpu") {
                 return { ...base, metric: "cpu_usage_percent", targetType: "host", condMetric: "cpu_usage_percent", condOperator: "Greater Than (>)", condThreshold: "", condDuration: "5", condDurationUnit: "Minutes", actionType: "create-incident" };
               }else if (src.id === "process"){

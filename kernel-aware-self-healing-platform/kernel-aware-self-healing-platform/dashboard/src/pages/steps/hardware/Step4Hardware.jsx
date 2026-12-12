@@ -1,4 +1,4 @@
-import { useState } from "react"
+import { useEffect, useState } from "react"
 import { Panel } from "@/components/kit"
 import { SelectBox } from "../wizardComponents"
 
@@ -60,22 +60,73 @@ const LABEL_OPTIONS = {
   device: ["/dev/sda", "/dev/sdb", "/dev/nvme0", "All"],
 }
 
+const SUPPORTED_HARDWARE_METRICS = new Set(
+  Object.values(CATEGORIES).flatMap(cat => Object.keys(cat.metrics))
+)
+
 export default function Step4Hardware({ form, setForm }) {
-  const [category, setCategory] = useState(form.hardwareCategory || "CPU Temperature")
-  const catData = CATEGORIES[category]
+  const initialCategory = CATEGORIES[form.hardwareCategory]
+    ? form.hardwareCategory
+    : "CPU Temperature"
+  const [category, setCategory] = useState(initialCategory)
+  const catData = CATEGORIES[category] || CATEGORIES["CPU Temperature"]
   const metricKeys = Object.keys(catData.metrics)
-  const selectedKey = catData.metrics[form.hardwareMetric] ? form.hardwareMetric : metricKeys[0]
+  const selectedKey =
+    SUPPORTED_HARDWARE_METRICS.has(form.hardwareMetric) && catData.metrics[form.hardwareMetric]
+      ? form.hardwareMetric
+      : metricKeys[0]
   const info = catData.metrics[selectedKey] || catData.metrics[metricKeys[0]]
   const hasLabels = info.labels.length > 0
 
+  useEffect(() => {
+    if (
+      form.hardwareCategory !== category ||
+      form.metric !== selectedKey ||
+      form.hardwareMetric !== selectedKey ||
+      form.condMetric !== selectedKey
+    ) {
+      setForm(f => ({
+        ...f,
+        hardwareCategory: category,
+        metric: selectedKey,
+        hardwareMetric: selectedKey,
+        condMetric: selectedKey,
+      }))
+    }
+  }, [
+    category,
+    selectedKey,
+    form.hardwareCategory,
+    form.metric,
+    form.hardwareMetric,
+    form.condMetric,
+    setForm,
+  ])
+
   const handleCategory = (v) => {
+    if (!CATEGORIES[v]) return
     setCategory(v)
     const firstKey = Object.keys(CATEGORIES[v].metrics)[0]
-    setForm(f => ({ ...f, hardwareCategory: v, hardwareMetric: firstKey, condMetric: firstKey }))
+    setForm(f => ({
+      ...f,
+      hardwareCategory: v,
+      metric: firstKey,
+      hardwareMetric: firstKey,
+      condMetric: firstKey,
+      ...(f.hardwareMetric !== firstKey ? { condThreshold: "" } : {}),
+    }))
   }
 
   const handleMetric = (v) => {
-    setForm(f => ({ ...f, hardwareMetric: v, condMetric: v }))
+    if (!SUPPORTED_HARDWARE_METRICS.has(v) || !catData.metrics[v]) return
+    setForm(f => ({
+      ...f,
+      hardwareCategory: category,
+      metric: v,
+      hardwareMetric: v,
+      condMetric: v,
+      ...(f.hardwareMetric !== v ? { condThreshold: "" } : {}),
+    }))
   }
 
   console.log(

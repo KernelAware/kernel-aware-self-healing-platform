@@ -132,20 +132,71 @@ function buildMemoryPayload(form) {
   };
 }
 
-// Hardware health rule mapper
-function buildHardwarePayload(form) {
-  // Preserve existing targets when already populated
-  if (
-    Array.isArray(form.targets) &&
-    form.targets.length > 0
-  ) {
-    return { ...form };
+const APPROVED_HARDWARE_METRICS = new Set([
+  "hardware_cpu_average_temperature_celsius",
+  "hardware_cpu_max_temperature_celsius",
+  "hardware_fan_speed_rpm",
+  "hardware_disk_temperature_celsius",
+  "hardware_disk_power_on_hours",
+]);
+
+function sanitizeHardwareRecovery(recovery) {
+  if (!recovery || typeof recovery !== "object") {
+    return {
+      required: false,
+      metric: [],
+    };
   }
 
+  const rawMetrics = Array.isArray(recovery.metric)
+    ? recovery.metric
+    : [];
+
+  const sanitizedMetrics = rawMetrics
+    .filter((entry) => {
+      if (!entry || typeof entry !== "object") return false;
+
+      const metric = String(entry.metric || "").trim();
+      const operator = String(entry.operator || "").trim();
+      const durationUnit = String(entry.durationUnit || "").trim();
+      const duration = toNumberOrNull(entry.duration);
+
+      return Boolean(
+        metric &&
+        operator &&
+        durationUnit &&
+        duration !== null &&
+        duration >= 0
+      );
+    })
+    .map((entry) => ({
+      ...entry,
+      metric: String(entry.metric).trim(),
+      operator: normalizeOperator(entry.operator),
+      threshold: toNumberOrNull(entry.threshold),
+      duration: toNumberOrNull(entry.duration),
+      durationUnit: String(entry.durationUnit).trim(),
+    }));
+
+  return {
+    ...recovery,
+    required: recovery.required,
+    metric: sanitizedMetrics,
+  };
+}
+
+// Hardware health rule mapper
+function buildHardwarePayload(form) {
   const metric =
     form.hardwareMetric ||
     form.condMetric ||
     form.metric;
+
+  if (!APPROVED_HARDWARE_METRICS.has(metric)) {
+    throw new Error(
+      `Unsupported hardware metric: ${metric || "none"}`
+    );
+  }
 
   const condition = buildCondition({
     metric,
@@ -159,6 +210,7 @@ function buildHardwarePayload(form) {
   return {
     ...form,
     actions: buildActions(form),
+    recovery: sanitizeHardwareRecovery(form.recovery),
     targets: [
       buildTarget({
         type: form.targetType || "Host",

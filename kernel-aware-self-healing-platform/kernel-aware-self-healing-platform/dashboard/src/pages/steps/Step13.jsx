@@ -893,8 +893,8 @@ export default function Step13({ form, onCancel ,setForm}) {
     try {
       let payload;
 
-      if (form.monitorSource === "memory") {
-        // Memory rules: build the backend-compatible payload
+      if (form.monitorSource === "memory" || form.monitorSource === "hardware") {
+        // Memory and Hardware rules: build the backend-compatible payload
         payload = buildRulePayload(form);
       } else if (form.monitorSource === "cpu") {
         // CPU rules: construct the expected backend payload
