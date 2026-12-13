@@ -16,7 +16,8 @@ const PROMETHEUS_URL = (
   "http://localhost:9090"
 ).replace(/\/+$/, "")
 
-const SYSTEM_ID = getConfiguredSystemId()
+// Resolve this lazily so the login page can render before dashboard bootstrap.
+const getSystemId = () => getConfiguredSystemId()
 
 // --------------------------------------------------
 // Common response handler
@@ -152,7 +153,7 @@ export async function queryPrometheusMetricNames() {
 // Incident Management API
 // --------------------------------------------------
 
-export async function getIncidents(systemId = SYSTEM_ID) {
+export async function getIncidents(systemId = getSystemId()) {
   const url = new URL(`${API_BASE_URL}/incidents`)
 
   if (systemId !== null && systemId !== undefined) {
@@ -174,7 +175,7 @@ export async function getIncidents(systemId = SYSTEM_ID) {
   return Array.isArray(json) ? json : []
 }
 
-export async function getOpenIncidents(systemId = SYSTEM_ID) {
+export async function getOpenIncidents(systemId = getSystemId()) {
   const url = new URL(`${API_BASE_URL}/incidents/open`)
 
   if (systemId !== null && systemId !== undefined) {
@@ -226,7 +227,7 @@ export async function triggerHealingAction(
   const actionPayload = {
     action: actionName || "restart_service",
     target: payload.target || "nginx",
-    system_id: Number(payload.system_id ?? SYSTEM_ID),
+    system_id: Number(payload.system_id ?? getSystemId()),
     category: payload.category || "system",
     pid: payload.pid ?? null,
 
@@ -258,7 +259,7 @@ export async function triggerHealingAction(
 // Process Inventory API
 // --------------------------------------------------
 
-export async function getProcess(system_id = SYSTEM_ID) {
+export async function getProcess(system_id = getSystemId()) {
   const response = await fetch(
     `${API_BASE_URL}/processes_inventory/${encodeURIComponent(system_id)}`,
     {
@@ -279,7 +280,7 @@ export async function getProcess(system_id = SYSTEM_ID) {
 // Service Inventory API
 // --------------------------------------------------
 
-export async function getService(system_id = SYSTEM_ID) {
+export async function getService(system_id = getSystemId()) {
   const response = await fetch(
     `${API_BASE_URL}/services_inventory/${encodeURIComponent(system_id)}`,
     {
@@ -300,7 +301,7 @@ export async function getService(system_id = SYSTEM_ID) {
 // Network Interface Inventory API
 // --------------------------------------------------
 
-export async function getNetworkInterfaces(system_id = SYSTEM_ID) {
+export async function getNetworkInterfaces(system_id = getSystemId()) {
   const response = await fetch(
       `${API_BASE_URL}/network_interfaces_inventory/${encodeURIComponent(system_id)}`,
       {
@@ -324,7 +325,7 @@ export async function getNetworkInterfaces(system_id = SYSTEM_ID) {
 export async function userRules(form) {
   const payload = {
     ...form,
-    system_id: form.system_id ?? SYSTEM_ID,
+    system_id: form.system_id ?? getSystemId(),
   }
 
   const response = await fetch(
@@ -344,7 +345,7 @@ export async function userRules(form) {
   )
 }
 
-export async function getUserRules(systemId = SYSTEM_ID) {
+export async function getUserRules(systemId = getSystemId()) {
   const url = new URL(`${API_BASE_URL}/get_user_rules`)
 
   url.searchParams.set("system_id", String(systemId))
