@@ -78,7 +78,7 @@ def _is_retryable_incident(incident: dict) -> bool:
     """Select pending monitoring events for the shared retry worker."""
     return (
         str(incident.get("monitor_type") or incident.get("incident_type") or "").lower()
-        in {"cpu", "memory", "disk", "process", "network", "service", "services", "health", "logs"}
+        in {"cpu", "memory", "disk", "hardware", "process", "network", "service", "services", "health", "logs"}
         and incident.get("_backend_pending_event") in {"opened", "resolved"}
         and (
             incident.get("_backend_pending_event") == "resolved"

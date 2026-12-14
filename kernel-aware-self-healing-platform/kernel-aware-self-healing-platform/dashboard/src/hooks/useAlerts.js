@@ -30,6 +30,7 @@ const USER_RULE_CATEGORIES = new Set([
   'cpu',
   'memory',
   'disk',
+  'hardware',
   'process',
   'network',
   'service',
