@@ -10,6 +10,7 @@ import IncidentsTable from '@/components/alerts/IncidentsTable'
 import { useAlerts } from '@/hooks/useAlerts'
 import { useIncidents } from '@/hooks/useIncidents'
 import { useIncidentDetails } from '@/hooks/alertDetails.js'
+import { useEBPFEvents } from '@/hooks/useEBPFEvents'
 
 export default function AlertsPage() {
   // Persisted incident history
@@ -41,6 +42,7 @@ export default function AlertsPage() {
   } = useIncidentDetails(liveIncidents, updateLiveIncident)
 
   const timeline = selectedIncident?.rootCause?.timeline || []
+  const ebpfTimeline = useEBPFEvents(selectedIncident)
 
   return (
     <>
@@ -85,6 +87,7 @@ export default function AlertsPage() {
           {/* Selected Incident Details */}
           <IncidentDetailView
             timeline={timeline}
+            ebpfTimeline={ebpfTimeline}
             selectedIncident={selectedIncident}
             approveIncident={approveIncident}
             rejectIncident={rejectIncident}

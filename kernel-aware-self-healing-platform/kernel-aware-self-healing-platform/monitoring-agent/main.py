@@ -32,10 +32,21 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from system_config import SYSTEM_ID
+from collectors.ebpf import EBPFManager
+from sender.backend_sender.send_ebpf_events import EBPFEventSender
+import os
 
 
 app = FastAPI()
 logger = logging.getLogger(__name__)
+ebpf_sender = EBPFEventSender(os.environ.get("KAISP_BACKEND_URL", "http://localhost:8000"))
+ebpf_stop = threading.Event()
+
+
+@app.on_event("shutdown")
+def stop_ebpf_collector():
+    ebpf_stop.set()
+    ebpf_sender.close()
 
 last_metrix = ""
 
@@ -102,6 +113,11 @@ def collect_metrics():
     start_collector("service", update_service_metrics, 30)
 
     start_collector("health", update_health_metrics, 60)
+
+
+def collect_ebpf():
+    ebpf_sender.start()
+    EBPFManager(SYSTEM_ID, ebpf_sender.submit, ebpf_stop).run()
 
 
 # --------------------------------------------------
@@ -195,6 +211,12 @@ threading.Thread(
     target=collect_metrics,
     daemon=True,
     name="metrics-manager"
+).start()
+
+threading.Thread(
+    target=collect_ebpf,
+    daemon=True,
+    name="ebpf-collector",
 ).start()
 
 
