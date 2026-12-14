@@ -6,12 +6,6 @@
   <component name="ChangeListManager">
     <list default="true" id="80a84349-3319-409f-8a10-f0aa2f6eb13e" name="Changes" comment="make heal engine can run user given automation scripts">
       <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/kernel-aware-self-healing-platform/kernel-aware-self-healing-platform/analytics-engine/incident_management/manager.py" beforeDir="false" afterPath="$PROJECT_DIR$/kernel-aware-self-healing-platform/kernel-aware-self-healing-platform/analytics-engine/incident_management/manager.py" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/kernel-aware-self-healing-platform/kernel-aware-self-healing-platform/backend/app/main.py" beforeDir="false" afterPath="$PROJECT_DIR$/kernel-aware-self-healing-platform/kernel-aware-self-healing-platform/backend/app/main.py" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/kernel-aware-self-healing-platform/kernel-aware-self-healing-platform/dashboard/src/components/alerts/IncidentDetailView.jsx" beforeDir="false" afterPath="$PROJECT_DIR$/kernel-aware-self-healing-platform/kernel-aware-self-healing-platform/dashboard/src/components/alerts/IncidentDetailView.jsx" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/kernel-aware-self-healing-platform/kernel-aware-self-healing-platform/dashboard/src/pages/AlertsPage.jsx" beforeDir="false" afterPath="$PROJECT_DIR$/kernel-aware-self-healing-platform/kernel-aware-self-healing-platform/dashboard/src/pages/AlertsPage.jsx" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/kernel-aware-self-healing-platform/kernel-aware-self-healing-platform/monitoring-agent/main.py" beforeDir="false" afterPath="$PROJECT_DIR$/kernel-aware-self-healing-platform/kernel-aware-self-healing-platform/monitoring-agent/main.py" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/kernel-aware-self-healing-platform/kernel-aware-self-healing-platform/monitoring-agent/requirements.txt" beforeDir="false" afterPath="$PROJECT_DIR$/kernel-aware-self-healing-platform/kernel-aware-self-healing-platform/monitoring-agent/requirements.txt" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
@@ -19,7 +13,7 @@
     <option name="LAST_RESOLUTION" value="IGNORE" />
   </component>
   <component name="EmbeddingIndexingInfo">
-    <option name="cachedIndexableFilesCount" value="400" />
+    <option name="cachedIndexableFilesCount" value="422" />
   </component>
   <component name="FileTemplateManagerImpl">
     <option name="RECENT_TEMPLATES">
@@ -56,61 +50,61 @@
   </component>
   <component name="NextEditCompletionFeaturesState">
     <decayedCancelled>
-      <entry key="MS100" value="0.0" />
-      <entry key="MS500" value="1.234133514200058E-115" />
-      <entry key="S2" value="9.156315974403403E-29" />
-      <entry key="S5" value="3.2572975064140336E-11" />
-      <entry key="S10" value="2.8165016185294044E-5" />
-      <entry key="S30" value="0.28113047911086675" />
-      <entry key="S60" value="2.851652554599756" />
-      <entry key="M2" value="9.484599563639897" />
-      <entry key="M5" value="25.614616170457825" />
-      <entry key="M10" value="43.02496814972001" />
-      <entry key="M15" value="52.93538130591008" />
-      <entry key="M30" value="67.583365934865" />
-      <entry key="H1" value="81.33602666089311" />
-      <entry key="H2" value="96.22067151673855" />
-      <entry key="H4" value="113.96913323485457" />
-      <entry key="D1" value="288.1577635479805" />
-      <entry key="W1" value="1806.5579533784548" />
+      <entry key="MS100" value="1.0" />
+      <entry key="MS500" value="1.000000000000005" />
+      <entry key="S2" value="1.0004626793846547" />
+      <entry key="S5" value="1.092349133897472" />
+      <entry key="S10" value="1.7414783342090001" />
+      <entry key="S30" value="5.305370340596962" />
+      <entry key="S60" value="9.367281865405397" />
+      <entry key="M2" value="16.644603727706247" />
+      <entry key="M5" value="33.76995500855722" />
+      <entry key="M10" value="52.24512969757761" />
+      <entry key="M15" value="62.89664350254033" />
+      <entry key="M30" value="78.67997596359194" />
+      <entry key="H1" value="93.2058499749646" />
+      <entry key="H2" value="108.56012893921732" />
+      <entry key="H4" value="126.58239399826793" />
+      <entry key="D1" value="301.0015758133087" />
+      <entry key="W1" value="1819.4214828128893" />
     </decayedCancelled>
     <decayedSelected>
-      <entry key="MS100" value="1.0000000000000047" />
-      <entry key="MS500" value="1.0013639438793627" />
-      <entry key="S2" value="1.1921759892434507" />
-      <entry key="S5" value="1.5169870327772834" />
-      <entry key="S10" value="1.7190181032333491" />
-      <entry key="S30" value="1.8958733309194433" />
-      <entry key="S60" value="1.9465058536107653" />
-      <entry key="M2" value="1.9728853239774793" />
-      <entry key="M5" value="1.9890647166156281" />
-      <entry key="M10" value="1.9954438870252673" />
-      <entry key="M15" value="2.0157587115744393" />
-      <entry key="M30" value="2.4129388153523594" />
-      <entry key="H1" value="4.032630652608807" />
-      <entry key="H2" value="7.856818938515553" />
-      <entry key="H4" value="16.417191110741182" />
-      <entry key="D1" value="89.16698094700071" />
-      <entry key="W1" value="310.42333025840395" />
+      <entry key="MS100" value="3.344435652173418E-198" />
+      <entry key="MS500" value="3.2022594694538975E-40" />
+      <entry key="S2" value="1.5942503205860436E-10" />
+      <entry key="S5" value="1.703995036278968E-4" />
+      <entry key="S10" value="0.018218964045369147" />
+      <entry key="S30" value="0.4164444324299703" />
+      <entry key="S60" value="0.9122830072311868" />
+      <entry key="M2" value="1.3506374199979396" />
+      <entry key="M5" value="1.7093212350097926" />
+      <entry key="M10" value="1.8498090797197484" />
+      <entry key="M15" value="1.9164469571140716" />
+      <entry key="M30" value="2.3527481399027663" />
+      <entry key="H1" value="3.9820160984481094" />
+      <entry key="H2" value="7.80735679744981" />
+      <entry key="H4" value="16.36543279171956" />
+      <entry key="D1" value="89.1200666356867" />
+      <entry key="W1" value="310.3999926931068" />
     </decayedSelected>
     <decayedShown>
-      <entry key="MS100" value="2.8871388144702026E-5" />
-      <entry key="MS500" value="0.12368668978555751" />
-      <entry key="S2" value="0.6828594353330574" />
-      <entry key="S5" value="1.1928639887825851" />
-      <entry key="S10" value="1.518445487529354" />
-      <entry key="S30" value="2.098440389612656" />
-      <entry key="S60" value="4.756818499778524" />
-      <entry key="M2" value="11.435895233446093" />
-      <entry key="M5" value="27.594426257581354" />
-      <entry key="M10" value="45.01546232015466" />
-      <entry key="M15" value="54.947673884003315" />
-      <entry key="M30" value="69.99400757959272" />
-      <entry key="H1" value="85.36647380480562" />
-      <entry key="H2" value="104.07503199464408" />
-      <entry key="H4" value="130.38337212664513" />
-      <entry key="D1" value="377.3210566777125" />
-      <entry key="W1" value="2116.9788913361003" />
+      <entry key="MS100" value="0.6029039138453802" />
+      <entry key="MS500" value="0.9037527267510909" />
+      <entry key="S2" value="0.9754784278860427" />
+      <entry key="S5" value="1.0822861558364005" />
+      <entry key="S10" value="1.7520447516230113" />
+      <entry key="S30" value="5.701944411574109" />
+      <entry key="S60" value="10.258559652211021" />
+      <entry key="M2" value="17.97951934731151" />
+      <entry key="M5" value="35.47090766631842" />
+      <entry key="M10" value="54.090135189967306" />
+      <entry key="M15" value="64.80964997595576" />
+      <entry key="M30" value="81.03041080510647" />
+      <entry key="H1" value="97.18567303382446" />
+      <entry key="H2" value="116.36502422903959" />
+      <entry key="H4" value="142.94487460241092" />
+      <entry key="D1" value="390.1179550240755" />
+      <entry key="W1" value="2129.8190831639054" />
     </decayedShown>
   </component>
   <component name="ProjectColorInfo">{
@@ -224,30 +218,6 @@
       <option name="presentableId" value="Default" />
       <updated>1782772395461</updated>
       <workItem from="1782772398402" duration="35000" />
-    </task>
-    <task id="LOCAL-00016" summary="make all relate to disply process and service on grfana and react dashboard">
-      <option name="closed" value="true" />
-      <created>1786720250906</created>
-      <option name="number" value="00016" />
-      <option name="presentableId" value="LOCAL-00016" />
-      <option name="project" value="LOCAL" />
-      <updated>1786720250907</updated>
-    </task>
-    <task id="LOCAL-00017" summary="make all relate to disply process and service on grfana and react dashboard">
-      <option name="closed" value="true" />
-      <created>1786736594839</created>
-      <option name="number" value="00017" />
-      <option name="presentableId" value="LOCAL-00017" />
-      <option name="project" value="LOCAL" />
-      <updated>1786736594839</updated>
-    </task>
-    <task id="LOCAL-00018" summary="make all relate to disply process and service on grfana and react dashboard">
-      <option name="closed" value="true" />
-      <created>1786782048804</created>
-      <option name="number" value="00018" />
-      <option name="presentableId" value="LOCAL-00018" />
-      <option name="project" value="LOCAL" />
-      <updated>1786782048804</updated>
     </task>
     <task id="LOCAL-00019" summary="make all relate to disply process and service on grfana and react dashboard">
       <option name="closed" value="true" />
@@ -617,7 +587,31 @@
       <option name="project" value="LOCAL" />
       <updated>1793716893394</updated>
     </task>
-    <option name="localTasksCounter" value="65" />
+    <task id="LOCAL-00065" summary="make heal engine can run user given automation scripts">
+      <option name="closed" value="true" />
+      <created>1797225847656</created>
+      <option name="number" value="00065" />
+      <option name="presentableId" value="LOCAL-00065" />
+      <option name="project" value="LOCAL" />
+      <updated>1797225847658</updated>
+    </task>
+    <task id="LOCAL-00066" summary="make heal engine can run user given automation scripts">
+      <option name="closed" value="true" />
+      <created>1797228605233</created>
+      <option name="number" value="00066" />
+      <option name="presentableId" value="LOCAL-00066" />
+      <option name="project" value="LOCAL" />
+      <updated>1797228605233</updated>
+    </task>
+    <task id="LOCAL-00067" summary="make heal engine can run user given automation scripts">
+      <option name="closed" value="true" />
+      <created>1797229143978</created>
+      <option name="number" value="00067" />
+      <option name="presentableId" value="LOCAL-00067" />
+      <option name="project" value="LOCAL" />
+      <updated>1797229143978</updated>
+    </task>
+    <option name="localTasksCounter" value="68" />
     <servers />
   </component>
   <component name="TypeScriptGeneratedFilesManager">
