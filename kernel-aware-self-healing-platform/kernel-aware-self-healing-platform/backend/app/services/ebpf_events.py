@@ -66,7 +66,7 @@ def retrieve_events(system_id: int, start_time: datetime, end_time: datetime, *,
             continue
         if pid is not None and event.get("pid") != pid and event.get("tgid") != pid:
             continue
-        if event_type and event.get("event_type") != event_type.upper():
+        if event_type and event.get("event_type") != event_type.lower():
             continue
         results.append(event)
         if len(results) >= limit:

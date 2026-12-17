@@ -37,9 +37,16 @@ from sender.backend_sender.send_ebpf_events import EBPFEventSender
 import os
 
 
+EBPF_BATCH_INTERVAL_SECONDS = 20
+
+
 app = FastAPI()
 logger = logging.getLogger(__name__)
-ebpf_sender = EBPFEventSender(os.environ.get("KAISP_BACKEND_URL", "http://localhost:8000"))
+ebpf_sender = EBPFEventSender(
+    os.environ.get("KAISP_BACKEND_URL", "http://localhost:8000"),
+    flush_seconds=EBPF_BATCH_INTERVAL_SECONDS,
+    batch_size=5000,
+)
 ebpf_stop = threading.Event()
 
 

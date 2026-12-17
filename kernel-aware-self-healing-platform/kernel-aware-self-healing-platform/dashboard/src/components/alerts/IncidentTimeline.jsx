@@ -54,7 +54,27 @@ const eventDescriptions = {
 
 function eventDescription(event) {
   if (event.event_details?.description) return event.event_details.description
-  return eventDescriptions[event.event_type] || "Kernel event detected."
+  return eventDescriptions[String(event.event_type || "").toUpperCase()] || "Kernel event detected."
+}
+
+function eventDate(timestamp) {
+  const value = Number(timestamp)
+  // The agent sends Unix seconds; older records may contain ISO timestamps.
+  return Number.isFinite(value) && value < 1e12 ? new Date(value * 1000) : new Date(timestamp)
+}
+
+function eventPayload(event) {
+  return {
+    pid: event.pid ?? null,
+    comm: event.comm ?? event.process_name ?? null,
+    device: event.device ?? null,
+    latency_ms: event.latency_ms ?? null,
+    severity: String(event.severity || "info").toLowerCase(),
+    source: event.source ?? "ebpf",
+    tgid: event.tgid ?? null,
+    service_name: event.service_name ?? null,
+    ...event.event_details,
+  }
 }
 
 export default function IncidentTimeline({ events, loading, error }) {
@@ -96,11 +116,11 @@ export default function IncidentTimeline({ events, loading, error }) {
 
       {!loading && !error && orderedEvents.length > 0 && (
         <div className="relative max-h-[520px] overflow-y-auto px-3 py-2 pr-2 [scrollbar-color:theme(colors.border)_transparent] [scrollbar-width:thin] [&::-webkit-scrollbar]:w-1.5 [&::-webkit-scrollbar-thumb]:rounded-full [&::-webkit-scrollbar-thumb]:bg-border [&::-webkit-scrollbar-track]:bg-transparent hover:[&::-webkit-scrollbar-thumb]:bg-muted-foreground/40">
-          <div className="absolute bottom-5 left-[25px] top-5 w-px bg-gradient-to-b from-violet-400/70 via-sky-400/60 to-emerald-400/30" aria-hidden="true" />
           <div className="relative">
             {orderedEvents.map((event, index) => {
               const isExpanded = expanded === event.event_id
-              const severity = event.severity || "INFO"
+              const severity = String(event.severity || "info").toUpperCase()
+              const comm = event.comm || event.process_name || event.service_name
               return (
                 <div key={event.event_id} className="group relative pl-9">
                   <div className={`absolute left-[8px] top-[18px] z-10 size-[10px] rounded-full ring-4 ring-card ${markerStyles[severity] || markerStyles.INFO}`} aria-hidden="true" />
@@ -113,16 +133,16 @@ export default function IncidentTimeline({ events, loading, error }) {
                       
                       <div className="min-w-0 flex-1">
                         <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
-                          <time className="font-mono text-[10px] tabular-nums text-muted-foreground">{new Date(event.timestamp).toLocaleTimeString([], { hour: "numeric", minute: "2-digit", second: "2-digit" })}</time>
+                          <time className="font-mono text-[10px] tabular-nums text-muted-foreground">{eventDate(event.timestamp).toLocaleTimeString([], { hour: "numeric", minute: "2-digit", second: "2-digit" })}</time>
                           <span className="text-xs font-semibold tracking-tight text-foreground">{event.event_type}</span>
                           <span className={`rounded border px-1.5 py-0.5 text-[9px] font-bold leading-none tracking-wider ${severityStyles[severity] || severityStyles.INFO}`}>{severity}</span>
                         </div>
-                        <p className="mt-1.5 truncate text-[11px] font-medium text-foreground/85">{event.process_name || event.service_name || "Kernel event"}{event.pid ? <span className="ml-2 font-mono text-[10px] text-muted-foreground">PID {event.pid}</span> : null}</p>
+                        <p className="mt-1.5 truncate text-[11px] font-medium text-foreground/85">{comm || "Kernel event"}{event.pid ? <span className="ml-2 font-mono text-[10px] text-muted-foreground">PID {event.pid}</span> : null}</p>
                         <p className="mt-0.5 line-clamp-2 text-[10px] leading-relaxed text-muted-foreground">{eventDescription(event)}</p>
                       </div>
                       <span className="mt-1 shrink-0 text-muted-foreground transition-colors group-hover:text-foreground">{isExpanded ? <ChevronDown size={14} /> : <ChevronRight size={14} />}</span>
                     </div>
-                    {isExpanded && <pre className="mt-3 max-h-40 overflow-auto rounded-md border border-border/60 bg-background/80 p-2.5 text-[10px] leading-relaxed text-muted-foreground">{JSON.stringify(event.event_details || {}, null, 2)}</pre>}
+                    {isExpanded && <pre className="mt-3 max-h-40 overflow-auto rounded-md border border-border/60 bg-background/80 p-2.5 text-[10px] leading-relaxed text-muted-foreground">{JSON.stringify(eventPayload(event), null, 2)}</pre>}
                   </button>
                   {index < orderedEvents.length - 1 && <div className="ml-3 border-b border-border/45" aria-hidden="true" />}
                 </div>
