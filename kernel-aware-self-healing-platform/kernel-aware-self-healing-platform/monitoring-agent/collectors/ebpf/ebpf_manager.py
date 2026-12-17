@@ -23,6 +23,12 @@ int trace_process_start(void *ctx) { u64 id = bpf_get_current_pid_tgid(); return
 int trace_process_exit(void *ctx) { u64 id = bpf_get_current_pid_tgid(); return emit(ctx, 2, id, id >> 32, 0); }
 int trace_process_exec(void *ctx) { u64 id = bpf_get_current_pid_tgid(); return emit(ctx, 3, id, id >> 32, 0); }
 int trace_sched_switch(void *ctx) { u64 id = bpf_get_current_pid_tgid(); return emit(ctx, 9, id, id >> 32, 0); }
+int trace_cpu_migration(void *ctx) { u64 id = bpf_get_current_pid_tgid(); return emit(ctx, 14, id, id >> 32, 0); }
+int trace_run_queue_latency(void *ctx) { u64 id = bpf_get_current_pid_tgid(); return emit(ctx, 15, id, id >> 32, 0); }
+int trace_cpu_time(void *ctx) { u64 id = bpf_get_current_pid_tgid(); return emit(ctx, 16, id, id >> 32, 0); }
+int trace_cpu_throttling(void *ctx) { u64 id = bpf_get_current_pid_tgid(); return emit(ctx, 17, id, id >> 32, 0); }
+int trace_interrupt(void *ctx) { u64 id = bpf_get_current_pid_tgid(); return emit(ctx, 18, id, id >> 32, 0); }
+int trace_softirq(void *ctx) { u64 id = bpf_get_current_pid_tgid(); return emit(ctx, 19, id, id >> 32, 0); }
 int trace_page_fault(void *ctx) { u64 id = bpf_get_current_pid_tgid(); return emit(ctx, 10, id, id >> 32, 0); }
 int trace_oom_kill(void *ctx) { u64 id = bpf_get_current_pid_tgid(); return emit(ctx, 4, id, id >> 32, 0); }
 int trace_signal_generate(void *ctx) { u64 id = bpf_get_current_pid_tgid(); return emit(ctx, 12, id, id >> 32, 0); }
@@ -71,6 +77,14 @@ class EBPFManager:
                 ("sched:sched_process_exit", "trace_process_exit"),
                 ("sched:sched_process_exec", "trace_process_exec"),
                 ("sched:sched_switch", "trace_sched_switch"),
+                # CPU scheduling and runtime signals.
+                ("sched:sched_stat_runtime", "trace_cpu_time"),
+                ("sched:sched_migrate_task", "trace_cpu_migration"),
+                ("sched:sched_wakeup", "trace_run_queue_latency"),
+                ("sched:sched_cfs_bandwidth_cfs_throttle", "trace_cpu_throttling"),
+                # Interrupt accounting signals.
+                ("irq:irq_handler_entry", "trace_interrupt"),
+                ("irq:softirq_entry", "trace_softirq"),
                 ("exceptions:page_fault_user", "trace_page_fault"),
                 ("oom:oom_kill", "trace_oom_kill"),
                 ("signal:signal_generate", "trace_signal_generate"),

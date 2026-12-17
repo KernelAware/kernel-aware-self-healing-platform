@@ -49,11 +49,71 @@ const eventDescriptions = {
   TCP_CONNECT: "New TCP connection established.",
   TCP_RESET: "TCP connection reset.",
   TCP_RETRANSMIT: "TCP packet retransmission detected.",
+
+  // CPU and performance events. Keep aliases here because collectors and
+  // metric exporters may use slightly different names for the same signal.
+  CPU_UTILIZATION: "CPU utilization changed.",
+  CPU_USAGE: "CPU utilization changed.",
+  CPU_SCHEDULING: "CPU scheduler activity detected.",
+  SCHEDULER: "CPU scheduler activity detected.",
+  CPU_MIGRATION: "A process migrated between CPUs.",
+  CPU_MIGRATIONS: "A process migrated between CPUs.",
+  PROCESS_MIGRATION: "A process migrated between CPUs.",
+  CPU_MIGRATE: "A process migrated between CPUs.",
+  RUN_QUEUE_LATENCY: "A task waited in the CPU run queue.",
+  RUNQUEUE_LATENCY: "A task waited in the CPU run queue.",
+  CPU_RUN_QUEUE_LATENCY: "A task waited in the CPU run queue.",
+  CONTEXT_SWITCH: "A CPU context switch was detected.",
+  CONTEXT_SWITCHES: "CPU context switches were detected.",
+  CPU_CONTEXT_SWITCH: "A CPU context switch was detected.",
+  CPU_CTX_SWITCHES: "CPU context switches were detected.",
+  CPU_THROTTLING: "CPU bandwidth or thermal throttling detected.",
+  CPU_THROTTLE: "CPU bandwidth or thermal throttling detected.",
+  THERMAL_THROTTLING: "CPU thermal throttling detected.",
+  CPU_BANDWIDTH_THROTTLING: "CPU bandwidth throttling detected.",
+  INTERRUPT: "A hardware or software interrupt was detected.",
+  INTERRUPTS: "Hardware or software interrupts were detected.",
+  HARDWARE_INTERRUPT: "A hardware interrupt was detected.",
+  HARDWARE_INTERRUPTS: "Hardware interrupts were detected.",
+  SOFTIRQ: "Deferred software interrupt processing detected.",
+  SOFTIRQS: "Deferred software interrupt processing detected.",
+  SOFT_INTERRUPT: "Deferred software interrupt processing detected.",
+  SOFT_INTERRUPTS: "Deferred software interrupt processing detected.",
+  CPU_TIME_PER_PROCESS: "CPU time consumed by a process was recorded.",
+  PROCESS_CPU_TIME: "CPU time consumed by a process was recorded.",
+  CPU_PROCESS_TIME: "CPU time consumed by a process was recorded.",
+}
+
+const cpuEventTypes = new Set([
+  "CPU_UTILIZATION", "CPU_USAGE", "CPU_SCHEDULING", "SCHEDULER",
+  "SCHED_SWITCH", "CPU_MIGRATION", "CPU_MIGRATIONS", "PROCESS_MIGRATION", "CPU_MIGRATE",
+  "RUN_QUEUE_LATENCY", "RUNQUEUE_LATENCY", "CPU_RUN_QUEUE_LATENCY",
+  "CONTEXT_SWITCH", "CONTEXT_SWITCHES", "CPU_CONTEXT_SWITCH", "CPU_CTX_SWITCHES",
+  "CPU_THROTTLING", "CPU_THROTTLE", "THERMAL_THROTTLING", "CPU_BANDWIDTH_THROTTLING",
+  "INTERRUPT", "INTERRUPTS", "HARDWARE_INTERRUPT", "HARDWARE_INTERRUPTS",
+  "SOFTIRQ", "SOFTIRQS", "SOFT_INTERRUPT", "SOFT_INTERRUPTS",
+  "CPU_TIME_PER_PROCESS", "PROCESS_CPU_TIME", "CPU_PROCESS_TIME",
+])
+
+function isCpuEvent(event) {
+  const type = String(event.event_type || "").toUpperCase()
+  const details = event.event_details || {}
+  const metric = String(details.metric || details.metric_name || "").toLowerCase()
+  return cpuEventTypes.has(type) || String(details.category || "").toLowerCase() === "cpu" || metric.startsWith("cpu_")
 }
 
 
 function eventDescription(event) {
   if (event.event_details?.description) return event.event_details.description
+  const metric = String(event.event_details?.metric || event.event_details?.metric_name || "").toLowerCase()
+  if (metric.includes("throttl")) return eventDescriptions.CPU_THROTTLING
+  if (metric.includes("soft_interrupt") || metric.includes("softirq")) return eventDescriptions.SOFTIRQ
+  if (metric.includes("interrupt")) return eventDescriptions.INTERRUPT
+  if (metric.includes("ctx_switch") || metric.includes("context_switch")) return eventDescriptions.CONTEXT_SWITCHES
+  if (metric.includes("run_queue") || metric.includes("runqueue")) return eventDescriptions.RUN_QUEUE_LATENCY
+  if (metric.includes("migration")) return eventDescriptions.CPU_MIGRATION
+  if (metric.includes("cpu") && metric.includes("time")) return eventDescriptions.PROCESS_CPU_TIME
+  if (metric.startsWith("cpu_")) return eventDescriptions.CPU_UTILIZATION
   return eventDescriptions[event.event_type] || "Kernel event detected."
 }
 
@@ -101,6 +161,7 @@ export default function IncidentTimeline({ events, loading, error }) {
             {orderedEvents.map((event, index) => {
               const isExpanded = expanded === event.event_id
               const severity = event.severity || "INFO"
+              const cpuEvent = isCpuEvent(event)
               return (
                 <div key={event.event_id} className="group relative pl-9">
                   <div className={`absolute left-[8px] top-[18px] z-10 size-[10px] rounded-full ring-4 ring-card ${markerStyles[severity] || markerStyles.INFO}`} aria-hidden="true" />
@@ -115,6 +176,7 @@ export default function IncidentTimeline({ events, loading, error }) {
                         <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
                           <time className="font-mono text-[10px] tabular-nums text-muted-foreground">{new Date(event.timestamp).toLocaleTimeString([], { hour: "numeric", minute: "2-digit", second: "2-digit" })}</time>
                           <span className="text-xs font-semibold tracking-tight text-foreground">{event.event_type}</span>
+                          {cpuEvent && <span className="flex items-center gap-1 rounded border border-violet-400/30 bg-violet-400/10 px-1.5 py-0.5 text-[9px] font-bold leading-none tracking-wider text-violet-300"><Cpu size={10} />CPU</span>}
                           <span className={`rounded border px-1.5 py-0.5 text-[9px] font-bold leading-none tracking-wider ${severityStyles[severity] || severityStyles.INFO}`}>{severity}</span>
                         </div>
                         <p className="mt-1.5 truncate text-[11px] font-medium text-foreground/85">{event.process_name || event.service_name || "Kernel event"}{event.pid ? <span className="ml-2 font-mono text-[10px] text-muted-foreground">PID {event.pid}</span> : null}</p>

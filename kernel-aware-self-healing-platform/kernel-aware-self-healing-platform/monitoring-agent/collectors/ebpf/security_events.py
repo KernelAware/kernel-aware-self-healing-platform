@@ -1,0 +1,14 @@
+"""Security and access event vocabulary for LSM and syscall collectors."""
+
+SECURITY_EVENT_TYPES = frozenset({
+    "UNAUTHORIZED_EXECUTION",
+    "PRIVILEGE_ESCALATION",
+    "ROOT_ACCESS",
+    "SENSITIVE_FILE_ACCESS",
+    "PERMISSION_CHANGE",
+    "CREDENTIAL_ACCESS",
+    "SUSPICIOUS_SYSCALL",
+    "CONTAINER_ESCAPE",
+    "NETWORK_ANOMALY",
+    "PROCESS_INJECTION",
+})

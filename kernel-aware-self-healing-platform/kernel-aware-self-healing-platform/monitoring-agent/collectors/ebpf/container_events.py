@@ -1,0 +1,14 @@
+"""Container, cgroup, and namespace event vocabulary."""
+
+CONTAINER_EVENT_TYPES = frozenset({
+    "CONTAINER_PROCESS",
+    "CONTAINER_CREATE",
+    "CONTAINER_TERMINATE",
+    "CONTAINER_CPU",
+    "CONTAINER_MEMORY",
+    "CONTAINER_NETWORK",
+    "CONTAINER_FILESYSTEM",
+    "CGROUP_EVENT",
+    "NAMESPACE_INFO",
+    "RESOURCE_THROTTLING",
+})
