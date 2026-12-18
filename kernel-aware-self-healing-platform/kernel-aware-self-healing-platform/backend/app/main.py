@@ -12,6 +12,8 @@ from database.connection import engine
 from models.incidents import Incident
 from models.network_interfaces import NetworkInterface
 from models.users import User
+from models.user_rules.systems import System
+from models.user_systems import UserSystem
 
 from routers.users import router as users_router
 from routers.health import router as health_router
@@ -22,6 +24,7 @@ from routers.alerts import router as alert_router
 from routers.monitoring import router as monitoring_router
 from routers.process_inventory import router as process_inventory
 from routers.ebpf import router as ebpf_router
+from routers.systems import router as systems_router
 
 app = FastAPI()
 
@@ -60,6 +63,8 @@ def ensure_incidents_table():
     Incident.__table__.create(bind=engine, checkfirst=True)
     NetworkInterface.__table__.create(bind=engine, checkfirst=True)
     User.__table__.create(bind=engine, checkfirst=True)
+    System.__table__.create(bind=engine, checkfirst=True)
+    UserSystem.__table__.create(bind=engine, checkfirst=True)
 
 
 app.add_middleware(
@@ -83,3 +88,4 @@ app.include_router(alert_router)
 app.include_router(monitoring_router)
 app.include_router(process_inventory)
 app.include_router(ebpf_router)
+app.include_router(systems_router)

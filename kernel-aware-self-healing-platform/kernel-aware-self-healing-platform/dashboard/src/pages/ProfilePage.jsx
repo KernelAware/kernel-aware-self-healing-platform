@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from 'react'
+import React, { useEffect, useMemo, useState } from 'react'
 import {
   Check,
   ChevronDown,
@@ -16,6 +16,8 @@ import {
   UserRoundPlus,
 } from 'lucide-react'
 import { ActionButton, Panel, StatusBadge } from '@/components/kit'
+import { createSystem, getUserSystems } from '@/services/api'
+import { getCurrentUserId } from '@/services/auth'
 
 const tabs = [
   { id: 'profile', label: 'Personal profile' },
@@ -122,38 +124,110 @@ function ProfileTab() {
 }
 
 function SystemsTab() {
-  const [systems, setSystems] = useState(initialSystems)
+  const [systems, setSystems] = useState([])
+  const [loadingSystems, setLoadingSystems] = useState(true)
+  const [showSystemForm, setShowSystemForm] = useState(false)
   const [form, setForm] = useState({ host: '', ip: '', os: 'Ubuntu', version: '24.04 LTS', arch: 'x86_64', environment: 'Production', status: 'Active' })
   const [editingHost, setEditingHost] = useState(null)
+  const [saving, setSaving] = useState(false)
+  const [systemError, setSystemError] = useState('')
+  useEffect(() => {
+    const userId = getCurrentUserId()
+    if (!userId) {
+      setSystemError('Your operator identity is not available. Sign in again to load your systems.')
+      setLoadingSystems(false)
+      return
+    }
+
+    getUserSystems(userId)
+      .then((storedSystems) => {
+        setSystems(storedSystems.map((system) => ({
+          id: system.id,
+          host: system.hostname,
+          ip: system.ip_address,
+          os: `${system.os_name} ${system.os_version}`,
+          arch: system.architecture,
+          environment: system.environment,
+          status: system.status,
+        })))
+      })
+      .catch((error) => setSystemError(error.message || 'Failed to load your systems.'))
+      .finally(() => setLoadingSystems(false))
+  }, [])
   const update = (key) => (event) => setForm((current) => ({ ...current, [key]: event.target.value }))
   const resetForm = () => {
     setForm({ host: '', ip: '', os: 'Ubuntu', version: '24.04 LTS', arch: 'x86_64', environment: 'Production', status: 'Active' })
     setEditingHost(null)
+    setShowSystemForm(false)
   }
   const editSystem = (system) => {
     const [os, ...versionParts] = system.os.split(' ')
     setForm({ host: system.host, ip: system.ip, os, version: versionParts.join(' '), arch: system.arch, environment: system.environment, status: system.status })
     setEditingHost(system.host)
+    setShowSystemForm(true)
     window.scrollTo({ top: 0, behavior: 'smooth' })
   }
-  const saveSystem = (event) => {
+  const saveSystem = async (event) => {
     event.preventDefault()
     if (!form.host || !form.ip) return
+    setSystemError('')
     const nextSystem = { host: form.host, ip: form.ip, os: `${form.os} ${form.version}`, arch: form.arch, environment: form.environment, status: form.status }
-    setSystems((current) => editingHost ? current.map((system) => system.host === editingHost ? nextSystem : system) : [...current, nextSystem])
-    resetForm()
+    if (editingHost) {
+      setSystems((current) => current.map((system) => system.host === editingHost ? nextSystem : system))
+      resetForm()
+      return
+    }
+
+    const userId = getCurrentUserId()
+    if (!userId) {
+      setSystemError('Your operator identity is not available. Sign in again before creating a system.')
+      return
+    }
+
+    setSaving(true)
+    try {
+      const storedSystem = await createSystem({
+        user_id: userId,
+        hostname: nextSystem.host,
+        ip_address: nextSystem.ip,
+        os_name: form.os,
+        os_version: form.version,
+        architecture: nextSystem.arch,
+        environment: nextSystem.environment,
+        status: nextSystem.status,
+      })
+      setSystems((current) => [...current, {
+        id: storedSystem.id,
+        host: storedSystem.hostname,
+        ip: storedSystem.ip_address,
+        os: `${storedSystem.os_name} ${storedSystem.os_version}`,
+        arch: storedSystem.architecture,
+        environment: storedSystem.environment,
+        status: storedSystem.status,
+      }])
+      resetForm()
+    } catch (error) {
+      setSystemError(error.message || 'Failed to create system.')
+    } finally {
+      setSaving(false)
+    }
   }
   const startNewSystem = () => {
-    resetForm()
-    document.getElementById('new-system-form')?.scrollIntoView({ behavior: 'smooth', block: 'center' })
-    document.getElementById('system-host')?.focus()
+    setForm({ host: '', ip: '', os: 'Ubuntu', version: '24.04 LTS', arch: 'x86_64', environment: 'Production', status: 'Active' })
+    setEditingHost(null)
+    setShowSystemForm(true)
+    window.setTimeout(() => {
+      document.getElementById('new-system-form')?.scrollIntoView({ behavior: 'smooth', block: 'center' })
+      document.getElementById('system-host')?.focus()
+    }, 0)
   }
 
   return (
     <Panel className="overflow-hidden">
       <SectionHeader icon={Server} title="Connected systems" description="Register hosts to start monitoring their health and performance." action={<ActionButton type="button" variant="primary" icon={Plus} onClick={startNewSystem}>Add new system</ActionButton>} count={`${String(systems.length).padStart(2, '0')} / systems`} />
-      <form id="new-system-form" onSubmit={saveSystem} className="m-5 rounded-md border border-border bg-background/45 p-4 sm:m-6">
+      {showSystemForm && <form id="new-system-form" onSubmit={saveSystem} className="m-5 rounded-md border border-border bg-background/45 p-4 sm:m-6">
         <div className="mb-4 flex items-center justify-between"><h3 className="text-sm font-semibold">{editingHost ? 'Edit system' : 'Create a new system'}</h3><span className="font-mono text-[10px] text-muted-foreground">All fields are required</span></div>
+        {systemError && <p role="alert" className="mb-4 rounded-md border border-destructive/30 bg-destructive/10 px-3 py-2 font-mono text-xs text-destructive">{systemError}</p>}
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
           <Field label="Host name"><TextInput id="system-host" required value={form.host} onChange={update('host')} placeholder="prod-api-03" /></Field>
           <Field label="IP address"><TextInput required value={form.ip} onChange={update('ip')} placeholder="10.0.1.24" /></Field>
@@ -162,12 +236,12 @@ function SystemsTab() {
           <Field label="Architecture"><SelectInput value={form.arch} onChange={update('arch')}><option>x86_64</option><option>aarch64</option></SelectInput></Field>
           <Field label="Environment"><SelectInput value={form.environment} onChange={update('environment')}><option>Production</option><option>Staging</option><option>Development</option></SelectInput></Field>
           <Field label="Status"><SelectInput value={form.status} onChange={update('status')}><option>Active</option><option>Pending</option><option>Maintenance</option></SelectInput></Field>
-          <div className="flex items-end gap-2"><ActionButton type="submit" variant="primary" icon={editingHost ? Check : Plus} className="flex-1 justify-center">{editingHost ? 'Save changes' : 'Create system'}</ActionButton>{editingHost && <ActionButton type="button" onClick={resetForm}>Cancel</ActionButton>}</div>
+          <div className="flex items-end gap-2"><ActionButton type="submit" disabled={saving} variant="primary" icon={editingHost ? Check : Plus} className="flex-1 justify-center">{saving ? 'Saving...' : editingHost ? 'Save changes' : 'Create system'}</ActionButton>{editingHost && <ActionButton type="button" onClick={resetForm}>Cancel</ActionButton>}</div>
         </div>
-      </form>
+      </form>}
       <div className="px-5 pb-5 sm:px-6 sm:pb-6">
         <div className="mb-3 flex items-center justify-between"><h3 className="font-mono text-[10px] font-semibold uppercase tracking-widest text-muted-foreground">Registered systems</h3><span className="text-xs text-muted-foreground">{systems.length} systems</span></div>
-        <div className="overflow-x-auto rounded-md border border-border"><table className="w-full min-w-[720px] text-left"><thead className="bg-secondary/50"><tr className="font-mono text-[9px] uppercase tracking-wider text-muted-foreground"><th className="px-3 py-3">Host / IP</th><th className="px-3 py-3">Operating system</th><th className="px-3 py-3">Architecture</th><th className="px-3 py-3">Environment</th><th className="px-3 py-3">Status</th><th className="w-[220px] px-3 py-3">Action</th></tr></thead><tbody>{systems.map((system) => <tr key={`${system.host}-${system.ip}`} className="border-t border-border text-xs"><td className="px-3 py-3"><p className="font-medium text-foreground">{system.host}</p><p className="mt-1 font-mono text-[10px] text-muted-foreground">{system.ip}</p></td><td className="px-3 py-3 text-muted-foreground">{system.os}</td><td className="px-3 py-3 font-mono text-[10px] text-muted-foreground">{system.arch}</td><td className="px-3 py-3 text-muted-foreground">{system.environment}</td><td className="px-3 py-3"><StatusBadge tone={system.status === 'Active' ? 'success' : 'warning'}>{system.status}</StatusBadge></td><td className="w-[220px] px-3 py-3"><div className="flex w-full items-center justify-between gap-3"><button type="button" onClick={() => editSystem(system)} className="inline-flex items-center gap-1.5 text-xs text-primary hover:underline"><Pencil className="size-3.5" /> Edit</button><button type="button" onClick={() => setSystems((current) => current.filter((item) => item !== system))} className="inline-flex items-center gap-1.5 text-xs text-muted-foreground hover:text-destructive"><Trash2 className="size-3.5" /> Remove</button></div></td></tr>)}</tbody></table></div>
+        <div className="overflow-x-auto rounded-md border border-border"><table className="w-full min-w-[720px] text-left"><thead className="bg-secondary/50"><tr className="font-mono text-[9px] uppercase tracking-wider text-muted-foreground"><th className="px-3 py-3">Host / IP</th><th className="px-3 py-3">Operating system</th><th className="px-3 py-3">Architecture</th><th className="px-3 py-3">Environment</th><th className="px-3 py-3">Status</th><th className="w-[220px] px-3 py-3">Action</th></tr></thead><tbody>{loadingSystems ? <tr><td colSpan="6" className="px-3 py-8 text-center font-mono text-xs text-muted-foreground">Loading your systems...</td></tr> : systems.length === 0 ? <tr><td colSpan="6" className="px-3 py-8 text-center font-mono text-xs text-muted-foreground">No systems are assigned to this user.</td></tr> : systems.map((system) => <tr key={`${system.id || system.host}-${system.ip}`} className="border-t border-border text-xs"><td className="px-3 py-3"><p className="font-medium text-foreground">{system.host}</p><p className="mt-1 font-mono text-[10px] text-muted-foreground">{system.ip}</p></td><td className="px-3 py-3 text-muted-foreground">{system.os}</td><td className="px-3 py-3 font-mono text-[10px] text-muted-foreground">{system.arch}</td><td className="px-3 py-3 text-muted-foreground">{system.environment}</td><td className="px-3 py-3"><StatusBadge tone={system.status === 'active' || system.status === 'Active' ? 'success' : 'warning'}>{system.status}</StatusBadge></td><td className="w-[220px] px-3 py-3"><div className="flex w-full items-center justify-between gap-3"><button type="button" onClick={() => editSystem(system)} className="inline-flex items-center gap-1.5 text-xs text-primary hover:underline"><Pencil className="size-3.5" /> Edit</button><button type="button" onClick={() => setSystems((current) => current.filter((item) => item !== system))} className="inline-flex items-center gap-1.5 text-xs text-muted-foreground hover:text-destructive"><Trash2 className="size-3.5" /> Remove</button></div></td></tr>)}</tbody></table></div>
       </div>
     </Panel>
   )
@@ -175,6 +249,7 @@ function SystemsTab() {
 
 function MembersTab() {
   const [members, setMembers] = useState(initialMembers)
+  const [showMemberForm, setShowMemberForm] = useState(false)
   const [form, setForm] = useState({ name: '', email: '', role: 'Operator', key: '', systems: [] })
   const [editingEmail, setEditingEmail] = useState(null)
   const [copied, setCopied] = useState(false)
@@ -183,10 +258,12 @@ function MembersTab() {
   const resetMemberForm = () => {
     setForm({ name: '', email: '', role: 'Operator', key: '', systems: [] })
     setEditingEmail(null)
+    setShowMemberForm(false)
   }
   const editMember = (member) => {
     setForm({ name: member.name, email: member.email, role: member.role, key: member.key === 'Personal account' ? '' : member.key, systems: member.systems.filter((system) => system !== 'No systems allocated' && system !== 'All systems') })
     setEditingEmail(member.email)
+    setShowMemberForm(true)
     window.scrollTo({ top: 0, behavior: 'smooth' })
   }
   const saveMember = (event) => {
@@ -197,20 +274,29 @@ function MembersTab() {
     resetMemberForm()
   }
   const copyKey = () => { navigator.clipboard?.writeText('ks_live_••••••••a9f2'); setCopied(true); window.setTimeout(() => setCopied(false), 1800) }
+  const startNewMember = () => {
+    setForm({ name: '', email: '', role: 'Operator', key: '', systems: [] })
+    setEditingEmail(null)
+    setShowMemberForm(true)
+    window.setTimeout(() => {
+      document.getElementById('new-member-form')?.scrollIntoView({ behavior: 'smooth', block: 'center' })
+      document.getElementById('member-name')?.focus()
+    }, 0)
+  }
   return (
     <Panel className="overflow-hidden">
-      <SectionHeader icon={UserRoundPlus} title="Members & access" description="Create member accounts and control workspace access." count={`${String(members.length).padStart(2, '0')} / members`} />
-      <form onSubmit={saveMember} className="m-5 rounded-md border border-border bg-background/45 p-4 sm:m-6">
+      <SectionHeader icon={UserRoundPlus} title="Members & access" description="Create member accounts and control workspace access." action={<ActionButton type="button" variant="primary" icon={Plus} onClick={startNewMember}>Add new member</ActionButton>} count={`${String(members.length).padStart(2, '0')} / members`} />
+      {showMemberForm && <form id="new-member-form" onSubmit={saveMember} className="m-5 rounded-md border border-border bg-background/45 p-4 sm:m-6">
         <div className="mb-4 flex items-center justify-between"><h3 className="text-sm font-semibold">{editingEmail ? 'Edit member' : 'Create a member'}</h3><span className="font-mono text-[10px] text-muted-foreground">Invite an operator to this workspace</span></div>
         <div className="grid gap-4 sm:grid-cols-2">
-          <Field label="Member name"><TextInput required value={form.name} onChange={update('name')} placeholder="Jordan Lee" /></Field>
+          <Field label="Member name"><TextInput id="member-name" required value={form.name} onChange={update('name')} placeholder="Jordan Lee" /></Field>
           <Field label="Email address"><TextInput required type="email" value={form.email} onChange={update('email')} placeholder="jordan@kernelsentinel.ai" /></Field>
           <Field label="Operator role"><SelectInput value={form.role} onChange={update('role')}><option>Operator</option><option>Viewer</option><option>Administrator</option></SelectInput></Field>
           <Field label="Access key" hint="Generated securely. Share only with this member."><div className="flex gap-2"><TextInput value={form.key || 'ks_live_••••••••a9f2'} onChange={update('key')} className="font-mono text-xs" /><button type="button" onClick={copyKey} className="flex size-10 shrink-0 items-center justify-center rounded-md border border-border text-muted-foreground hover:bg-secondary hover:text-foreground" title="Copy access key">{copied ? <Check className="size-4 text-primary" /> : <Copy className="size-4" />}</button></div></Field>
         </div>
         <div className="mt-4 border-t border-border pt-4"><p className="mb-2 font-mono text-[10px] uppercase tracking-wider text-muted-foreground">Allocated systems</p><div className="flex flex-wrap gap-2">{initialSystems.map((system) => <button type="button" key={system.host} onClick={() => toggleSystem(system.host)} className={`inline-flex items-center gap-2 rounded-md border px-3 py-2 text-xs transition-colors ${form.systems.includes(system.host) ? 'border-primary/50 bg-primary/10 text-primary' : 'border-border text-muted-foreground hover:bg-secondary'}`}><span className={`flex size-3.5 items-center justify-center rounded border ${form.systems.includes(system.host) ? 'border-primary bg-primary text-primary-foreground' : 'border-muted-foreground/50'}`}>{form.systems.includes(system.host) && <Check className="size-2.5" />}</span>{system.host}</button>)}</div></div>
         <div className="mt-5 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between"><p className="text-xs text-muted-foreground">Operators can monitor systems and run recovery actions.</p><div className="flex gap-2"><ActionButton type="button" icon={RefreshCw} onClick={() => setForm((current) => ({ ...current, key: `ks_live_••••••••${Math.floor(1000 + Math.random() * 9000)}` }))}>Regenerate key</ActionButton><ActionButton type="submit" variant="primary" icon={editingEmail ? Check : Plus}>{editingEmail ? 'Save changes' : 'Create member'}</ActionButton>{editingEmail && <ActionButton type="button" onClick={resetMemberForm}>Cancel</ActionButton>}</div></div>
-      </form>
+      </form>}
       <div className="px-5 pb-5 sm:px-6 sm:pb-6"><div className="mb-3 flex items-center justify-between"><h3 className="font-mono text-[10px] font-semibold uppercase tracking-widest text-muted-foreground">Workspace members</h3><span className="text-xs text-muted-foreground">{members.length} members</span></div><div className="overflow-x-auto rounded-md border border-border"><table className="w-full min-w-[760px] text-left"><thead className="bg-secondary/50"><tr className="font-mono text-[9px] uppercase tracking-wider text-muted-foreground"><th className="px-3 py-3">Member</th><th className="px-3 py-3">Role</th><th className="px-3 py-3">Access key</th><th className="px-3 py-3">Allocated systems</th><th className="w-[220px] px-3 py-3">Action</th></tr></thead><tbody>{members.map((member) => <tr key={member.email} className="border-t border-border text-xs"><td className="px-3 py-3"><p className="font-medium text-foreground">{member.name}</p><p className="mt-1 text-[10px] text-muted-foreground">{member.email}</p></td><td className="px-3 py-3"><StatusBadge tone={member.role === 'Owner' ? 'info' : 'muted'}>{member.role}</StatusBadge></td><td className="px-3 py-3 font-mono text-[10px] text-muted-foreground">{member.key}</td><td className="max-w-[240px] px-3 py-3 text-xs text-muted-foreground">{member.systems.join(', ')}</td><td className="w-[220px] px-3 py-3"><div className="flex w-full items-center justify-between gap-3"><button type="button" onClick={() => editMember(member)} className="inline-flex items-center gap-1.5 text-xs text-primary hover:underline"><Pencil className="size-3.5" /> Edit</button><button type="button" onClick={() => setMembers((current) => current.filter((item) => item !== member))} className="inline-flex items-center gap-1.5 text-xs text-muted-foreground hover:text-destructive"><Trash2 className="size-3.5" /> Remove</button></div></td></tr>)}</tbody></table></div></div>
     </Panel>
   )

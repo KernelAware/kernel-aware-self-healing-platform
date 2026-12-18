@@ -118,6 +118,41 @@ export async function registerUser(user) {
   return handleResponse(response, "Failed to create operator account")
 }
 
+export async function loginUser(credentials) {
+  const response = await fetch(`${API_BASE_URL}/users/login`, {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+    },
+    body: JSON.stringify(credentials),
+  })
+
+  return handleResponse(response, "Failed to authenticate operator")
+}
+
+export async function createSystem(system) {
+  const response = await fetch(`${API_BASE_URL}/systems`, {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+    },
+    body: JSON.stringify(system),
+  })
+
+  return handleResponse(response, "Failed to create system")
+}
+
+export async function getUserSystems(userId) {
+  const response = await fetch(`${API_BASE_URL}/systems/by-user/${encodeURIComponent(userId)}`, {
+    method: "GET",
+    headers: {
+      "Content-Type": "application/json",
+    },
+  })
+
+  return handleResponse(response, "Failed to load your systems")
+}
+
 // --------------------------------------------------
 // Prometheus API
 // --------------------------------------------------

@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom'
 import { ArrowRight, KeyRound, Mail, UserRound } from 'lucide-react'
 import AuthLayout from '@/components/auth/AuthLayout'
 import { registerUser } from '@/services/api'
+import { setCurrentUser } from '@/services/auth'
 
 export default function RegisterPage() {
   const [error, setError] = useState('')
@@ -24,11 +25,12 @@ export default function RegisterPage() {
 
     setSubmitting(true)
     try {
-      await registerUser({
+      const registeredUser = await registerUser({
         operator_name: form.get('operator_name'),
         email: form.get('email'),
         operator_key: operatorKey,
       })
+      setCurrentUser(registeredUser, true)
       setSuccess(true)
       formElement.reset()
     } catch (registrationError) {

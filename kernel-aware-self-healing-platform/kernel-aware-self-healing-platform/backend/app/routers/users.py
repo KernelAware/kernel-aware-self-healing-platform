@@ -6,8 +6,8 @@ from sqlalchemy.orm import Session
 
 from database.connection import get_db
 from models.users import User
-from schemas.users import RegisteredUser, UserRegistration
-from services.passwords import hash_operator_key
+from schemas.users import RegisteredUser, UserLogin, UserRegistration
+from services.passwords import hash_operator_key, verify_operator_key
 from system_config import SYSTEM_ID
 
 router = APIRouter()
@@ -64,3 +64,22 @@ def register_user(payload: UserRegistration, db: Session = Depends(get_db)):
 @router.get("/users")
 async def get_users():
     pass
+
+
+@router.post("/users/login", response_model=RegisteredUser)
+def login_user(payload: UserLogin, db: Session = Depends(get_db)):
+    email = payload.email.strip().lower()
+    user = db.query(User).filter(User.email == email).first()
+    if user is None or not verify_operator_key(payload.operator_key, user.operator_key_hash):
+        raise HTTPException(
+            status_code=status.HTTP_401_UNAUTHORIZED,
+            detail="Invalid operator email or access key.",
+        )
+
+    return {
+        "user_id": user.user_id,
+        "operator_name": user.operator_name,
+        "operator_role": user.operator_role,
+        "email": user.email,
+        "system_id": user.system_id,
+    }
