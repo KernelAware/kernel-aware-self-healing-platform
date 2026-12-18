@@ -1,5 +1,6 @@
 import re
 import logging
+import secrets
 
 from fastapi import APIRouter, Depends, HTTPException, status
 from sqlalchemy.exc import IntegrityError
@@ -66,6 +67,10 @@ def _send_member_invitation(
     except Exception:
         logger.exception("Could not send member invitation to %s", member.email)
         return False
+
+
+def _generate_member_access_key() -> str:
+    return f"ks_live_{secrets.token_hex(16)}"
 
 
 @router.post(
@@ -176,11 +181,15 @@ def create_member(
             detail="One or more selected systems do not belong to this organization.",
         )
 
+    access_key = payload.access_key
+    if not access_key or "•" in access_key:
+        access_key = _generate_member_access_key()
+
     member = User(
         operator_name=name,
         operator_role=payload.role.strip().lower(),
         email=email,
-        operator_key_hash=hash_operator_key(payload.access_key),
+        operator_key_hash=hash_operator_key(access_key),
         system_id=organization.system_id,
     )
     db.add(member)
@@ -203,14 +212,14 @@ def create_member(
     email_sent = _send_member_invitation(
         member=member,
         organization_id=organization_id,
-        access_key=payload.access_key,
+        access_key=access_key,
         system_names=system_names,
     )
     return _member_response(
         member,
         organization_id,
         system_names,
-        payload.access_key,
+        access_key,
         email_sent,
     )
 
