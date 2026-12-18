@@ -62,13 +62,13 @@ function SectionHeader({ icon: Icon, title, description, count }) {
   return (
     <div className="flex items-start justify-between gap-4 border-b border-border px-5 py-4 sm:px-6">
       <div className="flex items-start gap-3">
-        <div className="mt-0.5 flex size-8 shrink-0 items-center justify-center rounded-md bg-accent/10 text-accent"><Icon className="size-4" /></div>
+        <div className="mt-0.5 flex size-8 shrink-0 items-center justify-center rounded-md bg-primary/10 text-primary"><Icon className="size-4" /></div>
         <div>
           <h2 className="font-semibold text-foreground">{title}</h2>
           <p className="mt-0.5 text-xs text-muted-foreground">{description}</p>
         </div>
       </div>
-      {count && <span className="rounded bg-accent/15 px-2 py-1 font-mono text-[10px] uppercase tracking-wider text-accent">{count}</span>}
+      {count && <span className="rounded border border-primary/30 bg-primary/10 px-2 py-1 font-mono text-[10px] uppercase tracking-wider text-primary">{count}</span>}
     </div>
   )
 }
@@ -89,11 +89,11 @@ function ProfileTab() {
       <div className="grid gap-6 p-5 sm:p-6 lg:grid-cols-[1fr_250px]">
         <div className="space-y-6">
           <div className="flex items-center gap-4">
-            <div className="flex size-16 items-center justify-center rounded-full border border-accent/40 bg-accent/10 text-xl font-semibold text-accent shadow-glow-primary">AM</div>
+            <div className="flex size-16 items-center justify-center rounded-full border border-primary/40 bg-primary/10 text-xl font-semibold text-primary shadow-glow-primary">AM</div>
             <div>
               <p className="font-semibold text-foreground">Alex Morgan</p>
               <p className="text-xs text-muted-foreground">Workspace owner · Platform engineering</p>
-              <button className="mt-2 inline-flex items-center gap-1.5 font-mono text-[10px] uppercase tracking-wider text-accent hover:underline"><Pencil className="size-3" /> Change photo</button>
+              <button className="mt-2 inline-flex items-center gap-1.5 font-mono text-[10px] uppercase tracking-wider text-primary hover:underline"><Pencil className="size-3" /> Change photo</button>
             </div>
           </div>
 
@@ -180,7 +180,7 @@ function MembersTab() {
           <Field label="Operator role"><SelectInput value={form.role} onChange={update('role')}><option>Operator</option><option>Viewer</option><option>Administrator</option></SelectInput></Field>
           <Field label="Access key" hint="Generated securely. Share only with this member."><div className="flex gap-2"><TextInput value={form.key || 'ks_live_••••••••a9f2'} onChange={update('key')} className="font-mono text-xs" /><button type="button" onClick={copyKey} className="flex size-10 shrink-0 items-center justify-center rounded-md border border-border text-muted-foreground hover:bg-secondary hover:text-foreground" title="Copy access key">{copied ? <Check className="size-4 text-primary" /> : <Copy className="size-4" />}</button></div></Field>
         </div>
-        <div className="mt-4 border-t border-border pt-4"><p className="mb-2 font-mono text-[10px] uppercase tracking-wider text-muted-foreground">Allocated systems</p><div className="flex flex-wrap gap-2">{initialSystems.map((system) => <button type="button" key={system.host} onClick={() => toggleSystem(system.host)} className={`inline-flex items-center gap-2 rounded-md border px-3 py-2 text-xs transition-colors ${form.systems.includes(system.host) ? 'border-accent/50 bg-accent/10 text-accent' : 'border-border text-muted-foreground hover:bg-secondary'}`}><span className={`flex size-3.5 items-center justify-center rounded border ${form.systems.includes(system.host) ? 'border-accent bg-accent text-accent-foreground' : 'border-muted-foreground/50'}`}>{form.systems.includes(system.host) && <Check className="size-2.5" />}</span>{system.host}</button>)}</div></div>
+        <div className="mt-4 border-t border-border pt-4"><p className="mb-2 font-mono text-[10px] uppercase tracking-wider text-muted-foreground">Allocated systems</p><div className="flex flex-wrap gap-2">{initialSystems.map((system) => <button type="button" key={system.host} onClick={() => toggleSystem(system.host)} className={`inline-flex items-center gap-2 rounded-md border px-3 py-2 text-xs transition-colors ${form.systems.includes(system.host) ? 'border-primary/50 bg-primary/10 text-primary' : 'border-border text-muted-foreground hover:bg-secondary'}`}><span className={`flex size-3.5 items-center justify-center rounded border ${form.systems.includes(system.host) ? 'border-primary bg-primary text-primary-foreground' : 'border-muted-foreground/50'}`}>{form.systems.includes(system.host) && <Check className="size-2.5" />}</span>{system.host}</button>)}</div></div>
         <div className="mt-5 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between"><p className="text-xs text-muted-foreground">Operators can monitor systems and run recovery actions.</p><div className="flex gap-2"><ActionButton type="button" icon={RefreshCw} onClick={() => setForm((current) => ({ ...current, key: `ks_live_••••••••${Math.floor(1000 + Math.random() * 9000)}` }))}>Regenerate key</ActionButton><ActionButton type="submit" variant="primary" icon={Plus}>Create member</ActionButton></div></div>
       </form>
       <div className="px-5 pb-5 sm:px-6 sm:pb-6"><div className="mb-3 flex items-center justify-between"><h3 className="font-mono text-[10px] font-semibold uppercase tracking-widest text-muted-foreground">Workspace members</h3><span className="text-xs text-muted-foreground">{members.length} members</span></div><div className="overflow-x-auto rounded-md border border-border"><table className="w-full min-w-[760px] text-left"><thead className="bg-secondary/50"><tr className="font-mono text-[9px] uppercase tracking-wider text-muted-foreground"><th className="px-3 py-3">Member</th><th className="px-3 py-3">Role</th><th className="px-3 py-3">Access key</th><th className="px-3 py-3">Allocated systems</th><th className="px-3 py-3">Action</th></tr></thead><tbody>{members.map((member) => <tr key={member.email} className="border-t border-border text-xs"><td className="px-3 py-3"><p className="font-medium text-foreground">{member.name}</p><p className="mt-1 text-[10px] text-muted-foreground">{member.email}</p></td><td className="px-3 py-3"><StatusBadge tone={member.role === 'Owner' ? 'info' : 'muted'}>{member.role}</StatusBadge></td><td className="px-3 py-3 font-mono text-[10px] text-muted-foreground">{member.key}</td><td className="max-w-[240px] px-3 py-3 text-xs text-muted-foreground">{member.systems.join(', ')}</td><td className="px-3 py-3"><button onClick={() => setMembers((current) => current.filter((item) => item !== member))} className="inline-flex items-center gap-1.5 text-xs text-muted-foreground hover:text-destructive"><Trash2 className="size-3.5" /> Remove</button></td></tr>)}</tbody></table></div></div>
@@ -194,7 +194,7 @@ export default function ProfilePage() {
   return (
     <div className="space-y-6">
       <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between"><div><p className="mb-1 font-mono text-[10px] uppercase tracking-widest text-primary">Account / workspace</p><h1 className="text-3xl font-bold tracking-tight">{activeLabel}</h1><p className="mt-1.5 max-w-2xl text-sm text-muted-foreground">Manage your profile, connected infrastructure, and workspace access.</p></div><StatusBadge tone="success">Workspace owner</StatusBadge></div>
-      <div className="flex gap-1 overflow-x-auto border-b border-border pb-px">{tabs.map((tab) => <button key={tab.id} onClick={() => setActiveTab(tab.id)} className={`shrink-0 rounded-t-md px-3 py-2.5 text-xs font-medium transition-colors ${activeTab === tab.id ? 'bg-accent/15 text-accent' : 'text-muted-foreground hover:bg-card hover:text-foreground'}`}>{tab.label}</button>)}</div>
+      <nav aria-label="Profile workspace sections" className="flex gap-5 overflow-x-auto border-b border-border">{tabs.map((tab) => <button key={tab.id} onClick={() => setActiveTab(tab.id)} className={`shrink-0 border-b-2 px-1 pb-3 pt-1 font-mono text-[11px] uppercase tracking-wider transition-colors ${activeTab === tab.id ? 'border-primary text-primary' : 'border-transparent text-muted-foreground hover:border-primary/40 hover:text-foreground'}`}>{tab.label}</button>)}</nav>
       {activeTab === 'profile' && <ProfileTab />}
       {activeTab === 'systems' && <SystemsTab />}
       {activeTab === 'members' && <MembersTab />}
