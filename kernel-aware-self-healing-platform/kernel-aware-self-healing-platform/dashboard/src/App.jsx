@@ -19,6 +19,7 @@ import PolicyPage from '@/pages/PolicyPage'
 import LoginPage from '@/pages/LoginPage'
 import RegisterPage from '@/pages/RegisterPage'
 import ForgotKeyPage from '@/pages/ForgotKeyPage'
+import ProfilePage from '@/pages/ProfilePage'
 import { isAuthenticated } from '@/services/auth'
 import { loadConfiguredSystemId } from '@/services/system'
 
@@ -74,6 +75,7 @@ function ProtectedDashboard() {
         <Route path="/logs" element={<LogsPage />} />
         <Route path="/policy" element={<PolicyPage />} />
         <Route path="/settings" element={<SettingsPage />} />
+        <Route path="/profile" element={<ProfilePage />} />
       </Routes>
     </DashboardLayout>
   )

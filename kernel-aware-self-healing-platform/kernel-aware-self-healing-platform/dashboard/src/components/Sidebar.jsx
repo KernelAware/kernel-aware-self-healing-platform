@@ -178,11 +178,11 @@ export default function Sidebar() {
         <ul className="flex flex-col gap-1">
           <li>
             <Link
-              to="/"
+              to="/profile"
               className="flex w-full items-center gap-3 rounded-md px-3 py-2 font-mono text-[13px] text-muted-foreground transition-colors hover:bg-sidebar-accent/50 hover:text-sidebar-foreground"
             >
               <ShieldCheck className="size-4" />
-              Security Audit
+              Profile & access
             </Link>
           </li>
           <li>
