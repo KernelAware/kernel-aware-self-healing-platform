@@ -1,0 +1,8 @@
+
+EVENT_TYPE_NAMES = {
+    1: "PROCESS_START",
+    2: "PROCESS_EXIT",
+    3: "OOM_KILL",
+    4: "TCP_CONNECT",
+    5: "BLOCK_IO",
+}

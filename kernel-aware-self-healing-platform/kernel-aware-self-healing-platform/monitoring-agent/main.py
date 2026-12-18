@@ -28,16 +28,51 @@ import logging
 import threading
 import time
 import sys
+
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from system_config import SYSTEM_ID
+from collectors.ebpf import EBPFManager
+from sender.backend_sender.send_ebpf_events import EBPFEventSender
+import os
 
+
+EBPF_QUEUE_CAPACITY = int(
+    os.getenv("EBPF_QUEUE_CAPACITY", "10000")
+)
+
+EBPF_BATCH_SIZE = int(
+    os.getenv("EBPF_BATCH_SIZE", "100")
+)
+
+EBPF_BATCH_INTERVAL_SECONDS = float(
+    os.getenv("EBPF_BATCH_INTERVAL_SECONDS", "1")
+)
 
 app = FastAPI()
 logger = logging.getLogger(__name__)
+ebpf_sender = EBPFEventSender(
+    os.environ.get(
+        "KAISP_BACKEND_URL",
+        "http://localhost:8000"
+    ),
+    max_queue_size=EBPF_QUEUE_CAPACITY,
+    batch_size=EBPF_BATCH_SIZE,
+    flush_seconds=EBPF_BATCH_INTERVAL_SECONDS,
+)
+ebpf_stop = threading.Event()
 
-last_metrix = ""
+
+@app.on_event("shutdown")
+def stop_ebpf_collector():
+
+    logger.info("Stopping monitoring agent...")
+
+    ebpf_stop.set()
+    ebpf_sender.close()
+
+    logger.info("Monitoring agent stopped")
 
 
 # --------------------------------------------------
@@ -102,6 +137,21 @@ def collect_metrics():
     start_collector("service", update_service_metrics, 30)
 
     start_collector("health", update_health_metrics, 60)
+
+
+def collect_ebpf():
+    ebpf_sender.start()
+
+    try:
+        EBPFManager(
+            SYSTEM_ID,
+            ebpf_sender.submit,
+            ebpf_stop
+        ).run()
+
+    finally:
+        ebpf_stop.set()
+        ebpf_sender.close()
 
 
 # --------------------------------------------------
@@ -195,6 +245,12 @@ threading.Thread(
     target=collect_metrics,
     daemon=True,
     name="metrics-manager"
+).start()
+
+threading.Thread(
+    target=collect_ebpf,
+    daemon=True,
+    name="ebpf-collector",
 ).start()
 
 

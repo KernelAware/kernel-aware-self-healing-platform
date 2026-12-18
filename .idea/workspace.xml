@@ -4,7 +4,7 @@
     <option name="autoReloadType" value="SELECTIVE" />
   </component>
   <component name="ChangeListManager">
-    <list default="true" id="80a84349-3319-409f-8a10-f0aa2f6eb13e" name="Changes" comment="update dashboard alert and build web socket and alert system">
+    <list default="true" id="80a84349-3319-409f-8a10-f0aa2f6eb13e" name="Changes" comment="make heal engine can run user given automation scripts">
       <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
@@ -13,14 +13,14 @@
     <option name="LAST_RESOLUTION" value="IGNORE" />
   </component>
   <component name="EmbeddingIndexingInfo">
-    <option name="cachedIndexableFilesCount" value="290" />
+    <option name="cachedIndexableFilesCount" value="422" />
   </component>
   <component name="FileTemplateManagerImpl">
     <option name="RECENT_TEMPLATES">
       <list>
         <option value="Dockerfile" />
-        <option value="Python Script" />
         <option value="JavaScript File" />
+        <option value="Python Script" />
       </list>
     </option>
   </component>
@@ -50,61 +50,61 @@
   </component>
   <component name="NextEditCompletionFeaturesState">
     <decayedCancelled>
-      <entry key="MS100" value="1.0202994668837126" />
-      <entry key="MS500" value="1.825335306236743" />
-      <entry key="S2" value="3.5406117710402056" />
-      <entry key="S5" value="5.619866650933935" />
-      <entry key="S10" value="7.243878070204809" />
-      <entry key="S30" value="8.909100262132014" />
-      <entry key="S60" value="9.42953804157983" />
-      <entry key="M2" value="9.738103962339842" />
-      <entry key="M5" value="10.350962750658963" />
-      <entry key="M10" value="11.12680685337514" />
-      <entry key="M15" value="11.612423520612914" />
-      <entry key="M30" value="12.990707444145832" />
-      <entry key="H1" value="17.766481518807954" />
-      <entry key="H2" value="29.169906435504107" />
-      <entry key="H4" value="51.3585000748022" />
-      <entry key="D1" value="292.56371731722913" />
-      <entry key="W1" value="1824.1559381992965" />
+      <entry key="MS100" value="1.0" />
+      <entry key="MS500" value="1.000000000000005" />
+      <entry key="S2" value="1.0004626793846547" />
+      <entry key="S5" value="1.092349133897472" />
+      <entry key="S10" value="1.7414783342090001" />
+      <entry key="S30" value="5.305370340596962" />
+      <entry key="S60" value="9.367281865405397" />
+      <entry key="M2" value="16.644603727706247" />
+      <entry key="M5" value="33.76995500855722" />
+      <entry key="M10" value="52.24512969757761" />
+      <entry key="M15" value="62.89664350254033" />
+      <entry key="M30" value="78.67997596359194" />
+      <entry key="H1" value="93.2058499749646" />
+      <entry key="H2" value="108.56012893921732" />
+      <entry key="H4" value="126.58239399826793" />
+      <entry key="D1" value="301.0015758133087" />
+      <entry key="W1" value="1819.4214828128893" />
     </decayedCancelled>
     <decayedSelected>
-      <entry key="MS100" value="0.0" />
-      <entry key="MS500" value="0.0" />
-      <entry key="S2" value="0.0" />
-      <entry key="S5" value="0.0" />
-      <entry key="S10" value="8.974457212802098E-218" />
-      <entry key="S30" value="4.4771900897168343E-73" />
-      <entry key="S60" value="6.708159167040013E-37" />
-      <entry key="M2" value="8.592260638156636E-19" />
-      <entry key="M5" value="7.593568311211512E-8" />
-      <entry key="M10" value="3.9343714918606835E-4" />
-      <entry key="M15" value="0.007857244294964452" />
-      <entry key="M30" value="0.23090237602651142" />
-      <entry key="H1" value="1.6733155284391474" />
-      <entry key="H2" value="5.136131090325215" />
-      <entry key="H4" value="10.905971010078632" />
-      <entry key="D1" value="64.8909834603083" />
-      <entry key="W1" value="234.5416825920699" />
+      <entry key="MS100" value="3.344435652173418E-198" />
+      <entry key="MS500" value="3.2022594694538975E-40" />
+      <entry key="S2" value="1.5942503205860436E-10" />
+      <entry key="S5" value="1.703995036278968E-4" />
+      <entry key="S10" value="0.018218964045369147" />
+      <entry key="S30" value="0.4164444324299703" />
+      <entry key="S60" value="0.9122830072311868" />
+      <entry key="M2" value="1.3506374199979396" />
+      <entry key="M5" value="1.7093212350097926" />
+      <entry key="M10" value="1.8498090797197484" />
+      <entry key="M15" value="1.9164469571140716" />
+      <entry key="M30" value="2.3527481399027663" />
+      <entry key="H1" value="3.9820160984481094" />
+      <entry key="H2" value="7.80735679744981" />
+      <entry key="H4" value="16.36543279171956" />
+      <entry key="D1" value="89.1200666356867" />
+      <entry key="W1" value="310.3999926931068" />
     </decayedSelected>
     <decayedShown>
-      <entry key="MS100" value="0.9887331390342375" />
-      <entry key="MS500" value="1.7027289277906004" />
-      <entry key="S2" value="3.461599505009039" />
-      <entry key="S5" value="5.580329102910124" />
-      <entry key="S10" value="7.222230932259551" />
-      <entry key="S30" value="8.901364130332265" />
-      <entry key="S60" value="9.42559554666252" />
-      <entry key="M2" value="9.73607508181581" />
-      <entry key="M5" value="10.349825082945983" />
-      <entry key="M10" value="11.126323281238873" />
-      <entry key="M15" value="11.619530245216277" />
-      <entry key="M30" value="13.220493836125215" />
-      <entry key="H1" value="19.436768142340256" />
-      <entry key="H2" value="34.301449360114404" />
-      <entry key="H4" value="62.25980987154321" />
-      <entry key="D1" value="357.45029948734503" />
-      <entry key="W1" value="2058.6954597485274" />
+      <entry key="MS100" value="0.6029039138453802" />
+      <entry key="MS500" value="0.9037527267510909" />
+      <entry key="S2" value="0.9754784278860427" />
+      <entry key="S5" value="1.0822861558364005" />
+      <entry key="S10" value="1.7520447516230113" />
+      <entry key="S30" value="5.701944411574109" />
+      <entry key="S60" value="10.258559652211021" />
+      <entry key="M2" value="17.97951934731151" />
+      <entry key="M5" value="35.47090766631842" />
+      <entry key="M10" value="54.090135189967306" />
+      <entry key="M15" value="64.80964997595576" />
+      <entry key="M30" value="81.03041080510647" />
+      <entry key="H1" value="97.18567303382446" />
+      <entry key="H2" value="116.36502422903959" />
+      <entry key="H4" value="142.94487460241092" />
+      <entry key="D1" value="390.1179550240755" />
+      <entry key="W1" value="2129.8190831639054" />
     </decayedShown>
   </component>
   <component name="ProjectColorInfo">{
@@ -131,16 +131,17 @@
     &quot;RunOnceActivity.typescript.service.memoryLimit.init&quot;: &quot;true&quot;,
     &quot;codeWithMe.voiceChat.enabledByDefault&quot;: &quot;false&quot;,
     &quot;com.intellij.ml.llm.matterhorn.ej.ui.settings.DefaultModelSelectionForGA.v1&quot;: &quot;true&quot;,
-    &quot;git-widget-placeholder&quot;: &quot;pasindu__dev&quot;,
+    &quot;git-widget-placeholder&quot;: &quot;develop&quot;,
     &quot;ignore.virus.scanning.warn.message&quot;: &quot;true&quot;,
     &quot;junie.onboarding.icon.badge.shown&quot;: &quot;true&quot;,
     &quot;kotlin-language-version-configured&quot;: &quot;true&quot;,
-    &quot;last_opened_file_path&quot;: &quot;/home/pasindu/kernel-aware-self-healing-platform/kernel-aware-self-healing-platform/kernel-aware-self-healing-platform/analytics-engine&quot;,
+    &quot;last_opened_file_path&quot;: &quot;/home/pasindu/Enterprise-Kubernetes-Platform-&quot;,
     &quot;node.js.detected.package.eslint&quot;: &quot;true&quot;,
     &quot;node.js.detected.package.tslint&quot;: &quot;true&quot;,
     &quot;node.js.selected.package.eslint&quot;: &quot;(autodetect)&quot;,
     &quot;node.js.selected.package.tslint&quot;: &quot;(autodetect)&quot;,
     &quot;nodejs_package_manager_path&quot;: &quot;npm&quot;,
+    &quot;settings.editor.selected.configurable&quot;: &quot;preferences.keymap&quot;,
     &quot;to.speed.mode.migration.done&quot;: &quot;true&quot;,
     &quot;ts.external.directory.path&quot;: &quot;/home/pasindu/Downloads/pycharm-2026.1.2/plugins/javascript-plugin/jsLanguageServicesImpl/external&quot;,
     &quot;vue.rearranger.settings.migration&quot;: &quot;true&quot;
@@ -153,10 +154,11 @@
 }</component>
   <component name="RecentsManager">
     <key name="CopyFile.RECENT_KEYS">
+      <recent name="$PROJECT_DIR$/kernel-aware-self-healing-platform/kernel-aware-self-healing-platform/backend/tests" />
+      <recent name="$PROJECT_DIR$/kernel-aware-self-healing-platform/kernel-aware-self-healing-platform/backend/app/services" />
+      <recent name="$PROJECT_DIR$/kernel-aware-self-healing-platform/kernel-aware-self-healing-platform/backend/app/repository" />
+      <recent name="$PROJECT_DIR$/kernel-aware-self-healing-platform/kernel-aware-self-healing-platform/backend/app/schemas" />
       <recent name="$PROJECT_DIR$/kernel-aware-self-healing-platform/kernel-aware-self-healing-platform/analytics-engine" />
-      <recent name="$PROJECT_DIR$/kernel-aware-self-healing-platform/kernel-aware-self-healing-platform/grafana/dashboards" />
-      <recent name="$PROJECT_DIR$/kernel-aware-self-healing-platform/kernel-aware-self-healing-platform/monitoring-agent" />
-      <recent name="$PROJECT_DIR$/kernel-aware-self-healing-platform/kernel-aware-self-healing-platform/infrastructure" />
     </key>
     <key name="MoveFile.RECENT_KEYS">
       <recent name="$PROJECT_DIR$/kernel-aware-self-healing-platform/kernel-aware-self-healing-platform/decision-engine/action_planner/connections" />
@@ -202,7 +204,8 @@
   <component name="SharedIndexes">
     <attachedChunks>
       <set>
-        <option value="bundled-python-sdk-c59985aa861c-c2ffad84badb-com.jetbrains.pycharm.pro.sharedIndexes.bundled-PY-261.24374.152" />
+        <option value="bundled-jdk-30f59d01ecdd-37e91769500f-intellij.indexing.shared.core-IU-261.25134.95" />
+        <option value="bundled-js-predefined-d6986cc7102b-31caf2ab9e3c-JavaScript-IU-261.25134.95" />
       </set>
     </attachedChunks>
   </component>
@@ -215,94 +218,6 @@
       <option name="presentableId" value="Default" />
       <updated>1782772395461</updated>
       <workItem from="1782772398402" duration="35000" />
-    </task>
-    <task id="LOCAL-00008" summary="make docker.yml file for run grafana , loki ,promithese">
-      <option name="closed" value="true" />
-      <created>1784092585405</created>
-      <option name="number" value="00008" />
-      <option name="presentableId" value="LOCAL-00008" />
-      <option name="project" value="LOCAL" />
-      <updated>1784092585405</updated>
-    </task>
-    <task id="LOCAL-00009" summary="make docker.yml file for run grafana , loki ,promithese">
-      <option name="closed" value="true" />
-      <created>1784093136494</created>
-      <option name="number" value="00009" />
-      <option name="presentableId" value="LOCAL-00009" />
-      <option name="project" value="LOCAL" />
-      <updated>1784093136494</updated>
-    </task>
-    <task id="LOCAL-00010" summary="make docker.yml file for run grafana , loki ,promithese">
-      <option name="closed" value="true" />
-      <created>1784096135796</created>
-      <option name="number" value="00010" />
-      <option name="presentableId" value="LOCAL-00010" />
-      <option name="project" value="LOCAL" />
-      <updated>1784096135796</updated>
-    </task>
-    <task id="LOCAL-00011" summary="make docker.yml file for run grafana , loki ,promithese">
-      <option name="closed" value="true" />
-      <created>1784096472627</created>
-      <option name="number" value="00011" />
-      <option name="presentableId" value="LOCAL-00011" />
-      <option name="project" value="LOCAL" />
-      <updated>1784096472627</updated>
-    </task>
-    <task id="LOCAL-00012" summary="make all relate to disply process and service on grfana and react dashboard">
-      <option name="closed" value="true" />
-      <created>1785315941515</created>
-      <option name="number" value="00012" />
-      <option name="presentableId" value="LOCAL-00012" />
-      <option name="project" value="LOCAL" />
-      <updated>1785315941515</updated>
-    </task>
-    <task id="LOCAL-00013" summary="make all relate to disply process and service on grfana and react dashboard">
-      <option name="closed" value="true" />
-      <created>1785476723144</created>
-      <option name="number" value="00013" />
-      <option name="presentableId" value="LOCAL-00013" />
-      <option name="project" value="LOCAL" />
-      <updated>1785476723144</updated>
-    </task>
-    <task id="LOCAL-00014" summary="make all relate to disply process and service on grfana and react dashboard">
-      <option name="closed" value="true" />
-      <created>1785511740769</created>
-      <option name="number" value="00014" />
-      <option name="presentableId" value="LOCAL-00014" />
-      <option name="project" value="LOCAL" />
-      <updated>1785511740769</updated>
-    </task>
-    <task id="LOCAL-00015" summary="make all relate to disply process and service on grfana and react dashboard">
-      <option name="closed" value="true" />
-      <created>1785514031409</created>
-      <option name="number" value="00015" />
-      <option name="presentableId" value="LOCAL-00015" />
-      <option name="project" value="LOCAL" />
-      <updated>1785514031409</updated>
-    </task>
-    <task id="LOCAL-00016" summary="make all relate to disply process and service on grfana and react dashboard">
-      <option name="closed" value="true" />
-      <created>1786720250906</created>
-      <option name="number" value="00016" />
-      <option name="presentableId" value="LOCAL-00016" />
-      <option name="project" value="LOCAL" />
-      <updated>1786720250907</updated>
-    </task>
-    <task id="LOCAL-00017" summary="make all relate to disply process and service on grfana and react dashboard">
-      <option name="closed" value="true" />
-      <created>1786736594839</created>
-      <option name="number" value="00017" />
-      <option name="presentableId" value="LOCAL-00017" />
-      <option name="project" value="LOCAL" />
-      <updated>1786736594839</updated>
-    </task>
-    <task id="LOCAL-00018" summary="make all relate to disply process and service on grfana and react dashboard">
-      <option name="closed" value="true" />
-      <created>1786782048804</created>
-      <option name="number" value="00018" />
-      <option name="presentableId" value="LOCAL-00018" />
-      <option name="project" value="LOCAL" />
-      <updated>1786782048804</updated>
     </task>
     <task id="LOCAL-00019" summary="make all relate to disply process and service on grfana and react dashboard">
       <option name="closed" value="true" />
@@ -608,7 +523,95 @@
       <option name="project" value="LOCAL" />
       <updated>1788991046732</updated>
     </task>
-    <option name="localTasksCounter" value="57" />
+    <task id="LOCAL-00057" summary="update dashboard to store user commnd and script for rule actions">
+      <option name="closed" value="true" />
+      <created>1792932792406</created>
+      <option name="number" value="00057" />
+      <option name="presentableId" value="LOCAL-00057" />
+      <option name="project" value="LOCAL" />
+      <updated>1792932792408</updated>
+    </task>
+    <task id="LOCAL-00058" summary="update heal engine that can run automation script on local machine">
+      <option name="closed" value="true" />
+      <created>1793198626110</created>
+      <option name="number" value="00058" />
+      <option name="presentableId" value="LOCAL-00058" />
+      <option name="project" value="LOCAL" />
+      <updated>1793198626111</updated>
+    </task>
+    <task id="LOCAL-00059" summary="connect prperly heal engine and frontend through backend and doing healing">
+      <option name="closed" value="true" />
+      <created>1793446139249</created>
+      <option name="number" value="00059" />
+      <option name="presentableId" value="LOCAL-00059" />
+      <option name="project" value="LOCAL" />
+      <updated>1793446139250</updated>
+    </task>
+    <task id="LOCAL-00060" summary="connect prperly heal engine and frontend through backend and doing healing">
+      <option name="closed" value="true" />
+      <created>1793463217775</created>
+      <option name="number" value="00060" />
+      <option name="presentableId" value="LOCAL-00060" />
+      <option name="project" value="LOCAL" />
+      <updated>1793463217775</updated>
+    </task>
+    <task id="LOCAL-00061" summary="make heal engine can run user given automation scripts">
+      <option name="closed" value="true" />
+      <created>1793547508547</created>
+      <option name="number" value="00061" />
+      <option name="presentableId" value="LOCAL-00061" />
+      <option name="project" value="LOCAL" />
+      <updated>1793547508548</updated>
+    </task>
+    <task id="LOCAL-00062" summary="make heal engine can run user given automation scripts">
+      <option name="closed" value="true" />
+      <created>1793715610956</created>
+      <option name="number" value="00062" />
+      <option name="presentableId" value="LOCAL-00062" />
+      <option name="project" value="LOCAL" />
+      <updated>1793715610957</updated>
+    </task>
+    <task id="LOCAL-00063" summary="make heal engine can run user given automation scripts">
+      <option name="closed" value="true" />
+      <created>1793715923777</created>
+      <option name="number" value="00063" />
+      <option name="presentableId" value="LOCAL-00063" />
+      <option name="project" value="LOCAL" />
+      <updated>1793715923777</updated>
+    </task>
+    <task id="LOCAL-00064" summary="make heal engine can run user given automation scripts">
+      <option name="closed" value="true" />
+      <created>1793716893394</created>
+      <option name="number" value="00064" />
+      <option name="presentableId" value="LOCAL-00064" />
+      <option name="project" value="LOCAL" />
+      <updated>1793716893394</updated>
+    </task>
+    <task id="LOCAL-00065" summary="make heal engine can run user given automation scripts">
+      <option name="closed" value="true" />
+      <created>1797225847656</created>
+      <option name="number" value="00065" />
+      <option name="presentableId" value="LOCAL-00065" />
+      <option name="project" value="LOCAL" />
+      <updated>1797225847658</updated>
+    </task>
+    <task id="LOCAL-00066" summary="make heal engine can run user given automation scripts">
+      <option name="closed" value="true" />
+      <created>1797228605233</created>
+      <option name="number" value="00066" />
+      <option name="presentableId" value="LOCAL-00066" />
+      <option name="project" value="LOCAL" />
+      <updated>1797228605233</updated>
+    </task>
+    <task id="LOCAL-00067" summary="make heal engine can run user given automation scripts">
+      <option name="closed" value="true" />
+      <created>1797229143978</created>
+      <option name="number" value="00067" />
+      <option name="presentableId" value="LOCAL-00067" />
+      <option name="project" value="LOCAL" />
+      <updated>1797229143978</updated>
+    </task>
+    <option name="localTasksCounter" value="68" />
     <servers />
   </component>
   <component name="TypeScriptGeneratedFilesManager">
@@ -630,6 +633,10 @@
     <MESSAGE value="make decision engine" />
     <MESSAGE value="update dashboard alert and incident UI" />
     <MESSAGE value="update dashboard alert and build web socket and alert system" />
-    <option name="LAST_COMMIT_MESSAGE" value="update dashboard alert and build web socket and alert system" />
+    <MESSAGE value="update dashboard to store user commnd and script for rule actions" />
+    <MESSAGE value="update heal engine that can run automation script on local machine" />
+    <MESSAGE value="connect prperly heal engine and frontend through backend and doing healing" />
+    <MESSAGE value="make heal engine can run user given automation scripts" />
+    <option name="LAST_COMMIT_MESSAGE" value="make heal engine can run user given automation scripts" />
   </component>
 </project>

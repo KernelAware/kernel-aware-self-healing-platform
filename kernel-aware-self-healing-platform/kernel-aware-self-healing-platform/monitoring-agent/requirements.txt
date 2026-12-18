@@ -3,3 +3,5 @@ uvicorn
 prometheus_client
 psutil
 requests
+# Optional on supported Linux hosts; the agent remains operational without it.
+bcc; platform_system == "Linux"

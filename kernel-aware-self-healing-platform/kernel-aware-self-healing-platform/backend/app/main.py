@@ -20,6 +20,7 @@ from routers.websocket import router as websocket_router
 from routers.alerts import router as alert_router
 from routers.monitoring import router as monitoring_router
 from routers.process_inventory import router as process_inventory
+from routers.ebpf import router as ebpf_router
 
 app = FastAPI()
 
@@ -79,3 +80,4 @@ app.include_router(websocket_router)
 app.include_router(alert_router)
 app.include_router(monitoring_router)
 app.include_router(process_inventory)
+app.include_router(ebpf_router)

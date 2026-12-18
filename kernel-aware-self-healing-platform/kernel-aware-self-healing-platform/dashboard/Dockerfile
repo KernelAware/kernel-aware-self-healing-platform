@@ -3,7 +3,7 @@ FROM node:20-alpine AS builder
 
 WORKDIR /app
 
-ARG VITE_SYSTEM_ID=2
+ARG VITE_SYSTEM_ID=3
 ENV VITE_SYSTEM_ID=${VITE_SYSTEM_ID}
 
 # Copy package dependencies
