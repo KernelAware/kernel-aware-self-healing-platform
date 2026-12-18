@@ -1,42 +1,87 @@
+
+import time
 import uuid
+
 from datetime import datetime, timezone
 
 
 EVENT_TYPE_NAMES = {
+    "PROCESS_START": "process_start",
+    "PROCESS_EXIT": "process_exit",
+    "OOM_KILL": "oom_kill",
+    "TCP_CONNECT": "tcp_connect",
     "BLOCK_IO": "block_io_latency",
 }
 
 
-def event_from_bcc(data, system_id: int) -> dict:
-    """Convert a BCC event into the common eBPF event envelope."""
-    raw = data if isinstance(data, dict) else {name: getattr(data, name) for name in dir(data) if not name.startswith("_")}
+def event_from_bcc(data, system_id):
 
-    raw_event_type = str(raw.get("event_type", "unknown")).upper()
-    details = raw.get("event_details") or {}
-    event_type = EVENT_TYPE_NAMES.get(raw_event_type, raw_event_type.lower())
-    comm = raw.get("comm") or raw.get("process_name")
-    latency_ms = raw.get("latency_ms", details.get("latency_ms"))
+    raw_event_type = str(
+        data.get("event_type", "")
+    ).upper()
 
-    # Keep event_id/system_id for backend deduplication and tenant routing. The
-    # fields below are the stable, consumer-facing event contract.
-    default_severity = "warning" if event_type == "block_io_latency" else "info"
-    event = {
+    event_type = EVENT_TYPE_NAMES.get(
+        raw_event_type
+    )
+
+    if event_type is None:
+        raise ValueError(
+            f"Unsupported eBPF event: {raw_event_type}"
+        )
+
+    timestamp_ns = int(
+        data.get("timestamp_ns") or 0
+    )
+
+    if timestamp_ns:
+
+        # Convert kernel monotonic time into UTC wall-clock time.
+        now_mono = time.monotonic_ns()
+        now_wall = time.time_ns()
+
+        wall_timestamp_ns = (
+            now_wall - (now_mono - timestamp_ns)
+        )
+
+        timestamp = datetime.fromtimestamp(
+            wall_timestamp_ns / 1_000_000_000,
+            tz=timezone.utc
+        ).isoformat()
+
+    else:
+
+        timestamp = datetime.now(
+            timezone.utc
+        ).isoformat()
+
+    details = data.get("event_details") or {}
+
+    severity = "info"
+
+    if event_type == "oom_kill":
+        severity = "critical"
+
+    elif event_type == "block_io_latency":
+        severity = "warning"
+
+    return {
         "event_id": str(uuid.uuid4()),
         "system_id": system_id,
         "event_type": event_type,
-        "timestamp": int(datetime.now(timezone.utc).timestamp()),
-        "pid": raw.get("pid") or None,
-        "comm": comm or None,
-        "device": raw.get("device") or details.get("device"),
-        "latency_ms": latency_ms,
-        "severity": str(raw.get("severity", default_severity)).lower(),
-        "source": "ebpf",
-    }
+        "timestamp": timestamp,
 
-    # Preserve fields currently used by the backend and dashboard while the
-    # normalized fields above become the public contract.
-    event["tgid"] = raw.get("tgid") or None
-    event["process_name"] = comm or None
-    event["service_name"] = raw.get("service_name") or None
-    event["event_details"] = details
-    return event
+        "pid": data.get("pid"),
+        "tgid": data.get("tgid"),
+
+        "comm": data.get("process_name"),
+        "process_name": data.get("process_name"),
+        "service_name": data.get("service_name"),
+
+        "device": None,
+        "latency_ms": details.get("latency_ms"),
+
+        "severity": severity,
+        "source": "ebpf",
+
+        "event_details": details
+    }

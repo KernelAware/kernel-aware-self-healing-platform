@@ -57,7 +57,10 @@ class EBPFEvent(BaseModel):
     def utc_timestamp(cls, value: datetime) -> datetime:
         return _utc(value)
 
-
 class EBPFEventBatch(BaseModel):
     model_config = ConfigDict(extra="forbid")
-    events: list[EBPFEvent] = Field(min_length=1, max_length=500)
+
+    events: list[EBPFEvent] = Field(
+        min_length=1,
+        max_length=500
+    )
