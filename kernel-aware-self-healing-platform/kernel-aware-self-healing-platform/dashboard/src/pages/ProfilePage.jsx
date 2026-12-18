@@ -16,7 +16,7 @@ import {
   UserRoundPlus,
 } from 'lucide-react'
 import { ActionButton, Panel, StatusBadge } from '@/components/kit'
-import { createSystem, getUserSystems } from '@/services/api'
+import { createMember, createSystem, getOrganizationMembers, getUserSystems } from '@/services/api'
 import { getCurrentUserId } from '@/services/auth'
 
 const tabs = [
@@ -248,11 +248,38 @@ function SystemsTab() {
 }
 
 function MembersTab() {
-  const [members, setMembers] = useState(initialMembers)
+  const [members, setMembers] = useState([])
+  const [availableSystems, setAvailableSystems] = useState(initialSystems)
+  const [memberError, setMemberError] = useState('')
   const [showMemberForm, setShowMemberForm] = useState(false)
   const [form, setForm] = useState({ name: '', email: '', role: 'Operator', key: '', systems: [] })
   const [editingEmail, setEditingEmail] = useState(null)
   const [copied, setCopied] = useState(false)
+  useEffect(() => {
+    const userId = getCurrentUserId()
+    if (!userId) {
+      setMemberError('Your operator identity is not available. Sign in again to load members.')
+      return
+    }
+
+    getOrganizationMembers(userId)
+      .then((storedMembers) => setMembers(storedMembers.map((member) => ({
+        id: member.member_id,
+        name: member.name,
+        email: member.email,
+        role: member.role,
+        key: member.access_key || 'Access key stored securely',
+        systems: member.systems,
+      }))))
+      .catch((error) => setMemberError(error.message || 'Failed to load members.'))
+
+    getUserSystems(userId)
+      .then((storedSystems) => setAvailableSystems(storedSystems.map((system) => ({
+        host: system.hostname,
+        id: system.id,
+      }))))
+      .catch(() => {})
+  }, [])
   const update = (key) => (event) => setForm((current) => ({ ...current, [key]: event.target.value }))
   const toggleSystem = (system) => setForm((current) => ({ ...current, systems: current.systems.includes(system) ? current.systems.filter((item) => item !== system) : [...current.systems, system] }))
   const resetMemberForm = () => {
@@ -266,12 +293,44 @@ function MembersTab() {
     setShowMemberForm(true)
     window.scrollTo({ top: 0, behavior: 'smooth' })
   }
-  const saveMember = (event) => {
+  const saveMember = async (event) => {
     event.preventDefault()
     if (!form.name || !form.email) return
-    const nextMember = { ...form, key: form.key || `ks_live_••••••••${Math.floor(1000 + Math.random() * 9000)}`, systems: form.systems.length ? form.systems : ['No systems allocated'] }
-    setMembers((current) => editingEmail ? current.map((member) => member.email === editingEmail ? nextMember : member) : [...current, nextMember])
-    resetMemberForm()
+    if (editingEmail) {
+      const nextMember = { ...form, key: form.key || 'Access key stored securely', systems: form.systems.length ? form.systems : ['No systems allocated'] }
+      setMembers((current) => current.map((member) => member.email === editingEmail ? nextMember : member))
+      resetMemberForm()
+      return
+    }
+
+    const organizationId = getCurrentUserId()
+    if (!organizationId) {
+      setMemberError('Your operator identity is not available. Sign in again before creating a member.')
+      return
+    }
+
+    setMemberError('')
+    const accessKey = form.key || `ks_live_${crypto.randomUUID().replaceAll('-', '').slice(0, 16)}`
+    try {
+      const storedMember = await createMember(organizationId, {
+        name: form.name,
+        email: form.email,
+        role: form.role,
+        access_key: accessKey,
+        systems: form.systems,
+      })
+      setMembers((current) => [...current, {
+        id: storedMember.member_id,
+        name: storedMember.name,
+        email: storedMember.email,
+        role: storedMember.role,
+        key: storedMember.access_key || 'Access key stored securely',
+        systems: storedMember.systems,
+      }])
+      resetMemberForm()
+    } catch (error) {
+      setMemberError(error.message || 'Failed to create member.')
+    }
   }
   const copyKey = () => { navigator.clipboard?.writeText('ks_live_••••••••a9f2'); setCopied(true); window.setTimeout(() => setCopied(false), 1800) }
   const startNewMember = () => {
@@ -286,6 +345,7 @@ function MembersTab() {
   return (
     <Panel className="overflow-hidden">
       <SectionHeader icon={UserRoundPlus} title="Members & access" description="Create member accounts and control workspace access." action={<ActionButton type="button" variant="primary" icon={Plus} onClick={startNewMember}>Add new member</ActionButton>} count={`${String(members.length).padStart(2, '0')} / members`} />
+      {memberError && <p role="alert" className="mx-5 mt-5 rounded-md border border-destructive/30 bg-destructive/10 px-3 py-2 font-mono text-xs text-destructive sm:mx-6">{memberError}</p>}
       {showMemberForm && <form id="new-member-form" onSubmit={saveMember} className="m-5 rounded-md border border-border bg-background/45 p-4 sm:m-6">
         <div className="mb-4 flex items-center justify-between"><h3 className="text-sm font-semibold">{editingEmail ? 'Edit member' : 'Create a member'}</h3><span className="font-mono text-[10px] text-muted-foreground">Invite an operator to this workspace</span></div>
         <div className="grid gap-4 sm:grid-cols-2">
@@ -294,7 +354,7 @@ function MembersTab() {
           <Field label="Operator role"><SelectInput value={form.role} onChange={update('role')}><option>Operator</option><option>Viewer</option><option>Administrator</option></SelectInput></Field>
           <Field label="Access key" hint="Generated securely. Share only with this member."><div className="flex gap-2"><TextInput value={form.key || 'ks_live_••••••••a9f2'} onChange={update('key')} className="font-mono text-xs" /><button type="button" onClick={copyKey} className="flex size-10 shrink-0 items-center justify-center rounded-md border border-border text-muted-foreground hover:bg-secondary hover:text-foreground" title="Copy access key">{copied ? <Check className="size-4 text-primary" /> : <Copy className="size-4" />}</button></div></Field>
         </div>
-        <div className="mt-4 border-t border-border pt-4"><p className="mb-2 font-mono text-[10px] uppercase tracking-wider text-muted-foreground">Allocated systems</p><div className="flex flex-wrap gap-2">{initialSystems.map((system) => <button type="button" key={system.host} onClick={() => toggleSystem(system.host)} className={`inline-flex items-center gap-2 rounded-md border px-3 py-2 text-xs transition-colors ${form.systems.includes(system.host) ? 'border-primary/50 bg-primary/10 text-primary' : 'border-border text-muted-foreground hover:bg-secondary'}`}><span className={`flex size-3.5 items-center justify-center rounded border ${form.systems.includes(system.host) ? 'border-primary bg-primary text-primary-foreground' : 'border-muted-foreground/50'}`}>{form.systems.includes(system.host) && <Check className="size-2.5" />}</span>{system.host}</button>)}</div></div>
+        <div className="mt-4 border-t border-border pt-4"><p className="mb-2 font-mono text-[10px] uppercase tracking-wider text-muted-foreground">Allocated systems</p><div className="flex flex-wrap gap-2">{availableSystems.map((system) => <button type="button" key={system.host} onClick={() => toggleSystem(system.host)} className={`inline-flex items-center gap-2 rounded-md border px-3 py-2 text-xs transition-colors ${form.systems.includes(system.host) ? 'border-primary/50 bg-primary/10 text-primary' : 'border-border text-muted-foreground hover:bg-secondary'}`}><span className={`flex size-3.5 items-center justify-center rounded border ${form.systems.includes(system.host) ? 'border-primary bg-primary text-primary-foreground' : 'border-muted-foreground/50'}`}>{form.systems.includes(system.host) && <Check className="size-2.5" />}</span>{system.host}</button>)}</div></div>
         <div className="mt-5 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between"><p className="text-xs text-muted-foreground">Operators can monitor systems and run recovery actions.</p><div className="flex gap-2"><ActionButton type="button" icon={RefreshCw} onClick={() => setForm((current) => ({ ...current, key: `ks_live_••••••••${Math.floor(1000 + Math.random() * 9000)}` }))}>Regenerate key</ActionButton><ActionButton type="submit" variant="primary" icon={editingEmail ? Check : Plus}>{editingEmail ? 'Save changes' : 'Create member'}</ActionButton>{editingEmail && <ActionButton type="button" onClick={resetMemberForm}>Cancel</ActionButton>}</div></div>
       </form>}
       <div className="px-5 pb-5 sm:px-6 sm:pb-6"><div className="mb-3 flex items-center justify-between"><h3 className="font-mono text-[10px] font-semibold uppercase tracking-widest text-muted-foreground">Workspace members</h3><span className="text-xs text-muted-foreground">{members.length} members</span></div><div className="overflow-x-auto rounded-md border border-border"><table className="w-full min-w-[760px] text-left"><thead className="bg-secondary/50"><tr className="font-mono text-[9px] uppercase tracking-wider text-muted-foreground"><th className="px-3 py-3">Member</th><th className="px-3 py-3">Role</th><th className="px-3 py-3">Access key</th><th className="px-3 py-3">Allocated systems</th><th className="w-[220px] px-3 py-3">Action</th></tr></thead><tbody>{members.map((member) => <tr key={member.email} className="border-t border-border text-xs"><td className="px-3 py-3"><p className="font-medium text-foreground">{member.name}</p><p className="mt-1 text-[10px] text-muted-foreground">{member.email}</p></td><td className="px-3 py-3"><StatusBadge tone={member.role === 'Owner' ? 'info' : 'muted'}>{member.role}</StatusBadge></td><td className="px-3 py-3 font-mono text-[10px] text-muted-foreground">{member.key}</td><td className="max-w-[240px] px-3 py-3 text-xs text-muted-foreground">{member.systems.join(', ')}</td><td className="w-[220px] px-3 py-3"><div className="flex w-full items-center justify-between gap-3"><button type="button" onClick={() => editMember(member)} className="inline-flex items-center gap-1.5 text-xs text-primary hover:underline"><Pencil className="size-3.5" /> Edit</button><button type="button" onClick={() => setMembers((current) => current.filter((item) => item !== member))} className="inline-flex items-center gap-1.5 text-xs text-muted-foreground hover:text-destructive"><Trash2 className="size-3.5" /> Remove</button></div></td></tr>)}</tbody></table></div></div>

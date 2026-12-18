@@ -11,6 +11,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from database.connection import engine
 from models.incidents import Incident
 from models.network_interfaces import NetworkInterface
+from models.organization_members import OrganizationMember
 from models.users import User
 from models.user_rules.systems import System
 from models.user_systems import UserSystem
@@ -65,6 +66,7 @@ def ensure_incidents_table():
     User.__table__.create(bind=engine, checkfirst=True)
     System.__table__.create(bind=engine, checkfirst=True)
     UserSystem.__table__.create(bind=engine, checkfirst=True)
+    OrganizationMember.__table__.create(bind=engine, checkfirst=True)
 
 
 app.add_middleware(

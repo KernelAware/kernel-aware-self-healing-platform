@@ -153,6 +153,29 @@ export async function getUserSystems(userId) {
   return handleResponse(response, "Failed to load your systems")
 }
 
+export async function createMember(organizationId, member) {
+  const response = await fetch(`${API_BASE_URL}/users/${encodeURIComponent(organizationId)}/members`, {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+    },
+    body: JSON.stringify(member),
+  })
+
+  return handleResponse(response, "Failed to create member")
+}
+
+export async function getOrganizationMembers(organizationId) {
+  const response = await fetch(`${API_BASE_URL}/users/${encodeURIComponent(organizationId)}/members`, {
+    method: "GET",
+    headers: {
+      "Content-Type": "application/json",
+    },
+  })
+
+  return handleResponse(response, "Failed to load members")
+}
+
 // --------------------------------------------------
 // Prometheus API
 // --------------------------------------------------

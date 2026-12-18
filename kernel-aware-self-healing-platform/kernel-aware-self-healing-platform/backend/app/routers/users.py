@@ -5,12 +5,27 @@ from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
 from database.connection import get_db
+from models.organization_members import OrganizationMember
+from models.user_rules.systems import System
+from models.user_systems import UserSystem
 from models.users import User
-from schemas.users import RegisteredUser, UserLogin, UserRegistration
+from schemas.users import MemberCreate, MemberResponse, RegisteredUser, UserLogin, UserRegistration
 from services.passwords import hash_operator_key, verify_operator_key
 from system_config import SYSTEM_ID
 
 router = APIRouter()
+
+
+def _member_response(member: User, organization_id: int, system_names: list[str], access_key: str | None = None) -> dict:
+    return {
+        "member_id": member.user_id,
+        "organization_id": organization_id,
+        "name": member.operator_name,
+        "email": member.email,
+        "role": member.operator_role,
+        "access_key": access_key,
+        "systems": system_names or ["No systems allocated"],
+    }
 
 
 @router.post(
@@ -83,3 +98,95 @@ def login_user(payload: UserLogin, db: Session = Depends(get_db)):
         "email": user.email,
         "system_id": user.system_id,
     }
+
+
+@router.post(
+    "/users/{organization_id}/members",
+    response_model=MemberResponse,
+    status_code=status.HTTP_201_CREATED,
+)
+def create_member(
+    organization_id: int,
+    payload: MemberCreate,
+    db: Session = Depends(get_db),
+):
+    organization = db.get(User, organization_id)
+    if organization is None:
+        raise HTTPException(status_code=404, detail="Organization owner was not found.")
+
+    name = payload.name.strip()
+    email = payload.email.strip().lower()
+    if not name:
+        raise HTTPException(status_code=422, detail="Member name cannot be blank.")
+    if not re.fullmatch(r"[^@\s]+@[^@\s]+\.[^@\s]+", email):
+        raise HTTPException(status_code=422, detail="Enter a valid email address.")
+
+    selected_systems = (
+        db.query(System)
+        .join(UserSystem, UserSystem.system_id == System.id)
+        .filter(
+            UserSystem.user_id == organization_id,
+            System.hostname.in_(payload.systems),
+        )
+        .all()
+    )
+    if len(selected_systems) != len(set(payload.systems)):
+        raise HTTPException(
+            status_code=422,
+            detail="One or more selected systems do not belong to this organization.",
+        )
+
+    member = User(
+        operator_name=name,
+        operator_role=payload.role.strip().lower(),
+        email=email,
+        operator_key_hash=hash_operator_key(payload.access_key),
+        system_id=organization.system_id,
+    )
+    db.add(member)
+
+    try:
+        db.flush()
+        db.add(OrganizationMember(organization_id=organization_id, member_id=member.user_id))
+        for system in selected_systems:
+            db.add(UserSystem(user_id=member.user_id, system_id=system.id))
+        db.commit()
+        db.refresh(member)
+    except IntegrityError as error:
+        db.rollback()
+        raise HTTPException(
+            status_code=status.HTTP_409_CONFLICT,
+            detail="A user with this email address already exists.",
+        ) from error
+
+    return _member_response(member, organization_id, [system.hostname for system in selected_systems], payload.access_key)
+
+
+@router.get("/users/{organization_id}/members", response_model=list[MemberResponse])
+def get_members(organization_id: int, db: Session = Depends(get_db)):
+    if db.get(User, organization_id) is None:
+        raise HTTPException(status_code=404, detail="Organization owner was not found.")
+
+    rows = (
+        db.query(User, OrganizationMember)
+        .join(OrganizationMember, OrganizationMember.member_id == User.user_id)
+        .filter(OrganizationMember.organization_id == organization_id)
+        .order_by(User.user_id)
+        .all()
+    )
+    member_ids = [member.user_id for member, _ in rows]
+    systems_by_member = {member_id: [] for member_id in member_ids}
+    if member_ids:
+        system_rows = (
+            db.query(UserSystem.user_id, System.hostname)
+            .join(System, System.id == UserSystem.system_id)
+            .filter(UserSystem.user_id.in_(member_ids))
+            .all()
+        )
+        for member_id, hostname in system_rows:
+            systems_by_member[member_id].append(hostname)
+
+    return [
+        _member_response(member, organization_id, systems_by_member[member.user_id])
+        for member, _ in rows
+    ]
