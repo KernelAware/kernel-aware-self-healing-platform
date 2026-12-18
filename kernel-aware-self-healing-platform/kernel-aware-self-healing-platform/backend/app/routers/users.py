@@ -1,4 +1,5 @@
 import re
+import logging
 
 from fastapi import APIRouter, Depends, HTTPException, status
 from sqlalchemy.exc import IntegrityError
@@ -12,11 +13,19 @@ from models.users import User
 from schemas.users import MemberCreate, MemberResponse, RegisteredUser, UserLogin, UserRegistration
 from services.passwords import hash_operator_key, verify_operator_key
 from system_config import SYSTEM_ID
+from integrations.email.email_service import send_email
 
 router = APIRouter()
+logger = logging.getLogger(__name__)
 
 
-def _member_response(member: User, organization_id: int, system_names: list[str], access_key: str | None = None) -> dict:
+def _member_response(
+    member: User,
+    organization_id: int,
+    system_names: list[str],
+    access_key: str | None = None,
+    email_sent: bool = False,
+) -> dict:
     return {
         "member_id": member.user_id,
         "organization_id": organization_id,
@@ -25,7 +34,38 @@ def _member_response(member: User, organization_id: int, system_names: list[str]
         "role": member.operator_role,
         "access_key": access_key,
         "systems": system_names or ["No systems allocated"],
+        "email_sent": email_sent,
     }
+
+
+def _send_member_invitation(
+    *,
+    member: User,
+    organization_id: int,
+    access_key: str,
+    system_names: list[str],
+) -> bool:
+    subject = "You have been invited to KernelSentinel AI"
+    assigned_systems = ", ".join(system_names) if system_names else "No systems allocated"
+    body = (
+        f"Hello {member.operator_name},\n\n"
+        "An account has been created for you in KernelSentinel AI.\n\n"
+        f"Name: {member.operator_name}\n"
+        f"Email: {member.email}\n"
+        f"Role: {member.operator_role}\n"
+        f"Organization ID: {organization_id}\n"
+        f"Assigned systems: {assigned_systems}\n"
+        f"Access key: {access_key}\n\n"
+        "Use your email address and access key to sign in. Keep this access key private.\n"
+    )
+
+    try:
+        send_email(member.email, subject, body)
+        logger.info("Member invitation sent to %s", member.email)
+        return True
+    except Exception:
+        logger.exception("Could not send member invitation to %s", member.email)
+        return False
 
 
 @router.post(
@@ -159,7 +199,20 @@ def create_member(
             detail="A user with this email address already exists.",
         ) from error
 
-    return _member_response(member, organization_id, [system.hostname for system in selected_systems], payload.access_key)
+    system_names = [system.hostname for system in selected_systems]
+    email_sent = _send_member_invitation(
+        member=member,
+        organization_id=organization_id,
+        access_key=payload.access_key,
+        system_names=system_names,
+    )
+    return _member_response(
+        member,
+        organization_id,
+        system_names,
+        payload.access_key,
+        email_sent,
+    )
 
 
 @router.get("/users/{organization_id}/members", response_model=list[MemberResponse])

@@ -36,3 +36,4 @@ class MemberResponse(BaseModel):
     role: str
     access_key: str | None = None
     systems: list[str]
+    email_sent: bool = False

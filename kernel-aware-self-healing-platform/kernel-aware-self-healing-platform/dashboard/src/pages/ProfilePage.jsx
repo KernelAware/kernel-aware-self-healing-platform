@@ -327,6 +327,9 @@ function MembersTab() {
         key: storedMember.access_key || 'Access key stored securely',
         systems: storedMember.systems,
       }])
+      if (!storedMember.email_sent) {
+        setMemberError('Member created, but the invitation email could not be sent. Check the SMTP configuration.')
+      }
       resetMemberForm()
     } catch (error) {
       setMemberError(error.message || 'Failed to create member.')
