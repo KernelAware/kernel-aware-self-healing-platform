@@ -1,5 +1,5 @@
 import React, { useState } from 'react'
-import { ArrowLeft, ArrowRight, CheckCircle2, Hash, Mail, RefreshCw } from 'lucide-react'
+import { ArrowLeft, ArrowRight, CheckCircle2, Hash, KeyRound, Mail, RefreshCw } from 'lucide-react'
 import { Link } from 'react-router-dom'
 import AuthLayout from '@/components/auth/AuthLayout'
 
@@ -37,6 +37,9 @@ export default function ForgotKeyPage() {
   const [step, setStep] = useState(1)
   const [email, setEmail] = useState('')
   const [code, setCode] = useState('')
+  const [newPassword, setNewPassword] = useState('')
+  const [confirmPassword, setConfirmPassword] = useState('')
+  const [passwordUpdated, setPasswordUpdated] = useState(false)
   const [error, setError] = useState('')
   const [resent, setResent] = useState(false)
 
@@ -64,17 +67,33 @@ export default function ForgotKeyPage() {
     setResent(true)
   }
 
+  function handlePasswordSubmit(event) {
+    event.preventDefault()
+    setError('')
+
+    if (newPassword !== confirmPassword) {
+      setError('Passwords do not match. Enter the same password in both fields.')
+      return
+    }
+
+    setPasswordUpdated(true)
+  }
+
   const title = step === 1
     ? 'Recover your access key.'
     : step === 2
       ? 'Confirm your one-time code.'
-      : 'Email verified successfully.'
+      : passwordUpdated
+        ? 'Password reset successfully.'
+        : 'Set your new password.'
 
   const description = step === 1
     ? 'Enter the email address associated with your operator profile.'
     : step === 2
       ? `We sent a six-digit verification code to ${email}. Enter it below to continue.`
-      : 'Your email address has been confirmed. You can now continue to set a new access key.'
+      : passwordUpdated
+        ? 'Your new password is ready. Use it the next time you sign in.'
+        : 'Your email address has been confirmed. Create a strong new password for this account.'
 
   return (
     <AuthLayout
@@ -134,18 +153,68 @@ export default function ForgotKeyPage() {
       )}
 
       {step === 3 && (
-        <div className="space-y-5">
-          <div className="flex gap-3 rounded-md border border-primary/20 bg-primary/5 p-4">
-            <CheckCircle2 className="mt-0.5 size-5 shrink-0 text-primary" />
-            <div>
-              <p className="text-sm font-medium text-foreground">Verification complete</p>
-              <p className="mt-1 text-xs leading-5 text-muted-foreground">The one-time code for {email} was confirmed successfully.</p>
+        passwordUpdated ? (
+          <div className="space-y-5">
+            <div className="flex gap-3 rounded-md border border-primary/20 bg-primary/5 p-4">
+              <CheckCircle2 className="mt-0.5 size-5 shrink-0 text-primary" />
+              <div>
+                <p className="text-sm font-medium text-foreground">Verification complete</p>
+                <p className="mt-1 text-xs leading-5 text-muted-foreground">The one-time code for {email} was confirmed successfully.</p>
+              </div>
             </div>
+            <Link to="/login" className="flex h-11 w-full items-center justify-center gap-2 rounded-md border border-border font-mono text-xs uppercase tracking-wider text-foreground transition-colors hover:bg-secondary">
+              Back to sign in <ArrowLeft className="size-4" />
+            </Link>
           </div>
-          <Link to="/login" className="flex h-11 w-full items-center justify-center gap-2 rounded-md border border-border font-mono text-xs uppercase tracking-wider text-foreground transition-colors hover:bg-secondary">
-            Back to sign in <ArrowLeft className="size-4" />
-          </Link>
-        </div>
+        ) : (
+          <form className="space-y-5" onSubmit={handlePasswordSubmit}>
+            <label className="block">
+              <span className="mb-2 block font-mono text-[11px] uppercase tracking-wider text-muted-foreground">Enter new password</span>
+              <span className="relative block">
+                <KeyRound className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
+                <input
+                  name="newPassword"
+                  type="password"
+                  value={newPassword}
+                  onChange={(event) => setNewPassword(event.target.value)}
+                  autoComplete="new-password"
+                  placeholder="••••••••"
+                  minLength={8}
+                  className="h-11 w-full rounded-md border border-input bg-background/60 pl-10 pr-3 text-sm text-foreground placeholder:text-muted-foreground outline-none transition-colors focus:border-ring focus:ring-1 focus:ring-ring"
+                  required
+                />
+              </span>
+            </label>
+
+            <label className="block">
+              <span className="mb-2 block font-mono text-[11px] uppercase tracking-wider text-muted-foreground">Confirm password</span>
+              <span className="relative block">
+                <KeyRound className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
+                <input
+                  name="confirmPassword"
+                  type="password"
+                  value={confirmPassword}
+                  onChange={(event) => setConfirmPassword(event.target.value)}
+                  autoComplete="new-password"
+                  placeholder="••••••••"
+                  minLength={8}
+                  className="h-11 w-full rounded-md border border-input bg-background/60 pl-10 pr-3 text-sm text-foreground placeholder:text-muted-foreground outline-none transition-colors focus:border-ring focus:ring-1 focus:ring-ring"
+                  required
+                />
+              </span>
+            </label>
+
+            {error && <p role="alert" className="rounded-md border border-destructive/30 bg-destructive/10 px-3 py-2 font-mono text-xs text-destructive">{error}</p>}
+
+            <button type="submit" className="flex h-11 w-full items-center justify-center gap-2 rounded-md bg-primary px-4 font-mono text-xs font-semibold uppercase tracking-wider text-primary-foreground transition-all hover:bg-primary/90 hover:shadow-glow-primary">
+              Update password <CheckCircle2 className="size-4" />
+            </button>
+
+            <Link to="/login" className="flex items-center justify-center gap-2 font-mono text-xs text-muted-foreground transition-colors hover:text-foreground">
+              <ArrowLeft className="size-3.5" /> Back to sign in
+            </Link>
+          </form>
+        )
       )}
     </AuthLayout>
   )
