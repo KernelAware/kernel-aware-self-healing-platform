@@ -236,7 +236,7 @@ function SystemsTab() {
           <Field label="Architecture"><SelectInput value={form.arch} onChange={update('arch')}><option>x86_64</option><option>aarch64</option></SelectInput></Field>
           <Field label="Environment"><SelectInput value={form.environment} onChange={update('environment')}><option>Production</option><option>Staging</option><option>Development</option></SelectInput></Field>
           <Field label="Status"><SelectInput value={form.status} onChange={update('status')}><option>Active</option><option>Pending</option><option>Maintenance</option></SelectInput></Field>
-          <div className="flex items-end gap-2"><ActionButton type="submit" disabled={saving} variant="primary" icon={editingHost ? Check : Plus} className="flex-1 justify-center">{saving ? 'Saving...' : editingHost ? 'Save changes' : 'Create system'}</ActionButton>{editingHost && <ActionButton type="button" onClick={resetForm}>Cancel</ActionButton>}</div>
+          <div className="flex items-end gap-2"><ActionButton type="submit" disabled={saving} variant="primary" icon={editingHost ? Check : undefined} className="flex-1 justify-center">{saving ? 'Saving...' : editingHost ? 'Save changes' : 'Create system'}</ActionButton>{editingHost && <ActionButton type="button" onClick={resetForm}>Cancel</ActionButton>}</div>
         </div>
       </form>}
       <div className="px-5 pb-5 sm:px-6 sm:pb-6">
