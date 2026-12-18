@@ -106,6 +106,18 @@ export const api = {
   },
 }
 
+export async function registerUser(user) {
+  const response = await fetch(`${API_BASE_URL}/users`, {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+    },
+    body: JSON.stringify(user),
+  })
+
+  return handleResponse(response, "Failed to create operator account")
+}
+
 // --------------------------------------------------
 // Prometheus API
 // --------------------------------------------------
