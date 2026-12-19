@@ -1,11 +1,16 @@
 import React, { useEffect, useMemo, useState } from 'react'
 import {
+  ArrowLeft,
+  ArrowRight,
   Check,
+  CheckCircle2,
   ChevronDown,
   CircleUser,
   Copy,
+  Hash,
   KeyRound,
   LockKeyhole,
+  Mail,
   Monitor,
   Pencil,
   Plus,
@@ -16,7 +21,7 @@ import {
   UserRoundPlus,
 } from 'lucide-react'
 import { ActionButton, Panel, StatusBadge } from '@/components/kit'
-import { createMember, createSystem, getOrganizationMembers, getUserSystems } from '@/services/api'
+import { createMember, createSystem, getOrganizationMembers, getUserProfile, getUserSystems } from '@/services/api'
 import { getCurrentUserId } from '@/services/auth'
 
 const tabs = [
@@ -83,12 +88,150 @@ function SectionHeader({ icon: Icon, title, description, count, action }) {
   )
 }
 
+function RecoverySteps({ currentStep }) {
+  const steps = ['Email', 'Verify code', 'Complete']
+
+  return (
+    <div className="mb-6 flex items-center gap-2">
+      {steps.map((label, index) => {
+        const step = index + 1
+        const active = step === currentStep
+        const complete = step < currentStep
+
+        return (
+          <React.Fragment key={label}>
+            <div className="flex items-center gap-2">
+              <span className={`flex size-6 items-center justify-center rounded-full font-mono text-[10px] ${complete || active ? 'bg-primary text-primary-foreground' : 'border border-border text-muted-foreground'}`}>
+                {complete ? '✓' : step}
+              </span>
+              <span className={`hidden font-mono text-[10px] uppercase tracking-wider sm:inline ${active ? 'text-foreground' : 'text-muted-foreground'}`}>
+                {label}
+              </span>
+            </div>
+            {step < steps.length && <span className={`h-px flex-1 ${complete ? 'bg-primary/60' : 'bg-border'}`} />}
+          </React.Fragment>
+        )
+      })}
+    </div>
+  )
+}
+
+function ChangePasswordFlow({ email, onCancel }) {
+  const [step, setStep] = useState(1)
+  const [operatorEmail, setOperatorEmail] = useState(email)
+  const [code, setCode] = useState('')
+  const [newPassword, setNewPassword] = useState('')
+  const [confirmPassword, setConfirmPassword] = useState('')
+  const [updated, setUpdated] = useState(false)
+  const [error, setError] = useState('')
+
+  const submitEmail = (event) => {
+    event.preventDefault()
+    setError('')
+    setStep(2)
+  }
+
+  const submitCode = (event) => {
+    event.preventDefault()
+    if (code !== '123456') {
+      setError('That one-time code is not valid. Check the email and try again.')
+      return
+    }
+    setError('')
+    setStep(3)
+  }
+
+  const submitPassword = (event) => {
+    event.preventDefault()
+    if (newPassword !== confirmPassword) {
+      setError('Passwords do not match. Enter the same password in both fields.')
+      return
+    }
+    setError('')
+    setUpdated(true)
+  }
+
+  return (
+    <div className="rounded-md border border-primary/25 bg-background/70 p-4 sm:p-5">
+      <div className="mb-4 flex items-start justify-between gap-3">
+        <div>
+          <p className="font-mono text-[10px] uppercase tracking-widest text-primary">Access key recovery</p>
+          <h3 className="mt-1 text-base font-semibold text-foreground">{updated ? 'Password updated successfully.' : step === 1 ? 'Recover your access key.' : step === 2 ? 'Confirm your one-time code.' : 'Set your new password.'}</h3>
+          <p className="mt-1 text-xs text-muted-foreground">{updated ? 'Your new password is ready to use the next time you sign in.' : step === 1 ? 'Enter the email address associated with your operator profile.' : step === 2 ? `We sent a six-digit verification code to ${operatorEmail}.` : 'Create a strong new password for this account.'}</p>
+        </div>
+        <button type="button" onClick={onCancel} className="font-mono text-[10px] uppercase tracking-wider text-muted-foreground hover:text-foreground">Cancel</button>
+      </div>
+
+      <RecoverySteps currentStep={step} />
+
+      {updated ? (
+        <div className="space-y-4">
+          <div className="flex gap-3 rounded-md border border-primary/20 bg-primary/5 p-3">
+            <CheckCircle2 className="mt-0.5 size-5 shrink-0 text-primary" />
+            <p className="text-xs leading-5 text-muted-foreground">Your password has been changed and your account is protected.</p>
+          </div>
+          <ActionButton type="button" onClick={onCancel} className="w-full justify-center">Done</ActionButton>
+        </div>
+      ) : step === 1 ? (
+        <form className="space-y-4" onSubmit={submitEmail}>
+          <Field label="Operator email">
+            <div className="relative">
+              <Mail className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
+              <TextInput type="email" value={operatorEmail} onChange={(event) => setOperatorEmail(event.target.value)} autoComplete="email" placeholder="operator@company.com" className="h-11 pl-10" required />
+            </div>
+          </Field>
+          <button type="submit" className="flex h-11 w-full items-center justify-center gap-2 rounded-md bg-primary px-4 font-mono text-xs font-semibold uppercase tracking-wider text-primary-foreground transition-all hover:bg-primary/90 hover:shadow-glow-primary">Send one-time code <ArrowRight className="size-4" /></button>
+        </form>
+      ) : step === 2 ? (
+        <form className="space-y-4" onSubmit={submitCode}>
+          <Field label="One-time verification code">
+            <div className="relative">
+              <Hash className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
+              <TextInput value={code} onChange={(event) => setCode(event.target.value.replace(/\D/g, '').slice(0, 6))} autoComplete="one-time-code" inputMode="numeric" placeholder="000000" className="h-11 pl-10 font-mono tracking-[0.35em]" required pattern="[0-9]{6}" />
+            </div>
+          </Field>
+          {error && <p role="alert" className="rounded-md border border-destructive/30 bg-destructive/10 px-3 py-2 font-mono text-xs text-destructive">{error}</p>}
+          <button type="submit" className="flex h-11 w-full items-center justify-center gap-2 rounded-md bg-primary px-4 font-mono text-xs font-semibold uppercase tracking-wider text-primary-foreground transition-all hover:bg-primary/90 hover:shadow-glow-primary">Confirm code <CheckCircle2 className="size-4" /></button>
+          <div className="flex items-center justify-between gap-3"><button type="button" onClick={() => setStep(1)} className="flex items-center gap-1.5 font-mono text-[10px] uppercase tracking-wider text-muted-foreground hover:text-foreground"><ArrowLeft className="size-3" /> Change email</button><span className="font-mono text-[10px] text-muted-foreground">Demo code: <span className="text-warning">123456</span></span></div>
+        </form>
+      ) : (
+        <form className="space-y-4" onSubmit={submitPassword}>
+          <Field label="New password"><div className="relative"><KeyRound className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" /><TextInput type="password" value={newPassword} onChange={(event) => setNewPassword(event.target.value)} autoComplete="new-password" placeholder="••••••••" minLength={8} className="h-11 pl-10" required /></div></Field>
+          <Field label="Confirm password"><div className="relative"><KeyRound className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" /><TextInput type="password" value={confirmPassword} onChange={(event) => setConfirmPassword(event.target.value)} autoComplete="new-password" placeholder="••••••••" minLength={8} className="h-11 pl-10" required /></div></Field>
+          {error && <p role="alert" className="rounded-md border border-destructive/30 bg-destructive/10 px-3 py-2 font-mono text-xs text-destructive">{error}</p>}
+          <button type="submit" className="flex h-11 w-full items-center justify-center gap-2 rounded-md bg-primary px-4 font-mono text-xs font-semibold uppercase tracking-wider text-primary-foreground transition-all hover:bg-primary/90 hover:shadow-glow-primary">Update password <CheckCircle2 className="size-4" /></button>
+        </form>
+      )}
+    </div>
+  )
+}
+
 function ProfileTab() {
-  const [form, setForm] = useState({ name: 'Alex Morgan', email: 'alex@kernelsentinel.ai', title: 'Platform engineer', timezone: 'UTC +05:30 · Kolkata' })
+  const [form, setForm] = useState({ name: '', email: '', role: '' })
+  const [savedForm, setSavedForm] = useState(null)
+  const [profileError, setProfileError] = useState('')
   const [saved, setSaved] = useState(false)
+  const [showChangePassword, setShowChangePassword] = useState(false)
   const update = (key) => (event) => setForm((current) => ({ ...current, [key]: event.target.value }))
 
+  useEffect(() => {
+    const userId = getCurrentUserId()
+    if (!userId) {
+      setProfileError('Your operator identity is not available. Sign in again to load your profile.')
+      return
+    }
+
+    getUserProfile(userId)
+      .then((user) => {
+        const profileForm = { name: user.operator_name, email: user.email, role: user.operator_role }
+        setForm(profileForm)
+        setSavedForm(profileForm)
+      })
+      .catch((error) => setProfileError(error.message || 'Failed to load your profile.'))
+  }, [])
+
   const save = () => {
+    setSavedForm(form)
     setSaved(true)
     window.setTimeout(() => setSaved(false), 2500)
   }
@@ -99,33 +242,33 @@ function ProfileTab() {
       <div className="grid gap-6 p-5 sm:p-6 lg:grid-cols-[1fr_250px]">
         <div className="space-y-6">
           <div className="flex items-center gap-4">
-            <div className="flex size-16 items-center justify-center rounded-full border border-primary/40 bg-primary/10 text-xl font-semibold text-primary shadow-glow-primary">AM</div>
+            <div className="flex size-16 items-center justify-center rounded-full border border-primary/40 bg-primary/10 text-xl font-semibold text-primary shadow-glow-primary">{form.name.split(/\s+/).filter(Boolean).map((part) => part[0]).join('').slice(0, 2).toUpperCase() || '--'}</div>
             <div>
-              <p className="font-semibold text-foreground">Alex Morgan</p>
-              <p className="text-xs text-muted-foreground">Workspace owner · Platform engineering</p>
+              <p className="font-semibold text-foreground">{form.name || 'Loading profile...'}</p>
+              <p className="text-xs text-muted-foreground">{form.role || 'Loading role...'} · Platform engineering</p>
               <button className="mt-2 inline-flex items-center gap-1.5 font-mono text-[10px] uppercase tracking-wider text-primary hover:underline"><Pencil className="size-3" /> Change photo</button>
             </div>
           </div>
 
+          {profileError && <p role="alert" className="rounded-md border border-destructive/30 bg-destructive/10 px-3 py-2 font-mono text-xs text-destructive">{profileError}</p>}
           <div className="grid gap-4 sm:grid-cols-2">
             <Field label="Full name"><TextInput value={form.name} onChange={update('name')} /></Field>
             <Field label="Email address"><TextInput type="email" value={form.email} onChange={update('email')} /></Field>
-            <Field label="Job title"><TextInput value={form.title} onChange={update('title')} /></Field>
-            <Field label="Time zone"><SelectInput value={form.timezone} onChange={update('timezone')}><option>UTC +05:30 · Kolkata</option><option>UTC +00:00 · London</option><option>UTC -05:00 · New York</option></SelectInput></Field>
+            <Field label="Role"><TextInput value={form.role} readOnly /></Field>
           </div>
           <div className="flex flex-col gap-3 border-t border-border pt-4 sm:flex-row sm:items-center sm:justify-between">
             <p className="text-xs text-muted-foreground">Your email is verified. Account details are private.</p>
-            <div className="flex gap-2"><ActionButton onClick={() => setForm({ name: 'Alex Morgan', email: 'alex@kernelsentinel.ai', title: 'Platform engineer', timezone: 'UTC +05:30 · Kolkata' })}>Discard changes</ActionButton><ActionButton variant="primary" onClick={save}>{saved ? 'Saved' : 'Save changes'}</ActionButton></div>
+            <div className="flex gap-2"><ActionButton onClick={() => savedForm && setForm(savedForm)}>Discard changes</ActionButton><ActionButton variant="primary" onClick={save}>{saved ? 'Saved' : 'Save changes'}</ActionButton></div>
           </div>
         </div>
 
-        <div className="rounded-md border border-border bg-background/70 p-4">
+        {showChangePassword ? <ChangePasswordFlow email={form.email} onCancel={() => setShowChangePassword(false)} /> : <div className="rounded-md border border-border bg-background/70 p-4">
           <div className="flex items-center justify-between"><h3 className="text-sm font-semibold">Account security</h3><ShieldCheck className="size-4 text-primary" /></div>
           <StatusBadge tone="success" className="mt-4">2FA enabled</StatusBadge>
           <p className="mt-3 text-xs leading-5 text-muted-foreground">An authenticator app protects your account and connected systems.</p>
-          <ActionButton className="mt-4 w-full justify-center" icon={LockKeyhole}>Change password</ActionButton>
+          <ActionButton className="mt-4 w-full justify-center" icon={LockKeyhole} onClick={() => setShowChangePassword(true)}>Change password</ActionButton>
           <p className="mt-4 font-mono text-[9px] uppercase tracking-wider text-muted-foreground">Last sign-in: Today, 09:24 UTC</p>
-        </div>
+        </div>}
       </div>
     </Panel>
   )

@@ -130,6 +130,17 @@ export async function loginUser(credentials) {
   return handleResponse(response, "Failed to authenticate operator")
 }
 
+export async function getUserProfile(userId) {
+  const response = await fetch(`${API_BASE_URL}/users/${encodeURIComponent(userId)}`, {
+    method: "GET",
+    headers: {
+      "Content-Type": "application/json",
+    },
+  })
+
+  return handleResponse(response, "Failed to load your profile")
+}
+
 export async function createSystem(system) {
   const response = await fetch(`${API_BASE_URL}/systems`, {
     method: "POST",
