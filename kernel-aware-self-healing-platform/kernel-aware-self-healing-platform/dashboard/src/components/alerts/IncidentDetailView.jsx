@@ -1,8 +1,8 @@
 import React from 'react'
 
 import IncidentDetailsResponse from '@/components/alerts/IncidentDetailResponse.jsx'
-import IncidentRootCause from "@/components/alerts/IncidentRootCause.jsx";
 import OperatorActionRequired from "@/components/alerts/OperatorActionRequired.jsx";
+import IncidentTimeline from "@/components/alerts/IncidentTimeline.jsx";
 
 
 export default function IncidentDetailView({
@@ -11,7 +11,8 @@ export default function IncidentDetailView({
     selectedIncident,
     approveIncident,
     rejectIncident,
-    processingAction
+    processingAction,
+    ebpfTimeline,
 }) {
 
   return (
@@ -22,7 +23,7 @@ export default function IncidentDetailView({
             selectIncident={selectIncident}
             selectedIncident={selectedIncident}
         />
-        <IncidentRootCause timeline={timeline}/>
+        <IncidentTimeline {...ebpfTimeline} />
 
       </div>
       <OperatorActionRequired

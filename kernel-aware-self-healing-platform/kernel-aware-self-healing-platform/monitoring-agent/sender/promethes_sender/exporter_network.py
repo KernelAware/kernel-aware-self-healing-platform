@@ -8,6 +8,7 @@ from prometheus_client import Counter
 from prometheus_client import generate_latest
 
 from collectors.system_metrics.network import get_network_stats_snapshot
+from collectors.system_metrics.packet_loss import collect_packet_loss
 
 _previous_network_io = None
 _previous_network_io_per_interface = {}
@@ -123,6 +124,125 @@ network_process_rate = Gauge(
         "process"
     ]
 )
+
+
+# --------------------------------------------------
+# NETWORK PACKET LOSS METRICS
+# --------------------------------------------------
+
+network_packet_loss_percent = Gauge(
+    "network_packet_loss_percent",
+    "Percentage of ICMP packets lost",
+    ["target", "target_type"]
+)
+
+network_ping_packets_sent = Gauge(
+    "network_ping_packets_sent",
+    "Number of packets sent in the latest ICMP test",
+    ["target", "target_type"]
+)
+
+network_ping_packets_received = Gauge(
+    "network_ping_packets_received",
+    "Number of packets received in the latest ICMP test",
+    ["target", "target_type"]
+)
+
+network_ping_rtt_min_ms = Gauge(
+    "network_ping_rtt_min_ms",
+    "Minimum ICMP round-trip time in milliseconds",
+    ["target", "target_type"]
+)
+
+network_ping_rtt_average_ms = Gauge(
+    "network_ping_rtt_average_ms",
+    "Average ICMP round-trip time in milliseconds",
+    ["target", "target_type"]
+)
+
+network_ping_rtt_max_ms = Gauge(
+    "network_ping_rtt_max_ms",
+    "Maximum ICMP round-trip time in milliseconds",
+    ["target", "target_type"]
+)
+
+network_ping_rtt_mdev_ms = Gauge(
+    "network_ping_rtt_mdev_ms",
+    "ICMP round-trip time mean deviation in milliseconds",
+    ["target", "target_type"]
+)
+
+network_ping_probe_completed = Gauge(
+    "network_ping_probe_completed",
+    "Whether the latest ICMP measurement completed successfully",
+    ["target", "target_type"]
+)
+
+
+# --------------------------------------------------
+# PACKET LOSS METRIC COLLECTION
+# --------------------------------------------------
+
+def update_packet_loss_metrics():
+
+    results = collect_packet_loss()
+
+    measurement_metrics = [
+        (network_packet_loss_percent, "packet_loss_percent"),
+        (network_ping_packets_sent, "packets_sent"),
+        (network_ping_packets_received, "packets_received"),
+        (network_ping_rtt_min_ms, "rtt_min_ms"),
+        (network_ping_rtt_average_ms, "rtt_avg_ms"),
+        (network_ping_rtt_max_ms, "rtt_max_ms"),
+        (network_ping_rtt_mdev_ms, "rtt_mdev_ms")
+    ]
+
+    for result in results:
+
+        target = result.get("target")
+        target_type = result.get("target_type")
+
+        if not target or not target_type:
+            continue
+
+        labels = {
+            "target": target,
+            "target_type": target_type
+        }
+
+        label_values = (target, target_type)
+
+        probe_completed = result.get(
+            "probe_completed",
+            False
+        )
+
+        network_ping_probe_completed.labels(
+            **labels
+        ).set(int(probe_completed))
+
+        # If the probe failed, remove old measurements.
+        # This prevents displaying stale values as current data.
+        if not probe_completed:
+
+            for metric, _ in measurement_metrics:
+                metric.remove(*label_values)
+
+            continue
+
+        # Update the latest successful measurements.
+        for metric, result_key in measurement_metrics:
+
+            value = result.get(result_key)
+
+            if value is None:
+                # RTT values may be unavailable when
+                # every packet is lost.
+                metric.remove(*label_values)
+
+            else:
+                metric.labels(**labels).set(value)
+
 
 def parse_address(address):
 

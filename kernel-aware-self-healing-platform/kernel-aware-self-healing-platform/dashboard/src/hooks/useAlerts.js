@@ -463,23 +463,26 @@ export function useAlerts({ ruleAlertsOnly = false } = {}) {
     getLiveIncidents
   )
 
-  const liveIncidents = ruleAlertsOnly
-    ? allLiveIncidents.filter(incident =>
-        String(incident.system_id) === systemId &&
-        USER_RULE_CATEGORIES.has(
-          String(
-            incident.monitor_type ||
-            incident.incident_type ||
-            incident.category ||
-            ''
+  const liveIncidents = useMemo(
+    () => ruleAlertsOnly
+      ? allLiveIncidents.filter(incident =>
+          String(incident.system_id) === systemId &&
+          USER_RULE_CATEGORIES.has(
+            String(
+              incident.monitor_type ||
+              incident.incident_type ||
+              incident.category ||
+              ''
+            )
+              .trim()
+              .toLowerCase()
           )
-            .trim()
-            .toLowerCase()
         )
-      )
-    : allLiveIncidents.filter(
-        incident => String(incident.system_id) === systemId
-      )
+      : allLiveIncidents.filter(
+          incident => String(incident.system_id) === systemId
+        ),
+    [allLiveIncidents, ruleAlertsOnly, systemId]
+  )
 
   // Disk snapshot readiness is needed for the user-rule alert dashboard.
   useEffect(() => {

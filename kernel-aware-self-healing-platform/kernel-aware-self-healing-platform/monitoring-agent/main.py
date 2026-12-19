@@ -18,20 +18,61 @@ from sender.backend_sender.send_backend import send_inventory
 
 from collectors.service_details.service_collector import get_services
 
+from collectors.network_details.network_interface_discovery import (
+    get_network_interface_inventory,
+)
+
+from sender.promethes_sender.exporter_network import update_packet_loss_metrics
+
 import logging
 import threading
 import time
 import sys
+
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from system_config import SYSTEM_ID
+from collectors.ebpf import EBPFManager
+from sender.backend_sender.send_ebpf_events import EBPFEventSender
+import os
 
+
+EBPF_QUEUE_CAPACITY = int(
+    os.getenv("EBPF_QUEUE_CAPACITY", "10000")
+)
+
+EBPF_BATCH_SIZE = int(
+    os.getenv("EBPF_BATCH_SIZE", "100")
+)
+
+EBPF_BATCH_INTERVAL_SECONDS = float(
+    os.getenv("EBPF_BATCH_INTERVAL_SECONDS", "1")
+)
 
 app = FastAPI()
 logger = logging.getLogger(__name__)
+ebpf_sender = EBPFEventSender(
+    os.environ.get(
+        "KAISP_BACKEND_URL",
+        "http://localhost:8000"
+    ),
+    max_queue_size=EBPF_QUEUE_CAPACITY,
+    batch_size=EBPF_BATCH_SIZE,
+    flush_seconds=EBPF_BATCH_INTERVAL_SECONDS,
+)
+ebpf_stop = threading.Event()
 
-last_metrix = ""
+
+@app.on_event("shutdown")
+def stop_ebpf_collector():
+
+    logger.info("Stopping monitoring agent...")
+
+    ebpf_stop.set()
+    ebpf_sender.close()
+
+    logger.info("Monitoring agent stopped")
 
 
 # --------------------------------------------------
@@ -88,6 +129,7 @@ def collect_metrics():
     start_collector("memory", update_memory_metrics, 5)
     start_collector("disk", update_disk_metrics, 5)
     start_collector("network", update_network_metrics, 5)
+    start_collector("packet_loss", update_packet_loss_metrics, 60)
 
     #start_collector("logs", update_logs_metrics, 60)
 
@@ -95,6 +137,21 @@ def collect_metrics():
     start_collector("service", update_service_metrics, 30)
 
     start_collector("health", update_health_metrics, 60)
+
+
+def collect_ebpf():
+    ebpf_sender.start()
+
+    try:
+        EBPFManager(
+            SYSTEM_ID,
+            ebpf_sender.submit,
+            ebpf_stop
+        ).run()
+
+    finally:
+        ebpf_stop.set()
+        ebpf_sender.close()
 
 
 # --------------------------------------------------
@@ -150,6 +207,37 @@ def collect_service_inventory():
 
 
 # --------------------------------------------------
+# NETWORK INTERFACE INVENTORY COLLECTION
+# --------------------------------------------------
+
+def collect_network_interface_inventory():
+
+    while True:
+
+        try:
+            interfaces = get_network_interface_inventory()
+
+            send_inventory(
+                system_id=SYSTEM_ID,
+                items=interfaces,
+                inventory_type="network_interfaces",
+            )
+
+            logger.info(
+                "Network interface inventory sent successfully. "
+                "Interfaces discovered: %s",
+                len(interfaces),
+            )
+
+        except Exception:
+            logger.exception(
+                "Network interface inventory collection failed"
+            )
+
+        time.sleep(30)
+
+
+# --------------------------------------------------
 # START BACKGROUND THREADS
 # --------------------------------------------------
 
@@ -157,6 +245,12 @@ threading.Thread(
     target=collect_metrics,
     daemon=True,
     name="metrics-manager"
+).start()
+
+threading.Thread(
+    target=collect_ebpf,
+    daemon=True,
+    name="ebpf-collector",
 ).start()
 
 
@@ -171,6 +265,13 @@ threading.Thread(
     target=collect_service_inventory,
     daemon=True,
     name="service-inventory"
+).start()
+
+
+threading.Thread(
+    target=collect_network_interface_inventory,
+    daemon=True,
+    name="network-interface-inventory"
 ).start()
 
 
