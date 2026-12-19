@@ -263,7 +263,7 @@ function ProfileTab() {
   return (
     <Panel className="overflow-hidden">
       <SectionHeader icon={CircleUser} title="Personal profile" description="Manage your account details, preferences, and security." count="01 / profile" />
-      <div className="grid gap-6 p-5 sm:p-6 lg:grid-cols-[minmax(0,1fr)_minmax(220px,250px)]">
+      <div className="grid gap-6 p-5 sm:p-6 lg:grid-cols-[minmax(0,1fr)_minmax(320px,360px)]">
         <div className="min-w-0 space-y-6">
           <div className="flex items-center gap-4">
             <div className="flex size-16 items-center justify-center rounded-full border border-primary/40 bg-primary/10 text-xl font-semibold text-primary shadow-glow-primary">{form.name.split(/\s+/).filter(Boolean).map((part) => part[0]).join('').slice(0, 2).toUpperCase() || '--'}</div>
