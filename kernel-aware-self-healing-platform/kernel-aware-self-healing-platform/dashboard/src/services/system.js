@@ -4,6 +4,7 @@ const API_BASE_URL = (
   'http://localhost:8000'
 ).replace(/\/+$/, '')
 
+const SELECTED_SYSTEM_STORAGE_KEY = 'kaisp.operator.system'
 let configuredSystemId = null
 
 export async function loadConfiguredSystemId() {
@@ -18,7 +19,27 @@ export async function loadConfiguredSystemId() {
     throw new Error('Backend returned an invalid system_id configuration')
   }
 
-  configuredSystemId = String(systemId)
+  const selectedSystemId = Number(
+    window.localStorage.getItem(SELECTED_SYSTEM_STORAGE_KEY) ||
+    window.sessionStorage.getItem(SELECTED_SYSTEM_STORAGE_KEY)
+  )
+  configuredSystemId = Number.isSafeInteger(selectedSystemId) && selectedSystemId > 0
+    ? String(selectedSystemId)
+    : String(systemId)
+  return configuredSystemId
+}
+
+export function setConfiguredSystemId(systemId, rememberSession = true) {
+  const normalizedSystemId = Number(systemId)
+  if (!Number.isSafeInteger(normalizedSystemId) || normalizedSystemId <= 0) {
+    throw new Error('Cannot select an invalid system')
+  }
+
+  const storage = rememberSession ? window.localStorage : window.sessionStorage
+  const otherStorage = rememberSession ? window.sessionStorage : window.localStorage
+  storage.setItem(SELECTED_SYSTEM_STORAGE_KEY, String(normalizedSystemId))
+  otherStorage.removeItem(SELECTED_SYSTEM_STORAGE_KEY)
+  configuredSystemId = String(normalizedSystemId)
   return configuredSystemId
 }
 

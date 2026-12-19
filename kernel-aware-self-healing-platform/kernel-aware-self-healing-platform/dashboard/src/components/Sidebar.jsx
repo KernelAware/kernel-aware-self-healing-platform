@@ -1,5 +1,5 @@
 import React, { useState } from 'react'
-import { Link, useLocation } from 'react-router-dom'
+import { Link, useLocation, useNavigate } from 'react-router-dom'
 import {
   LayoutGrid,
   Cpu,
@@ -10,14 +10,15 @@ import {
   TriangleAlert,
   WandSparkles,
   ScrollText,
-  ShieldCheck,
-  FileText,
   Settings,
   FileCog,
   Monitor,
   ChevronRight,
+  ChevronDown,
+  LogOut,
 } from 'lucide-react'
 import { cn } from '@/utils/cn'
+import { clearAuthentication, getCurrentUser } from '@/services/auth'
 
 const systemMonitoringChildren = [
   { label: 'CPU & Performance', href: '/cpu', icon: Cpu },
@@ -43,8 +44,25 @@ const mainNav = [
 
 export default function Sidebar() {
   const location = useLocation()
+  const navigate = useNavigate()
   const pathname = location.pathname
   const [hovering, setHovering] = useState(false)
+  const [userMenuOpen, setUserMenuOpen] = useState(false)
+  const user = getCurrentUser()
+  const userName = user?.operator_name?.trim() || 'Operator'
+  const userInitials = userName
+    .split(/\s+/)
+    .filter(Boolean)
+    .map((part) => part[0])
+    .join('')
+    .slice(0, 2)
+    .toUpperCase()
+  const userRole = user?.operator_role?.replaceAll('_', ' ') || 'Operator'
+
+  const signOut = () => {
+    clearAuthentication()
+    navigate('/login', { replace: true })
+  }
 
   const systemMonitoringActive = systemMonitoringChildren.some(c =>
     pathname.startsWith(c.href)
@@ -164,37 +182,37 @@ export default function Sidebar() {
       </nav>
 
       <div className="border-t border-sidebar-border px-3 py-4">
-        <div className="mb-3 flex items-center gap-3 rounded-md px-3 py-2">
-          <div className="flex size-8 items-center justify-center rounded-full bg-sidebar-accent text-sidebar-primary">
-            <span className="font-mono text-xs">OP</span>
-          </div>
-          <div className="leading-tight">
-            <p className="text-sm font-medium">Operator</p>
-            <p className="font-mono text-[10px] uppercase tracking-wider text-muted-foreground">
-              Level 4 Access
-            </p>
-          </div>
-        </div>
-        <ul className="flex flex-col gap-1">
-          <li>
-            <Link
-              to="/"
+        <button
+          type="button"
+          aria-expanded={userMenuOpen}
+          aria-haspopup="menu"
+          onClick={() => setUserMenuOpen((open) => !open)}
+          className="flex w-full items-center gap-3 rounded-md px-3 py-2 text-left transition-colors hover:bg-sidebar-accent/50"
+        >
+          <span className="flex size-8 shrink-0 items-center justify-center rounded-full bg-sidebar-accent text-sidebar-primary">
+            <span className="font-mono text-xs">{userInitials || 'OP'}</span>
+          </span>
+          <span className="min-w-0 flex-1 leading-tight">
+            <span className="block truncate text-sm font-medium">{userName}</span>
+            <span className="block truncate font-mono text-[10px] uppercase tracking-wider text-muted-foreground">
+              {userRole}
+            </span>
+          </span>
+          <ChevronDown className={cn('size-4 shrink-0 text-muted-foreground transition-transform', userMenuOpen && 'rotate-180')} />
+        </button>
+        {userMenuOpen && (
+          <div role="menu" className="mt-2 border-t border-sidebar-border pt-2">
+            <button
+              type="button"
+              role="menuitem"
+              onClick={signOut}
               className="flex w-full items-center gap-3 rounded-md px-3 py-2 font-mono text-[13px] text-muted-foreground transition-colors hover:bg-sidebar-accent/50 hover:text-sidebar-foreground"
             >
-              <ShieldCheck className="size-4" />
-              Security Audit
-            </Link>
-          </li>
-          <li>
-            <Link
-              to="/logs"
-              className="flex w-full items-center gap-3 rounded-md px-3 py-2 font-mono text-[13px] text-muted-foreground transition-colors hover:bg-sidebar-accent/50 hover:text-sidebar-foreground"
-            >
-              <FileText className="size-4" />
-              System Logs
-            </Link>
-          </li>
-        </ul>
+              <LogOut className="size-4" />
+              Sign out
+            </button>
+          </div>
+        )}
       </div>
     </aside>
   )

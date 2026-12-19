@@ -9,7 +9,8 @@ class WebSocketService {
     this.reconnectTimer = null
     this.shouldReconnect = true
 
-    this.systemId = getConfiguredSystemId()
+    // Resolve the system ID when the dashboard connects, not while the login page loads.
+    this.systemId = null
 
     this.baseUrl = (
       import.meta.env.VITE_WEBSOCKET_URL ||
@@ -18,7 +19,7 @@ class WebSocketService {
     ).replace(/\/+$/, "")
   }
 
-  connect(systemId = this.systemId) {
+  connect(systemId = this.systemId ?? getConfiguredSystemId()) {
     this.systemId = String(systemId)
 
     if (!this.shouldReconnect) return

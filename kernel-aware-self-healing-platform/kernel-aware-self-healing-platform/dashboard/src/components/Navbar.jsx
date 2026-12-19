@@ -56,7 +56,7 @@ export default function Navbar() {
         <Link to="/settings" className="flex size-9 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-card hover:text-foreground cursor-pointer">
           <Settings className="size-4" />
         </Link>
-        <Link to="/settings" className="flex size-9 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-card hover:text-foreground cursor-pointer">
+        <Link to="/profile" aria-label="Open profile and workspace access" className="flex size-9 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-card hover:text-foreground cursor-pointer">
           <CircleUser className="size-4" />
         </Link>
       </div>
