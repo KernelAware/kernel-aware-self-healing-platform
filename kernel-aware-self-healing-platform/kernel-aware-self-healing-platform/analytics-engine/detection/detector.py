@@ -3,6 +3,7 @@ import logging
 from detection.strategies.cpu_detector import CpuDetector
 from detection.strategies.memeory_detecter import MemoryDetector
 from detection.strategies.disk_detector import DiskDetector
+from detection.strategies.hardware_detector import HardwareDetector
 from detection.strategies.process_detector import ProcessDetector
 from detection.strategies.network_detector import NetworkDetector
 from detection.strategies.service_detector import ServiceDetector
@@ -12,6 +13,7 @@ strategies = {
     "cpu": CpuDetector(),
     "memory": MemoryDetector(),
     "disk": DiskDetector(),
+    "hardware": HardwareDetector(),
     "process": ProcessDetector(),
     "network": NetworkDetector(),
     "service": ServiceDetector(),

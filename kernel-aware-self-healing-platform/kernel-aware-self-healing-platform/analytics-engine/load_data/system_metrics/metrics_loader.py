@@ -58,6 +58,14 @@ MEMORY_METRICS_MAP = {
     "system_swap_used_bytes",
 }
 
+HARDWARE_METRICS_MAP = {
+    "hardware_cpu_average_temperature_celsius",
+    "hardware_cpu_max_temperature_celsius",
+    "hardware_fan_speed_rpm",
+    "hardware_disk_temperature_celsius",
+    "hardware_disk_power_on_hours",
+}
+
 PROMETHEUS_URL = os.environ.get(
     "PROMETHEUS_URL",
     "http://localhost:9090",
@@ -271,6 +279,18 @@ def get_memory_metrics(system_id, metric_name="system_memory_usage_percent"):
     query = f'{metric_name}{{system_id="{system_id}"}}'
 
     return query_prometheus(query)
+
+
+def get_hardware_metrics(system_id, metric_name):
+    if metric_name not in HARDWARE_METRICS_MAP:
+        raise ValueError(f"Unsupported hardware metric: {metric_name}")
+
+    selector = build_metric_selector(
+        metric_name,
+        {"system_id": str(system_id)},
+    )
+
+    return query_prometheus(selector)
 
 
 def get_disk_metrics(system_id=None):
