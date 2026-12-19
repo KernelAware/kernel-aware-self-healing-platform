@@ -9,7 +9,9 @@ export function isAuthenticated() {
 
 export function setAuthenticated(rememberSession) {
   const storage = rememberSession ? window.localStorage : window.sessionStorage
+  const otherStorage = rememberSession ? window.sessionStorage : window.localStorage
   storage.setItem(AUTH_STORAGE_KEY, 'true')
+  otherStorage.removeItem(AUTH_STORAGE_KEY)
 }
 
 export function clearAuthentication() {
@@ -25,7 +27,9 @@ export function setCurrentUser(user, rememberSession = true) {
   window.localStorage.removeItem(SYSTEM_STORAGE_KEY)
   window.sessionStorage.removeItem(SYSTEM_STORAGE_KEY)
   const storage = rememberSession ? window.localStorage : window.sessionStorage
+  const otherStorage = rememberSession ? window.sessionStorage : window.localStorage
   storage.setItem(USER_STORAGE_KEY, JSON.stringify(user))
+  otherStorage.removeItem(USER_STORAGE_KEY)
 }
 
 export function getCurrentUser() {

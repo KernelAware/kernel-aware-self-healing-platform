@@ -1,19 +1,17 @@
 import React, { useState } from 'react'
-import { Link } from 'react-router-dom'
+import { Link, useNavigate } from 'react-router-dom'
 import { ArrowRight, KeyRound, Mail, UserRound } from 'lucide-react'
 import AuthLayout from '@/components/auth/AuthLayout'
 import { registerUser } from '@/services/api'
-import { setCurrentUser } from '@/services/auth'
 
 export default function RegisterPage() {
+  const navigate = useNavigate()
   const [error, setError] = useState('')
-  const [success, setSuccess] = useState(false)
   const [submitting, setSubmitting] = useState(false)
 
   async function handleSubmit(event) {
     event.preventDefault()
     setError('')
-    setSuccess(false)
 
     const formElement = event.currentTarget
     const form = new FormData(formElement)
@@ -30,9 +28,10 @@ export default function RegisterPage() {
         email: form.get('email'),
         operator_key: operatorKey,
       })
-      setCurrentUser(registeredUser, true)
-      setSuccess(true)
-      formElement.reset()
+      navigate('/login', {
+        replace: true,
+        state: { accountCreated: true, email: registeredUser.email },
+      })
     } catch (registrationError) {
       setError(registrationError.message || 'Failed to create operator account.')
     } finally {
@@ -84,8 +83,6 @@ export default function RegisterPage() {
         </label>
 
         {error && <p role="alert" className="rounded-md border border-destructive/30 bg-destructive/10 px-3 py-2 font-mono text-xs text-destructive">{error}</p>}
-        {success && <p role="status" className="rounded-md border border-primary/20 bg-primary/5 px-3 py-2 font-mono text-xs text-primary">Operator account created. You can now sign in.</p>}
-
         <button type="submit" disabled={submitting} className="flex h-11 w-full items-center justify-center gap-2 rounded-md bg-primary px-4 font-mono text-xs font-semibold uppercase tracking-wider text-primary-foreground transition-all hover:bg-primary/90 hover:shadow-glow-primary disabled:cursor-not-allowed disabled:opacity-60">
           {submitting ? 'Creating account...' : 'Create operator profile'} <ArrowRight className="size-4" />
         </button>

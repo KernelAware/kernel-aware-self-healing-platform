@@ -1,12 +1,13 @@
 import React, { useState } from 'react'
-import { Link, useNavigate } from 'react-router-dom'
-import { ArrowLeft, ArrowRight, CheckCircle2, KeyRound, Mail, Server } from 'lucide-react'
+import { Link, useLocation, useNavigate } from 'react-router-dom'
+import { ArrowLeft, ArrowRight, CheckCircle2, KeyRound, Mail, Plus, Server } from 'lucide-react'
 import AuthLayout from '@/components/auth/AuthLayout'
 import { setAuthenticated, setCurrentUser } from '@/services/auth'
 import { getUserSystems, loginUser } from '@/services/api'
 import { setConfiguredSystemId } from '@/services/system'
 
 export default function LoginPage() {
+  const location = useLocation()
   const navigate = useNavigate()
   const [step, setStep] = useState('credentials')
   const [error, setError] = useState('')
@@ -45,6 +46,19 @@ export default function LoginPage() {
     }
   }
 
+  function handleAddSystem() {
+    try {
+      setCurrentUser(pendingUser, rememberSession)
+      setAuthenticated(rememberSession)
+      navigate('/profile', {
+        replace: true,
+        state: { addInitialSystem: true, rememberSession },
+      })
+    } catch (selectionError) {
+      setError(selectionError.message || 'Could not open system setup.')
+    }
+  }
+
   const title = step === 'credentials' ? 'Welcome back, operator.' : 'Select a system.'
   const description = step === 'credentials'
     ? 'Sign in to access live telemetry, incidents, and autonomous healing controls.'
@@ -64,7 +78,7 @@ export default function LoginPage() {
           <span className="mb-2 block font-mono text-[11px] uppercase tracking-wider text-muted-foreground">Operator email</span>
           <span className="relative block">
             <Mail className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
-            <input name="email" type="email" autoComplete="email" placeholder="operator@company.com" className="h-11 w-full rounded-md border border-input bg-background/60 pl-10 pr-3 text-sm text-foreground placeholder:text-muted-foreground outline-none transition-colors focus:border-ring focus:ring-1 focus:ring-ring" required />
+            <input name="email" type="email" autoComplete="email" defaultValue={location.state?.accountCreated ? location.state.email : ''} placeholder="operator@company.com" className="h-11 w-full rounded-md border border-input bg-background/60 pl-10 pr-3 text-sm text-foreground placeholder:text-muted-foreground outline-none transition-colors focus:border-ring focus:ring-1 focus:ring-ring" required />
           </span>
         </label>
 
@@ -84,6 +98,7 @@ export default function LoginPage() {
           Keep this operator session active
         </label>
 
+        {location.state?.accountCreated && <p role="status" className="rounded-md border border-primary/20 bg-primary/5 px-3 py-2 font-mono text-xs text-primary">Account created successfully. Sign in with your email and password.</p>}
         {error && <p role="alert" className="rounded-md border border-destructive/30 bg-destructive/10 px-3 py-2 font-mono text-xs text-destructive">{error}</p>}
 
         <button type="submit" disabled={submitting} className="flex h-11 w-full items-center justify-center gap-2 rounded-md bg-primary px-4 font-mono text-xs font-semibold uppercase tracking-wider text-primary-foreground transition-all hover:bg-primary/90 hover:shadow-glow-primary disabled:cursor-not-allowed disabled:opacity-60">
@@ -95,8 +110,15 @@ export default function LoginPage() {
           {systems.length === 0 ? (
             <div className="space-y-4">
               <p role="status" className="rounded-md border border-border bg-background/60 px-4 py-4 text-sm leading-6 text-muted-foreground">
-                No systems are assigned to this account yet. Ask your organization administrator to assign a system, then sign in again.
+                No systems are assigned to this account yet. Add a system to finish setting up your workspace.
               </p>
+              <button
+                type="button"
+                onClick={handleAddSystem}
+                className="flex h-11 w-full items-center justify-center gap-2 rounded-md bg-primary px-4 font-mono text-xs font-semibold uppercase tracking-wider text-primary-foreground transition-all hover:bg-primary/90 hover:shadow-glow-primary"
+              >
+                <Plus className="size-4" /> Add new system
+              </button>
             </div>
           ) : (
             <div className="max-h-[55vh] space-y-3 overflow-y-auto pr-1">

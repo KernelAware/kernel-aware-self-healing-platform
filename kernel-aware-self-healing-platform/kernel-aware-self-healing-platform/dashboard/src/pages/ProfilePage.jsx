@@ -1,4 +1,5 @@
 import React, { useEffect, useMemo, useState } from 'react'
+import { useLocation, useNavigate } from 'react-router-dom'
 import {
   ArrowLeft,
   ArrowRight,
@@ -23,6 +24,7 @@ import {
 import { ActionButton, Panel, StatusBadge } from '@/components/kit'
 import { completePasswordReset, createMember, createSystem, getOrganizationMembers, getUserProfile, getUserSystems, requestPasswordReset, verifyPasswordResetCode } from '@/services/api'
 import { getCurrentUserId } from '@/services/auth'
+import { setConfiguredSystemId } from '@/services/system'
 
 const tabs = [
   { id: 'profile', label: 'Personal profile' },
@@ -298,10 +300,11 @@ function ProfileTab() {
   )
 }
 
-function SystemsTab() {
+function SystemsTab({ startWithCreate = false, onboarding = false, rememberSession = false }) {
+  const navigate = useNavigate()
   const [systems, setSystems] = useState([])
   const [loadingSystems, setLoadingSystems] = useState(true)
-  const [showSystemForm, setShowSystemForm] = useState(false)
+  const [showSystemForm, setShowSystemForm] = useState(startWithCreate)
   const [form, setForm] = useState({ host: '', ip: '', os: 'Ubuntu', version: '24.04 LTS', arch: 'x86_64', environment: 'Production', status: 'Active' })
   const [editingHost, setEditingHost] = useState(null)
   const [saving, setSaving] = useState(false)
@@ -380,6 +383,11 @@ function SystemsTab() {
         environment: storedSystem.environment,
         status: storedSystem.status,
       }])
+      if (onboarding) {
+        setConfiguredSystemId(storedSystem.id, rememberSession)
+        navigate('/', { replace: true })
+        return
+      }
       resetForm()
     } catch (error) {
       setSystemError(error.message || 'Failed to create system.')
@@ -541,14 +549,17 @@ function MembersTab() {
 }
 
 export default function ProfilePage() {
-  const [activeTab, setActiveTab] = useState('profile')
+  const location = useLocation()
+  const addInitialSystem = location.state?.addInitialSystem === true
+  const rememberSession = location.state?.rememberSession === true
+  const [activeTab, setActiveTab] = useState(addInitialSystem ? 'systems' : 'profile')
   const activeLabel = useMemo(() => tabs.find((tab) => tab.id === activeTab)?.label, [activeTab])
   return (
     <div className="space-y-6">
       <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between"><div><p className="mb-1 font-mono text-[10px] uppercase tracking-widest text-primary">Account / workspace</p><h1 className="text-3xl font-bold tracking-tight">{activeLabel}</h1><p className="mt-1.5 max-w-2xl text-sm text-muted-foreground">Manage your profile, connected infrastructure, and workspace access.</p></div><StatusBadge tone="success">Workspace owner</StatusBadge></div>
       <nav aria-label="Profile workspace sections" className="flex gap-5 overflow-x-auto border-b border-border">{tabs.map((tab) => <button key={tab.id} onClick={() => setActiveTab(tab.id)} className={`shrink-0 border-b-2 px-1 pb-3 pt-1 font-mono text-[11px] uppercase tracking-wider transition-colors ${activeTab === tab.id ? 'border-primary text-primary' : 'border-transparent text-muted-foreground hover:border-primary/40 hover:text-foreground'}`}>{tab.label}</button>)}</nav>
       {activeTab === 'profile' && <ProfileTab />}
-      {activeTab === 'systems' && <SystemsTab />}
+      {activeTab === 'systems' && <SystemsTab startWithCreate={addInitialSystem} onboarding={addInitialSystem} rememberSession={rememberSession} />}
       {activeTab === 'members' && <MembersTab />}
       <div className="flex items-center justify-between font-mono text-[9px] uppercase tracking-wider text-muted-foreground"><span>KernelSentinel AI · Workspace settings</span><span className="text-primary">All changes are audit logged</span></div>
     </div>
