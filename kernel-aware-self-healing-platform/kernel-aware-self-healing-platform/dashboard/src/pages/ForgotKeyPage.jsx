@@ -2,8 +2,7 @@ import React, { useState } from 'react'
 import { ArrowLeft, ArrowRight, CheckCircle2, Hash, KeyRound, Mail, RefreshCw } from 'lucide-react'
 import { Link } from 'react-router-dom'
 import AuthLayout from '@/components/auth/AuthLayout'
-
-const DEMO_OTP = '123456'
+import { completePasswordReset, requestPasswordReset, verifyPasswordResetCode } from '@/services/api'
 
 function RecoverySteps({ currentStep }) {
   const steps = ['Email', 'Verify code', 'Complete']
@@ -39,35 +38,57 @@ export default function ForgotKeyPage() {
   const [code, setCode] = useState('')
   const [newPassword, setNewPassword] = useState('')
   const [confirmPassword, setConfirmPassword] = useState('')
+  const [resetToken, setResetToken] = useState('')
   const [passwordUpdated, setPasswordUpdated] = useState(false)
   const [error, setError] = useState('')
   const [resent, setResent] = useState(false)
+  const [submitting, setSubmitting] = useState(false)
 
-  function handleEmailSubmit(event) {
+  async function handleEmailSubmit(event) {
     event.preventDefault()
     setError('')
     setResent(false)
-    setStep(2)
-  }
-
-  function handleCodeSubmit(event) {
-    event.preventDefault()
-    if (code !== DEMO_OTP) {
-      setError('That one-time code is not valid. Check the email and try again.')
-      return
+    setSubmitting(true)
+    try {
+      await requestPasswordReset(email)
+      setStep(2)
+    } catch (requestError) {
+      setError(requestError.message || 'Failed to send the verification code.')
+    } finally {
+      setSubmitting(false)
     }
-
-    setError('')
-    setStep(3)
   }
 
-  function handleResend() {
+  async function handleCodeSubmit(event) {
+    event.preventDefault()
+    setError('')
+    setSubmitting(true)
+    try {
+      const result = await verifyPasswordResetCode({ email, code })
+      setResetToken(result.reset_token)
+      setStep(3)
+    } catch (verifyError) {
+      setError(verifyError.message || 'The verification code could not be verified.')
+    } finally {
+      setSubmitting(false)
+    }
+  }
+
+  async function handleResend() {
+    setError('')
     setCode('')
-    setError('')
-    setResent(true)
+    setSubmitting(true)
+    try {
+      await requestPasswordReset(email)
+      setResent(true)
+    } catch (requestError) {
+      setError(requestError.message || 'Failed to resend the verification code.')
+    } finally {
+      setSubmitting(false)
+    }
   }
 
-  function handlePasswordSubmit(event) {
+  async function handlePasswordSubmit(event) {
     event.preventDefault()
     setError('')
 
@@ -76,11 +97,19 @@ export default function ForgotKeyPage() {
       return
     }
 
-    setPasswordUpdated(true)
+    setSubmitting(true)
+    try {
+      await completePasswordReset({ email, reset_token: resetToken, new_password: newPassword })
+      setPasswordUpdated(true)
+    } catch (resetError) {
+      setError(resetError.message || 'Failed to update your password.')
+    } finally {
+      setSubmitting(false)
+    }
   }
 
   const title = step === 1
-    ? 'Recover your access key.'
+    ? 'Recover your password.'
     : step === 2
       ? 'Confirm your one-time code.'
       : passwordUpdated
@@ -97,10 +126,10 @@ export default function ForgotKeyPage() {
 
   return (
     <AuthLayout
-      eyebrow="Access key recovery"
+      eyebrow="Password recovery"
       title={title}
       description={description}
-      footer={<>Remember your key? <Link to="/login" className="text-primary transition-colors hover:text-accent">Return to sign in</Link></>}
+      footer={<>Remember your password? <Link to="/login" className="text-primary transition-colors hover:text-accent">Return to sign in</Link></>}
     >
       <RecoverySteps currentStep={step} />
 
@@ -114,8 +143,9 @@ export default function ForgotKeyPage() {
             </span>
           </label>
 
-          <button type="submit" className="flex h-11 w-full items-center justify-center gap-2 rounded-md bg-primary px-4 font-mono text-xs font-semibold uppercase tracking-wider text-primary-foreground transition-all hover:bg-primary/90 hover:shadow-glow-primary">
-            Send one-time code <ArrowRight className="size-4" />
+          {error && <p role="alert" className="rounded-md border border-destructive/30 bg-destructive/10 px-3 py-2 font-mono text-xs text-destructive">{error}</p>}
+          <button type="submit" disabled={submitting} className="flex h-11 w-full items-center justify-center gap-2 rounded-md bg-primary px-4 font-mono text-xs font-semibold uppercase tracking-wider text-primary-foreground transition-all hover:bg-primary/90 hover:shadow-glow-primary disabled:cursor-not-allowed disabled:opacity-60">
+            {submitting ? 'Sending code...' : 'Send one-time code'} <ArrowRight className="size-4" />
           </button>
 
           <Link to="/login" className="flex items-center justify-center gap-2 font-mono text-xs text-muted-foreground transition-colors hover:text-foreground">
@@ -135,18 +165,16 @@ export default function ForgotKeyPage() {
           </label>
 
           {error && <p role="alert" className="rounded-md border border-destructive/30 bg-destructive/10 px-3 py-2 font-mono text-xs text-destructive">{error}</p>}
-          <p className="rounded-md border border-warning/20 bg-warning/5 px-3 py-2 font-mono text-[10px] leading-5 text-muted-foreground">Local UI demo code: <span className="text-warning">{DEMO_OTP}</span></p>
-
-          <button type="submit" className="flex h-11 w-full items-center justify-center gap-2 rounded-md bg-primary px-4 font-mono text-xs font-semibold uppercase tracking-wider text-primary-foreground transition-all hover:bg-primary/90 hover:shadow-glow-primary">
-            Confirm code <CheckCircle2 className="size-4" />
+          <button type="submit" disabled={submitting} className="flex h-11 w-full items-center justify-center gap-2 rounded-md bg-primary px-4 font-mono text-xs font-semibold uppercase tracking-wider text-primary-foreground transition-all hover:bg-primary/90 hover:shadow-glow-primary disabled:cursor-not-allowed disabled:opacity-60">
+            {submitting ? 'Verifying code...' : 'Confirm code'} <CheckCircle2 className="size-4" />
           </button>
 
           <div className="flex items-center justify-between gap-4">
             <button type="button" onClick={() => setStep(1)} className="flex items-center gap-2 font-mono text-xs text-muted-foreground transition-colors hover:text-foreground">
               <ArrowLeft className="size-3.5" /> Change email
             </button>
-            <button type="button" onClick={handleResend} className="flex items-center gap-2 font-mono text-xs text-primary transition-colors hover:text-accent">
-              <RefreshCw className="size-3.5" /> {resent ? 'Code resent' : 'Resend code'}
+            <button type="button" disabled={submitting} onClick={handleResend} className="flex items-center gap-2 font-mono text-xs text-primary transition-colors hover:text-accent disabled:cursor-not-allowed disabled:opacity-60">
+              <RefreshCw className="size-3.5" /> {resent ? 'Request received' : 'Resend code'}
             </button>
           </div>
         </form>
@@ -206,8 +234,8 @@ export default function ForgotKeyPage() {
 
             {error && <p role="alert" className="rounded-md border border-destructive/30 bg-destructive/10 px-3 py-2 font-mono text-xs text-destructive">{error}</p>}
 
-            <button type="submit" className="flex h-11 w-full items-center justify-center gap-2 rounded-md bg-primary px-4 font-mono text-xs font-semibold uppercase tracking-wider text-primary-foreground transition-all hover:bg-primary/90 hover:shadow-glow-primary">
-              Update password <CheckCircle2 className="size-4" />
+            <button type="submit" disabled={submitting} className="flex h-11 w-full items-center justify-center gap-2 rounded-md bg-primary px-4 font-mono text-xs font-semibold uppercase tracking-wider text-primary-foreground transition-all hover:bg-primary/90 hover:shadow-glow-primary disabled:cursor-not-allowed disabled:opacity-60">
+              {submitting ? 'Updating password...' : 'Update password'} <CheckCircle2 className="size-4" />
             </button>
 
             <Link to="/login" className="flex items-center justify-center gap-2 font-mono text-xs text-muted-foreground transition-colors hover:text-foreground">

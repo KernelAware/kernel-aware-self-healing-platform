@@ -12,6 +12,21 @@ class UserLogin(BaseModel):
     operator_key: str = Field(min_length=8, max_length=256)
 
 
+class PasswordResetRequest(BaseModel):
+    email: str = Field(min_length=3, max_length=320)
+
+
+class PasswordResetVerify(BaseModel):
+    email: str = Field(min_length=3, max_length=320)
+    code: str = Field(min_length=6, max_length=6, pattern=r"^\d{6}$")
+
+
+class PasswordResetComplete(BaseModel):
+    email: str = Field(min_length=3, max_length=320)
+    reset_token: str = Field(min_length=32, max_length=128)
+    new_password: str = Field(min_length=8, max_length=256)
+
+
 class RegisteredUser(BaseModel):
     user_id: int
     operator_name: str

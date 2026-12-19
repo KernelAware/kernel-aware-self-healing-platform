@@ -130,6 +130,42 @@ export async function loginUser(credentials) {
   return handleResponse(response, "Failed to authenticate operator")
 }
 
+export async function requestPasswordReset(email) {
+  const response = await fetch(`${API_BASE_URL}/users/password-reset/request`, {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+    },
+    body: JSON.stringify({ email }),
+  })
+
+  return handleResponse(response, "Failed to send password reset code")
+}
+
+export async function verifyPasswordResetCode({ email, code }) {
+  const response = await fetch(`${API_BASE_URL}/users/password-reset/verify`, {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+    },
+    body: JSON.stringify({ email, code }),
+  })
+
+  return handleResponse(response, "Failed to verify password reset code")
+}
+
+export async function completePasswordReset({ email, reset_token, new_password }) {
+  const response = await fetch(`${API_BASE_URL}/users/password-reset/complete`, {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+    },
+    body: JSON.stringify({ email, reset_token, new_password }),
+  })
+
+  return handleResponse(response, "Failed to update password")
+}
+
 export async function getUserProfile(userId) {
   const response = await fetch(`${API_BASE_URL}/users/${encodeURIComponent(userId)}`, {
     method: "GET",

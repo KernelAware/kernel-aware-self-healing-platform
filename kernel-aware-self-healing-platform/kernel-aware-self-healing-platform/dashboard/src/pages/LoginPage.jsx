@@ -46,8 +46,8 @@ export default function LoginPage() {
 
         <label className="block">
           <span className="mb-2 flex items-center justify-between font-mono text-[11px] uppercase tracking-wider text-muted-foreground">
-            <span>Access key</span>
-            <Link to="/forgot-key" className="normal-case tracking-normal text-primary hover:text-accent">Forgot key?</Link>
+            <span>Password</span>
+            <Link to="/forgot-key" className="normal-case tracking-normal text-primary hover:text-accent">Forgot password?</Link>
           </span>
           <span className="relative block">
             <KeyRound className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />

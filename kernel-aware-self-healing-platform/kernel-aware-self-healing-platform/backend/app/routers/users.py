@@ -1,6 +1,9 @@
-import re
+import hashlib
+import hmac
 import logging
+import re
 import secrets
+from datetime import datetime, timedelta, timezone
 
 from fastapi import APIRouter, Depends, HTTPException, status
 from sqlalchemy.exc import IntegrityError
@@ -8,16 +11,46 @@ from sqlalchemy.orm import Session
 
 from database.connection import get_db
 from models.organization_members import OrganizationMember
+from models.password_reset import PasswordResetChallenge
 from models.user_rules.systems import System
 from models.user_systems import UserSystem
 from models.users import User
-from schemas.users import MemberCreate, MemberResponse, RegisteredUser, UserLogin, UserRegistration
+from schemas.users import (
+    MemberCreate,
+    MemberResponse,
+    PasswordResetComplete,
+    PasswordResetRequest,
+    PasswordResetVerify,
+    RegisteredUser,
+    UserLogin,
+    UserRegistration,
+)
 from services.passwords import hash_operator_key, verify_operator_key
 from system_config import SYSTEM_ID
 from integrations.email.email_service import send_email
 
 router = APIRouter()
 logger = logging.getLogger(__name__)
+
+_RESET_CODE_LIFETIME = timedelta(minutes=10)
+_RESET_REQUEST_COOLDOWN = timedelta(seconds=60)
+_RESET_TOKEN_LIFETIME = timedelta(minutes=10)
+_MAX_RESET_CODE_ATTEMPTS = 5
+
+
+def _utc_now() -> datetime:
+    return datetime.now(timezone.utc)
+
+
+def _as_utc(value: datetime) -> datetime:
+    return value.replace(tzinfo=timezone.utc) if value.tzinfo is None else value
+
+
+def _invalid_reset_code() -> HTTPException:
+    return HTTPException(
+        status_code=status.HTTP_400_BAD_REQUEST,
+        detail="The verification code is invalid or has expired.",
+    )
 
 
 def _member_response(
@@ -158,6 +191,130 @@ def login_user(payload: UserLogin, db: Session = Depends(get_db)):
         "email": user.email,
         "system_id": user.system_id,
     }
+
+
+@router.post("/users/password-reset/request")
+def request_password_reset(
+    payload: PasswordResetRequest,
+    db: Session = Depends(get_db),
+):
+    email = payload.email.strip().lower()
+    user = db.query(User).filter(User.email == email).first()
+    response = {
+        "message": "If an account exists for that email, a verification code has been sent."
+    }
+    if user is None:
+        return response
+
+    now = _utc_now()
+    challenge = db.get(PasswordResetChallenge, user.user_id)
+    if (
+        challenge is not None
+        and now - _as_utc(challenge.requested_at) < _RESET_REQUEST_COOLDOWN
+    ):
+        return response
+
+    code = f"{secrets.randbelow(1_000_000):06d}"
+    if challenge is None:
+        challenge = PasswordResetChallenge(
+            user_id=user.user_id,
+            code_hash=hash_operator_key(code),
+            reset_token_hash=None,
+            expires_at=now + _RESET_CODE_LIFETIME,
+            requested_at=now,
+            attempts=0,
+        )
+        db.add(challenge)
+    else:
+        challenge.code_hash = hash_operator_key(code)
+        challenge.reset_token_hash = None
+        challenge.expires_at = now + _RESET_CODE_LIFETIME
+        challenge.requested_at = now
+        challenge.attempts = 0
+    db.commit()
+
+    subject = "Your KernelSentinel password reset code"
+    body = (
+        f"Your password reset verification code is {code}.\n\n"
+        "This code expires in 10 minutes and can only be used once. "
+        "If you did not request a password reset, you can ignore this email."
+    )
+    try:
+        send_email(user.email, subject, body)
+    except Exception as error:
+        logger.exception("Could not send password reset code to %s", user.email)
+        db.delete(challenge)
+        db.commit()
+        raise HTTPException(
+            status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
+            detail="We could not send the verification email. Please try again later.",
+        ) from error
+
+    return response
+
+
+@router.post("/users/password-reset/verify")
+def verify_password_reset_code(
+    payload: PasswordResetVerify,
+    db: Session = Depends(get_db),
+):
+    email = payload.email.strip().lower()
+    user = db.query(User).filter(User.email == email).first()
+    challenge = (
+        db.get(PasswordResetChallenge, user.user_id) if user is not None else None
+    )
+    now = _utc_now()
+    if (
+        challenge is None
+        or challenge.code_hash is None
+        or _as_utc(challenge.expires_at) <= now
+    ):
+        raise _invalid_reset_code()
+
+    if not verify_operator_key(payload.code, challenge.code_hash):
+        challenge.attempts += 1
+        if challenge.attempts >= _MAX_RESET_CODE_ATTEMPTS:
+            challenge.code_hash = None
+            challenge.reset_token_hash = None
+            challenge.expires_at = now
+        db.commit()
+        raise _invalid_reset_code()
+
+    reset_token = secrets.token_urlsafe(32)
+    challenge.code_hash = None
+    challenge.reset_token_hash = hashlib.sha256(reset_token.encode("utf-8")).hexdigest()
+    challenge.expires_at = now + _RESET_TOKEN_LIFETIME
+    db.commit()
+    return {"reset_token": reset_token}
+
+
+@router.post("/users/password-reset/complete")
+def complete_password_reset(
+    payload: PasswordResetComplete,
+    db: Session = Depends(get_db),
+):
+    email = payload.email.strip().lower()
+    user = db.query(User).filter(User.email == email).first()
+    challenge = (
+        db.get(PasswordResetChallenge, user.user_id) if user is not None else None
+    )
+    token_hash = hashlib.sha256(payload.reset_token.encode("utf-8")).hexdigest()
+    if (
+        user is None
+        or challenge is None
+        or challenge.reset_token_hash is None
+        or _as_utc(challenge.expires_at) <= _utc_now()
+        or not hmac.compare_digest(challenge.reset_token_hash, token_hash)
+    ):
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="The password reset session is invalid or has expired.",
+        )
+
+    user.operator_key_hash = hash_operator_key(payload.new_password)
+    db.delete(challenge)
+    db.commit()
+    return {"message": "Your password has been updated."}
 
 
 @router.post(

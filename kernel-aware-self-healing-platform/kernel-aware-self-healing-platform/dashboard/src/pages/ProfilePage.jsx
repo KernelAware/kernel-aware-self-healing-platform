@@ -21,7 +21,7 @@ import {
   UserRoundPlus,
 } from 'lucide-react'
 import { ActionButton, Panel, StatusBadge } from '@/components/kit'
-import { createMember, createSystem, getOrganizationMembers, getUserProfile, getUserSystems } from '@/services/api'
+import { completePasswordReset, createMember, createSystem, getOrganizationMembers, getUserProfile, getUserSystems, requestPasswordReset, verifyPasswordResetCode } from '@/services/api'
 import { getCurrentUserId } from '@/services/auth'
 
 const tabs = [
@@ -50,7 +50,7 @@ function maskAccessKey(accessKey) {
 
 function Field({ label, children, hint }) {
   return (
-    <label className="block space-y-1.5">
+    <label className="block min-w-0 space-y-1.5">
       <span className="font-mono text-[10px] uppercase tracking-wider text-muted-foreground">{label}</span>
       {children}
       {hint && <span className="block text-[10px] text-muted-foreground">{hint}</span>}
@@ -122,41 +122,64 @@ function ChangePasswordFlow({ email, onCancel }) {
   const [code, setCode] = useState('')
   const [newPassword, setNewPassword] = useState('')
   const [confirmPassword, setConfirmPassword] = useState('')
+  const [resetToken, setResetToken] = useState('')
   const [updated, setUpdated] = useState(false)
   const [error, setError] = useState('')
+  const [submitting, setSubmitting] = useState(false)
 
-  const submitEmail = (event) => {
+  const submitEmail = async (event) => {
     event.preventDefault()
     setError('')
-    setStep(2)
-  }
-
-  const submitCode = (event) => {
-    event.preventDefault()
-    if (code !== '123456') {
-      setError('That one-time code is not valid. Check the email and try again.')
-      return
+    setSubmitting(true)
+    try {
+      await requestPasswordReset(operatorEmail)
+      setStep(2)
+    } catch (requestError) {
+      setError(requestError.message || 'Failed to send the verification code.')
+    } finally {
+      setSubmitting(false)
     }
-    setError('')
-    setStep(3)
   }
 
-  const submitPassword = (event) => {
+  const submitCode = async (event) => {
+    event.preventDefault()
+    setError('')
+    setSubmitting(true)
+    try {
+      const result = await verifyPasswordResetCode({ email: operatorEmail, code })
+      setResetToken(result.reset_token)
+      setStep(3)
+    } catch (verifyError) {
+      setError(verifyError.message || 'The verification code could not be verified.')
+    } finally {
+      setSubmitting(false)
+    }
+  }
+
+  const submitPassword = async (event) => {
     event.preventDefault()
     if (newPassword !== confirmPassword) {
       setError('Passwords do not match. Enter the same password in both fields.')
       return
     }
     setError('')
-    setUpdated(true)
+    setSubmitting(true)
+    try {
+      await completePasswordReset({ email: operatorEmail, reset_token: resetToken, new_password: newPassword })
+      setUpdated(true)
+    } catch (resetError) {
+      setError(resetError.message || 'Failed to update your password.')
+    } finally {
+      setSubmitting(false)
+    }
   }
 
   return (
-    <div className="rounded-md border border-primary/25 bg-background/70 p-4 sm:p-5">
+    <div className="min-w-0 rounded-md border border-primary/25 bg-background/70 p-4 sm:p-5">
       <div className="mb-4 flex items-start justify-between gap-3">
         <div>
-          <p className="font-mono text-[10px] uppercase tracking-widest text-primary">Access key recovery</p>
-          <h3 className="mt-1 text-base font-semibold text-foreground">{updated ? 'Password updated successfully.' : step === 1 ? 'Recover your access key.' : step === 2 ? 'Confirm your one-time code.' : 'Set your new password.'}</h3>
+          <p className="font-mono text-[10px] uppercase tracking-widest text-primary">Password recovery</p>
+          <h3 className="mt-1 text-base font-semibold text-foreground">{updated ? 'Password updated successfully.' : step === 1 ? 'Recover your password.' : step === 2 ? 'Confirm your one-time code.' : 'Set your new password.'}</h3>
           <p className="mt-1 text-xs text-muted-foreground">{updated ? 'Your new password is ready to use the next time you sign in.' : step === 1 ? 'Enter the email address associated with your operator profile.' : step === 2 ? `We sent a six-digit verification code to ${operatorEmail}.` : 'Create a strong new password for this account.'}</p>
         </div>
         <button type="button" onClick={onCancel} className="font-mono text-[10px] uppercase tracking-wider text-muted-foreground hover:text-foreground">Cancel</button>
@@ -180,7 +203,8 @@ function ChangePasswordFlow({ email, onCancel }) {
               <TextInput type="email" value={operatorEmail} onChange={(event) => setOperatorEmail(event.target.value)} autoComplete="email" placeholder="operator@company.com" className="h-11 pl-10" required />
             </div>
           </Field>
-          <button type="submit" className="flex h-11 w-full items-center justify-center gap-2 rounded-md bg-primary px-4 font-mono text-xs font-semibold uppercase tracking-wider text-primary-foreground transition-all hover:bg-primary/90 hover:shadow-glow-primary">Send one-time code <ArrowRight className="size-4" /></button>
+          {error && <p role="alert" className="rounded-md border border-destructive/30 bg-destructive/10 px-3 py-2 font-mono text-xs text-destructive">{error}</p>}
+          <button type="submit" disabled={submitting} className="flex h-11 w-full items-center justify-center gap-2 rounded-md bg-primary px-4 font-mono text-xs font-semibold uppercase tracking-wider text-primary-foreground transition-all hover:bg-primary/90 hover:shadow-glow-primary disabled:cursor-not-allowed disabled:opacity-60">{submitting ? 'Sending code...' : 'Send one-time code'} <ArrowRight className="size-4" /></button>
         </form>
       ) : step === 2 ? (
         <form className="space-y-4" onSubmit={submitCode}>
@@ -191,15 +215,15 @@ function ChangePasswordFlow({ email, onCancel }) {
             </div>
           </Field>
           {error && <p role="alert" className="rounded-md border border-destructive/30 bg-destructive/10 px-3 py-2 font-mono text-xs text-destructive">{error}</p>}
-          <button type="submit" className="flex h-11 w-full items-center justify-center gap-2 rounded-md bg-primary px-4 font-mono text-xs font-semibold uppercase tracking-wider text-primary-foreground transition-all hover:bg-primary/90 hover:shadow-glow-primary">Confirm code <CheckCircle2 className="size-4" /></button>
-          <div className="flex items-center justify-between gap-3"><button type="button" onClick={() => setStep(1)} className="flex items-center gap-1.5 font-mono text-[10px] uppercase tracking-wider text-muted-foreground hover:text-foreground"><ArrowLeft className="size-3" /> Change email</button><span className="font-mono text-[10px] text-muted-foreground">Demo code: <span className="text-warning">123456</span></span></div>
+          <button type="submit" disabled={submitting} className="flex h-11 w-full items-center justify-center gap-2 rounded-md bg-primary px-4 font-mono text-xs font-semibold uppercase tracking-wider text-primary-foreground transition-all hover:bg-primary/90 hover:shadow-glow-primary disabled:cursor-not-allowed disabled:opacity-60">{submitting ? 'Verifying code...' : 'Confirm code'} <CheckCircle2 className="size-4" /></button>
+          <div className="flex items-center justify-between gap-3"><button type="button" onClick={() => setStep(1)} className="flex items-center gap-1.5 font-mono text-[10px] uppercase tracking-wider text-muted-foreground hover:text-foreground"><ArrowLeft className="size-3" /> Change email</button></div>
         </form>
       ) : (
         <form className="space-y-4" onSubmit={submitPassword}>
           <Field label="New password"><div className="relative"><KeyRound className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" /><TextInput type="password" value={newPassword} onChange={(event) => setNewPassword(event.target.value)} autoComplete="new-password" placeholder="••••••••" minLength={8} className="h-11 pl-10" required /></div></Field>
           <Field label="Confirm password"><div className="relative"><KeyRound className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" /><TextInput type="password" value={confirmPassword} onChange={(event) => setConfirmPassword(event.target.value)} autoComplete="new-password" placeholder="••••••••" minLength={8} className="h-11 pl-10" required /></div></Field>
           {error && <p role="alert" className="rounded-md border border-destructive/30 bg-destructive/10 px-3 py-2 font-mono text-xs text-destructive">{error}</p>}
-          <button type="submit" className="flex h-11 w-full items-center justify-center gap-2 rounded-md bg-primary px-4 font-mono text-xs font-semibold uppercase tracking-wider text-primary-foreground transition-all hover:bg-primary/90 hover:shadow-glow-primary">Update password <CheckCircle2 className="size-4" /></button>
+          <button type="submit" disabled={submitting} className="flex h-11 w-full items-center justify-center gap-2 rounded-md bg-primary px-4 font-mono text-xs font-semibold uppercase tracking-wider text-primary-foreground transition-all hover:bg-primary/90 hover:shadow-glow-primary disabled:cursor-not-allowed disabled:opacity-60">{submitting ? 'Updating password...' : 'Update password'} <CheckCircle2 className="size-4" /></button>
         </form>
       )}
     </div>
@@ -239,8 +263,8 @@ function ProfileTab() {
   return (
     <Panel className="overflow-hidden">
       <SectionHeader icon={CircleUser} title="Personal profile" description="Manage your account details, preferences, and security." count="01 / profile" />
-      <div className="grid gap-6 p-5 sm:p-6 lg:grid-cols-[1fr_250px]">
-        <div className="space-y-6">
+      <div className="grid gap-6 p-5 sm:p-6 lg:grid-cols-[minmax(0,1fr)_minmax(220px,250px)]">
+        <div className="min-w-0 space-y-6">
           <div className="flex items-center gap-4">
             <div className="flex size-16 items-center justify-center rounded-full border border-primary/40 bg-primary/10 text-xl font-semibold text-primary shadow-glow-primary">{form.name.split(/\s+/).filter(Boolean).map((part) => part[0]).join('').slice(0, 2).toUpperCase() || '--'}</div>
             <div>
@@ -251,14 +275,14 @@ function ProfileTab() {
           </div>
 
           {profileError && <p role="alert" className="rounded-md border border-destructive/30 bg-destructive/10 px-3 py-2 font-mono text-xs text-destructive">{profileError}</p>}
-          <div className="grid gap-4 sm:grid-cols-2">
+          <div className="grid gap-4 sm:grid-cols-[repeat(2,minmax(0,1fr))]">
             <Field label="Full name"><TextInput value={form.name} onChange={update('name')} /></Field>
             <Field label="Email address"><TextInput type="email" value={form.email} onChange={update('email')} /></Field>
             <Field label="Role"><TextInput value={form.role} readOnly /></Field>
           </div>
           <div className="flex flex-col gap-3 border-t border-border pt-4 sm:flex-row sm:items-center sm:justify-between">
             <p className="text-xs text-muted-foreground">Your email is verified. Account details are private.</p>
-            <div className="flex gap-2"><ActionButton onClick={() => savedForm && setForm(savedForm)}>Discard changes</ActionButton><ActionButton variant="primary" onClick={save}>{saved ? 'Saved' : 'Save changes'}</ActionButton></div>
+            <div className="flex flex-wrap gap-2"><ActionButton onClick={() => savedForm && setForm(savedForm)}>Discard changes</ActionButton><ActionButton variant="primary" onClick={save}>{saved ? 'Saved' : 'Save changes'}</ActionButton></div>
           </div>
         </div>
 
