@@ -71,6 +71,7 @@ function ProtectedDashboard() {
         <Route path="/network" element={<NetworkPage />} />
         <Route path="/processes" element={<ProcessPage />} />
         <Route path="/alerts" element={<AlertsPage />} />
+        <Route path="/healing-engine" element={<HealingPage />} />
         <Route path="/self-healing" element={<HealingPage />} />
         <Route path="/logs" element={<LogsPage />} />
         <Route path="/policy" element={<PolicyPage />} />

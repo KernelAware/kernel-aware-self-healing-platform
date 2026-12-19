@@ -1,5 +1,6 @@
 const AUTH_STORAGE_KEY = 'kaisp.operator.authenticated'
 const USER_STORAGE_KEY = 'kaisp.operator.user'
+const SYSTEM_STORAGE_KEY = 'kaisp.operator.system'
 
 export function isAuthenticated() {
   return window.localStorage.getItem(AUTH_STORAGE_KEY) === 'true' ||
@@ -16,9 +17,13 @@ export function clearAuthentication() {
   window.sessionStorage.removeItem(AUTH_STORAGE_KEY)
   window.localStorage.removeItem(USER_STORAGE_KEY)
   window.sessionStorage.removeItem(USER_STORAGE_KEY)
+  window.localStorage.removeItem(SYSTEM_STORAGE_KEY)
+  window.sessionStorage.removeItem(SYSTEM_STORAGE_KEY)
 }
 
 export function setCurrentUser(user, rememberSession = true) {
+  window.localStorage.removeItem(SYSTEM_STORAGE_KEY)
+  window.sessionStorage.removeItem(SYSTEM_STORAGE_KEY)
   const storage = rememberSession ? window.localStorage : window.sessionStorage
   storage.setItem(USER_STORAGE_KEY, JSON.stringify(user))
 }
