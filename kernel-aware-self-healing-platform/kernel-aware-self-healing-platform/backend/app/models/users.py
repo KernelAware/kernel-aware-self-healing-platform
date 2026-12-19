@@ -1,4 +1,4 @@
-from sqlalchemy import BigInteger, Integer, String, UniqueConstraint
+from sqlalchemy import Integer, String, UniqueConstraint
 from sqlalchemy.orm import Mapped, mapped_column
 
 from database.connection import Base
@@ -32,9 +32,4 @@ class User(Base):
     operator_key_hash: Mapped[str] = mapped_column(
         String(255),
         nullable=False,
-    )
-    system_id: Mapped[int] = mapped_column(
-        BigInteger,
-        nullable=False,
-        index=True,
     )

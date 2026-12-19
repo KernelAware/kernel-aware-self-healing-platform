@@ -32,7 +32,6 @@ class RegisteredUser(BaseModel):
     operator_name: str
     operator_role: str
     email: str
-    system_id: int
 
 
 class MemberCreate(BaseModel):

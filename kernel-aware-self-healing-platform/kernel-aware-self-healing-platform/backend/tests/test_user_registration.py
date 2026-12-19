@@ -18,7 +18,6 @@ from database.connection import Base
 from models.users import User
 from routers.users import register_user
 from schemas.users import UserRegistration
-from system_config import SYSTEM_ID
 
 
 @pytest.fixture
@@ -55,8 +54,9 @@ def test_registration_persists_user_without_exposing_operator_key(db_session):
     assert user.operator_name == "Alex Morgan"
     assert user.operator_role == "administrator"
     assert user.email == "operator@example.com"
-    assert user.system_id == SYSTEM_ID
+    assert "system_id" not in User.__table__.columns
     assert user.operator_key_hash.startswith("pbkdf2_sha256$")
+    assert "system_id" not in response
     assert "operator_key_hash" not in response
     assert "operator_key" not in response
 

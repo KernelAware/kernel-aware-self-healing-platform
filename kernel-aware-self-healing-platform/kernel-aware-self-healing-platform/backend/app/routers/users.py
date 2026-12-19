@@ -26,7 +26,6 @@ from schemas.users import (
     UserRegistration,
 )
 from services.passwords import hash_operator_key, verify_operator_key
-from system_config import SYSTEM_ID
 from integrations.email.email_service import send_email
 
 router = APIRouter()
@@ -131,7 +130,6 @@ def register_user(payload: UserRegistration, db: Session = Depends(get_db)):
         operator_role="administrator",
         email=email,
         operator_key_hash=hash_operator_key(payload.operator_key),
-        system_id=SYSTEM_ID,
     )
     db.add(user)
 
@@ -150,7 +148,6 @@ def register_user(payload: UserRegistration, db: Session = Depends(get_db)):
         "operator_name": user.operator_name,
         "operator_role": user.operator_role,
         "email": user.email,
-        "system_id": user.system_id,
     }
 
 
@@ -170,7 +167,6 @@ def get_user_profile(user_id: int, db: Session = Depends(get_db)):
         "operator_name": user.operator_name,
         "operator_role": user.operator_role,
         "email": user.email,
-        "system_id": user.system_id,
     }
 
 
@@ -189,7 +185,6 @@ def login_user(payload: UserLogin, db: Session = Depends(get_db)):
         "operator_name": user.operator_name,
         "operator_role": user.operator_role,
         "email": user.email,
-        "system_id": user.system_id,
     }
 
 
@@ -362,7 +357,6 @@ def create_member(
         operator_role=payload.role.strip().lower(),
         email=email,
         operator_key_hash=hash_operator_key(access_key),
-        system_id=organization.system_id,
     )
     db.add(member)
 
