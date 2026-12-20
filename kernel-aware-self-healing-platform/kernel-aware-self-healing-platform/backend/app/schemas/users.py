@@ -12,6 +12,11 @@ class UserLogin(BaseModel):
     operator_key: str = Field(min_length=8, max_length=256)
 
 
+class UserProfileUpdate(BaseModel):
+    operator_name: str = Field(min_length=1, max_length=255)
+    email: str = Field(min_length=3, max_length=320)
+
+
 class PasswordResetRequest(BaseModel):
     email: str = Field(min_length=3, max_length=320)
 
@@ -32,12 +37,21 @@ class RegisteredUser(BaseModel):
     operator_name: str
     operator_role: str
     email: str
+    access_token: str | None = None
 
 
 class MemberCreate(BaseModel):
     name: str = Field(min_length=1, max_length=255)
     email: str = Field(min_length=3, max_length=320)
     role: str = Field(default="Operator", min_length=1, max_length=50)
+    access_key: str | None = Field(default=None, min_length=8, max_length=256)
+    systems: list[str] = Field(default_factory=list, max_length=100)
+
+
+class MemberUpdate(BaseModel):
+    name: str = Field(min_length=1, max_length=255)
+    email: str = Field(min_length=3, max_length=320)
+    role: str = Field(min_length=1, max_length=50)
     access_key: str | None = Field(default=None, min_length=8, max_length=256)
     systems: list[str] = Field(default_factory=list, max_length=100)
 

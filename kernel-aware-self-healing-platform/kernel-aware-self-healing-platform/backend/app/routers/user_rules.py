@@ -2,7 +2,7 @@
 import logging
 from typing import Any
 
-from fastapi import APIRouter, HTTPException
+from fastapi import APIRouter, Depends, HTTPException
 from sqlalchemy.exc import SQLAlchemyError
 
 from services.user_rule_service import (
@@ -11,6 +11,8 @@ from services.user_rule_service import (
     update_user_rule,
     delete_user_rule,
 )
+from services.authentication import require_rule_manager
+from models.users import User
 
 
 router = APIRouter()
@@ -55,7 +57,7 @@ def get_metrics():
 
 
 @router.post("/user_rules")
-def put_incidents(data: dict[str, Any]):
+def put_incidents(data: dict[str, Any], _: User = Depends(require_rule_manager)):
     return user_rules_service(data)
 
 
@@ -70,7 +72,7 @@ def get_rule_by_id_api(rule_id: int):
 
 
 @router.patch("/user_rules/{rule_id}")
-def update_rule_api(rule_id: int, data: dict[str, Any]):
+def update_rule_api(rule_id: int, data: dict[str, Any], _: User = Depends(require_rule_manager)):
     result = update_user_rule(rule_id, data)
 
     if result is None:
@@ -83,7 +85,7 @@ def update_rule_api(rule_id: int, data: dict[str, Any]):
 
 
 @router.delete("/user_rules/{rule_id}")
-def delete_rule_api(rule_id: int):
+def delete_rule_api(rule_id: int, _: User = Depends(require_rule_manager)):
     result = delete_user_rule(rule_id)
 
     if result is None:

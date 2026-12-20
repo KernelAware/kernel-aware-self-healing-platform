@@ -20,7 +20,7 @@ import LoginPage from '@/pages/LoginPage'
 import RegisterPage from '@/pages/RegisterPage'
 import ForgotKeyPage from '@/pages/ForgotKeyPage'
 import ProfilePage from '@/pages/ProfilePage'
-import { isAuthenticated } from '@/services/auth'
+import { canAccessPath, isAuthenticated } from '@/services/auth'
 import { loadConfiguredSystemId } from '@/services/system'
 
 function ProtectedDashboard() {
@@ -40,6 +40,10 @@ function ProtectedDashboard() {
 
   if (!isAuthenticated()) {
     return <Navigate to="/login" replace state={{ from: location.pathname }} />
+  }
+
+  if (!canAccessPath(location.pathname)) {
+    return <Navigate to="/" replace />
   }
 
   if (error) {

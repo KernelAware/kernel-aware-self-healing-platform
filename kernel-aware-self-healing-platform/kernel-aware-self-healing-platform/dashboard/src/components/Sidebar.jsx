@@ -18,7 +18,7 @@ import {
   LogOut,
 } from 'lucide-react'
 import { cn } from '@/utils/cn'
-import { clearAuthentication, getCurrentUser } from '@/services/auth'
+import { clearAuthentication, getCurrentUser, normalizeRole, ROLES } from '@/services/auth'
 
 const systemMonitoringChildren = [
   { label: 'CPU & Performance', href: '/cpu', icon: Cpu },
@@ -49,6 +49,7 @@ export default function Sidebar() {
   const [hovering, setHovering] = useState(false)
   const [userMenuOpen, setUserMenuOpen] = useState(false)
   const user = getCurrentUser()
+  const role = normalizeRole(user?.operator_role)
   const userName = user?.operator_name?.trim() || 'Operator'
   const userInitials = userName
     .split(/\s+/)
@@ -58,6 +59,10 @@ export default function Sidebar() {
     .slice(0, 2)
     .toUpperCase()
   const userRole = user?.operator_role?.replaceAll('_', ' ') || 'Operator'
+
+  const visibleNav = role === ROLES.VIEWER
+    ? mainNav.filter(item => ['Overview', 'System Monitoring', 'Alerts & Incidents', 'Policy & Rules Engine', 'System Settings'].includes(item.label))
+    : mainNav
 
   const signOut = () => {
     clearAuthentication()
@@ -84,7 +89,7 @@ export default function Sidebar() {
 
       <nav className="flex-1 overflow-y-auto px-3 py-4">
         <ul className="flex flex-col gap-1">
-          {mainNav.map((item) => {
+          {visibleNav.map((item) => {
             if (item.children) {
               return (
                 <li key={item.label} className="relative"
