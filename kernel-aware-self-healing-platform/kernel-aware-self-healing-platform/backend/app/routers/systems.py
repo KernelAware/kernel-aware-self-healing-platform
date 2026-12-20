@@ -6,7 +6,8 @@ from database.connection import get_db
 from models.user_rules.systems import System
 from models.user_systems import UserSystem
 from models.users import User
-from schemas.systems import SystemCreate, SystemResponse
+from schemas.systems import SystemCreate, SystemResponse, SystemUpdate
+from services.authentication import get_current_user
 
 router = APIRouter(prefix="/systems", tags=["systems"])
 
@@ -67,3 +68,55 @@ def get_user_systems(user_id: int, db: Session = Depends(get_db)):
         .all()
     )
     return [_system_response(system, linked_user_id) for system, linked_user_id in rows]
+
+
+@router.patch("/{system_id}", response_model=SystemResponse)
+def update_system(
+    system_id: int,
+    payload: SystemUpdate,
+    current_user: User = Depends(get_current_user),
+    db: Session = Depends(get_db),
+):
+    if current_user.operator_role.strip().lower().replace(" ", "_") != "administrator":
+        raise HTTPException(status_code=403, detail="Only administrators can edit systems.")
+    row = (
+        db.query(System, UserSystem.user_id)
+        .join(UserSystem, UserSystem.system_id == System.id)
+        .filter(System.id == system_id)
+        .first()
+    )
+    if row is None:
+        raise HTTPException(status_code=404, detail="System was not found.")
+
+    system, user_id = row
+    system.hostname = payload.hostname.strip()
+    system.ip_address = payload.ip_address
+    system.os_name = payload.os_name
+    system.os_version = payload.os_version
+    system.architecture = payload.architecture
+    system.environment = payload.environment
+    system.status = payload.status.lower()
+    try:
+        db.commit()
+        db.refresh(system)
+    except IntegrityError as error:
+        db.rollback()
+        raise HTTPException(status_code=409, detail="Could not update this system.") from error
+
+    return _system_response(system, user_id)
+
+
+@router.delete("/{system_id}", status_code=status.HTTP_204_NO_CONTENT)
+def delete_system(
+    system_id: int,
+    current_user: User = Depends(get_current_user),
+    db: Session = Depends(get_db),
+):
+    if current_user.operator_role.strip().lower().replace(" ", "_") != "administrator":
+        raise HTTPException(status_code=403, detail="Only administrators can remove systems.")
+    system = db.get(System, system_id)
+    if system is None:
+        raise HTTPException(status_code=404, detail="System was not found.")
+    db.query(UserSystem).filter(UserSystem.system_id == system_id).delete(synchronize_session=False)
+    db.delete(system)
+    db.commit()

@@ -18,15 +18,17 @@ from models.users import User
 from schemas.users import (
     MemberCreate,
     MemberResponse,
+    MemberUpdate,
     PasswordResetComplete,
     PasswordResetRequest,
     PasswordResetVerify,
     RegisteredUser,
     UserLogin,
+    UserProfileUpdate,
     UserRegistration,
 )
 from services.passwords import hash_operator_key, verify_operator_key
-from services.authentication import create_access_token
+from services.authentication import create_access_token, get_current_user
 from integrations.email.email_service import send_email
 
 router = APIRouter()
@@ -169,6 +171,44 @@ def get_user_profile(user_id: int, db: Session = Depends(get_db)):
         "operator_name": user.operator_name,
         "operator_role": user.operator_role,
         "email": user.email,
+    }
+
+
+@router.patch("/users/{user_id}", response_model=RegisteredUser)
+def update_user_profile(
+    user_id: int,
+    payload: UserProfileUpdate,
+    current_user: User = Depends(get_current_user),
+    db: Session = Depends(get_db),
+):
+    if current_user.user_id != user_id:
+        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="You can only update your own profile.")
+
+    operator_name = payload.operator_name.strip()
+    email = payload.email.strip().lower()
+    if not operator_name:
+        raise HTTPException(status_code=status.HTTP_422_UNPROCESSABLE_ENTITY, detail="Name cannot be blank.")
+    if not re.fullmatch(r"[^@\s]+@[^@\s]+\.[^@\s]+", email):
+        raise HTTPException(status_code=status.HTTP_422_UNPROCESSABLE_ENTITY, detail="Enter a valid email address.")
+
+    duplicate = db.query(User).filter(User.email == email, User.user_id != user_id).first()
+    if duplicate is not None:
+        raise HTTPException(status_code=status.HTTP_409_CONFLICT, detail="A user with this email address already exists.")
+
+    current_user.operator_name = operator_name
+    current_user.email = email
+    try:
+        db.commit()
+        db.refresh(current_user)
+    except IntegrityError as error:
+        db.rollback()
+        raise HTTPException(status_code=status.HTTP_409_CONFLICT, detail="A user with this email address already exists.") from error
+
+    return {
+        "user_id": current_user.user_id,
+        "operator_name": current_user.operator_name,
+        "operator_role": current_user.operator_role,
+        "email": current_user.email,
     }
 
 
@@ -421,3 +461,74 @@ def get_members(organization_id: int, db: Session = Depends(get_db)):
         _member_response(member, organization_id, systems_by_member[member.user_id])
         for member, _ in rows
     ]
+
+
+@router.patch(
+    "/users/{organization_id}/members/{member_id}",
+    response_model=MemberResponse,
+)
+def update_member(
+    organization_id: int,
+    member_id: int,
+    payload: MemberUpdate,
+    current_user: User = Depends(get_current_user),
+    db: Session = Depends(get_db),
+):
+    if current_user.user_id != organization_id or current_user.operator_role.strip().lower().replace(" ", "_") != "administrator":
+        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Only the administrator can update members.")
+    if db.get(User, organization_id) is None:
+        raise HTTPException(status_code=404, detail="Organization owner was not found.")
+
+    member_link = (
+        db.query(OrganizationMember)
+        .filter(
+            OrganizationMember.organization_id == organization_id,
+            OrganizationMember.member_id == member_id,
+        )
+        .first()
+    )
+    member = db.get(User, member_id)
+    if member_link is None or member is None:
+        raise HTTPException(status_code=404, detail="Member was not found.")
+
+    name = payload.name.strip()
+    email = payload.email.strip().lower()
+    if not name:
+        raise HTTPException(status_code=422, detail="Member name cannot be blank.")
+    if not re.fullmatch(r"[^@\s]+@[^@\s]+\.[^@\s]+", email):
+        raise HTTPException(status_code=422, detail="Enter a valid email address.")
+
+    duplicate = db.query(User).filter(User.email == email, User.user_id != member_id).first()
+    if duplicate is not None:
+        raise HTTPException(status_code=409, detail="A user with this email address already exists.")
+
+    selected_systems = (
+        db.query(System)
+        .join(UserSystem, UserSystem.system_id == System.id)
+        .filter(
+            UserSystem.user_id == organization_id,
+            System.hostname.in_(payload.systems),
+        )
+        .all()
+    )
+    if len(selected_systems) != len(set(payload.systems)):
+        raise HTTPException(status_code=422, detail="One or more selected systems do not belong to this organization.")
+
+    member.operator_name = name
+    member.email = email
+    member.operator_role = payload.role.strip().lower()
+    if payload.access_key and "•" not in payload.access_key and not payload.access_key.startswith("Access key stored"):
+        member.operator_key_hash = hash_operator_key(payload.access_key)
+
+    db.query(UserSystem).filter(UserSystem.user_id == member_id).delete(synchronize_session=False)
+    for system in selected_systems:
+        db.add(UserSystem(user_id=member_id, system_id=system.id))
+
+    try:
+        db.commit()
+        db.refresh(member)
+    except IntegrityError as error:
+        db.rollback()
+        raise HTTPException(status_code=409, detail="Could not update this member.") from error
+
+    return _member_response(member, organization_id, [system.hostname for system in selected_systems])

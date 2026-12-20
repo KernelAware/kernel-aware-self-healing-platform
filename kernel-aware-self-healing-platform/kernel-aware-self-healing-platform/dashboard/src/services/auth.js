@@ -64,6 +64,15 @@ export function setCurrentUser(user, rememberSession = true) {
   otherStorage.removeItem(USER_STORAGE_KEY)
 }
 
+export function updateCurrentUser(updates) {
+  const currentUser = getCurrentUser()
+  if (!currentUser) return null
+  const rememberSession = Boolean(window.localStorage.getItem(USER_STORAGE_KEY))
+  const updatedUser = { ...currentUser, ...updates }
+  setCurrentUser(updatedUser, rememberSession)
+  return updatedUser
+}
+
 export function getCurrentUser() {
   const raw = window.localStorage.getItem(USER_STORAGE_KEY) || window.sessionStorage.getItem(USER_STORAGE_KEY)
   if (!raw) return null

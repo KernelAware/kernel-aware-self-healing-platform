@@ -172,10 +172,27 @@ export async function getUserProfile(userId) {
     method: "GET",
     headers: {
       "Content-Type": "application/json",
+      ...getAuthHeaders(),
     },
   })
 
   return handleResponse(response, "Failed to load your profile")
+}
+
+export async function updateUserProfile(userId, profile) {
+  const response = await fetch(`${API_BASE_URL}/users/${encodeURIComponent(userId)}`, {
+    method: "PATCH",
+    headers: {
+      "Content-Type": "application/json",
+      ...getAuthHeaders(),
+    },
+    body: JSON.stringify({
+      operator_name: profile.name,
+      email: profile.email,
+    }),
+  })
+
+  return handleResponse(response, "Failed to save your profile")
 }
 
 export async function createSystem(system) {
@@ -188,6 +205,31 @@ export async function createSystem(system) {
   })
 
   return handleResponse(response, "Failed to create system")
+}
+
+export async function updateSystem(systemId, system) {
+  const response = await fetch(`${API_BASE_URL}/systems/${encodeURIComponent(systemId)}`, {
+    method: "PATCH",
+    headers: {
+      "Content-Type": "application/json",
+      ...getAuthHeaders(),
+    },
+    body: JSON.stringify(system),
+  })
+
+  return handleResponse(response, "Failed to update system")
+}
+
+export async function deleteSystem(systemId) {
+  const response = await fetch(`${API_BASE_URL}/systems/${encodeURIComponent(systemId)}`, {
+    method: "DELETE",
+    headers: {
+      "Content-Type": "application/json",
+      ...getAuthHeaders(),
+    },
+  })
+
+  return handleResponse(response, "Failed to remove system")
 }
 
 export async function getUserSystems(userId) {
@@ -222,6 +264,19 @@ export async function getOrganizationMembers(organizationId) {
   })
 
   return handleResponse(response, "Failed to load members")
+}
+
+export async function updateMember(organizationId, memberId, member) {
+  const response = await fetch(`${API_BASE_URL}/users/${encodeURIComponent(organizationId)}/members/${encodeURIComponent(memberId)}`, {
+    method: "PATCH",
+    headers: {
+      "Content-Type": "application/json",
+      ...getAuthHeaders(),
+    },
+    body: JSON.stringify(member),
+  })
+
+  return handleResponse(response, "Failed to update member")
 }
 
 // --------------------------------------------------
