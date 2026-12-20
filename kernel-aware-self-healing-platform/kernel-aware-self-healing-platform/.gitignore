@@ -59,3 +59,6 @@ Thumbs.db
 
 infrastructure/.postman/
 infrastructure/postman/
+
+# AI Engine environment variables
+/ai-engine/.env
