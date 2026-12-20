@@ -26,6 +26,7 @@ from schemas.users import (
     UserRegistration,
 )
 from services.passwords import hash_operator_key, verify_operator_key
+from services.authentication import create_access_token
 from integrations.email.email_service import send_email
 
 router = APIRouter()
@@ -148,6 +149,7 @@ def register_user(payload: UserRegistration, db: Session = Depends(get_db)):
         "operator_name": user.operator_name,
         "operator_role": user.operator_role,
         "email": user.email,
+        "access_token": create_access_token(user),
     }
 
 
@@ -185,6 +187,7 @@ def login_user(payload: UserLogin, db: Session = Depends(get_db)):
         "operator_name": user.operator_name,
         "operator_role": user.operator_role,
         "email": user.email,
+        "access_token": create_access_token(user),
     }
 
 

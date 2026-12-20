@@ -23,7 +23,7 @@ import {
 } from 'lucide-react'
 import { ActionButton, Panel, StatusBadge } from '@/components/kit'
 import { completePasswordReset, createMember, createSystem, getOrganizationMembers, getUserProfile, getUserSystems, requestPasswordReset, verifyPasswordResetCode } from '@/services/api'
-import { getCurrentUserId } from '@/services/auth'
+import { getCurrentUserId, getCurrentUserRole, ROLES } from '@/services/auth'
 import { setConfiguredSystemId } from '@/services/system'
 
 const tabs = [
@@ -300,7 +300,7 @@ function ProfileTab() {
   )
 }
 
-function SystemsTab({ startWithCreate = false, onboarding = false, rememberSession = false }) {
+function SystemsTab({ startWithCreate = false, onboarding = false, rememberSession = false, readOnly = false }) {
   const navigate = useNavigate()
   const [systems, setSystems] = useState([])
   const [loadingSystems, setLoadingSystems] = useState(true)
@@ -407,8 +407,8 @@ function SystemsTab({ startWithCreate = false, onboarding = false, rememberSessi
 
   return (
     <Panel className="overflow-hidden">
-      <SectionHeader icon={Server} title="Connected systems" description="Register hosts to start monitoring their health and performance." action={<ActionButton type="button" variant="primary" icon={Plus} onClick={startNewSystem}>Add new system</ActionButton>} count={`${String(systems.length).padStart(2, '0')} / systems`} />
-      {showSystemForm && <form id="new-system-form" onSubmit={saveSystem} className="m-5 rounded-md border border-border bg-background/45 p-4 sm:m-6">
+      <SectionHeader icon={Server} title="Connected systems" description={readOnly ? "Systems assigned to your account." : "Register hosts to start monitoring their health and performance."} action={!readOnly && <ActionButton type="button" variant="primary" icon={Plus} onClick={startNewSystem}>Add new system</ActionButton>} count={`${String(systems.length).padStart(2, '0')} / systems`} />
+      {showSystemForm && !readOnly && <form id="new-system-form" onSubmit={saveSystem} className="m-5 rounded-md border border-border bg-background/45 p-4 sm:m-6">
         <div className="mb-4 flex items-center justify-between"><h3 className="text-sm font-semibold">{editingHost ? 'Edit system' : 'Create a new system'}</h3><span className="font-mono text-[10px] text-muted-foreground">All fields are required</span></div>
         {systemError && <p role="alert" className="mb-4 rounded-md border border-destructive/30 bg-destructive/10 px-3 py-2 font-mono text-xs text-destructive">{systemError}</p>}
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
@@ -424,7 +424,7 @@ function SystemsTab({ startWithCreate = false, onboarding = false, rememberSessi
       </form>}
       <div className="px-5 pb-5 sm:px-6 sm:pb-6">
         <div className="mb-3 flex items-center justify-between"><h3 className="font-mono text-[10px] font-semibold uppercase tracking-widest text-muted-foreground">Registered systems</h3><span className="text-xs text-muted-foreground">{systems.length} systems</span></div>
-        <div className="overflow-x-auto rounded-md border border-border"><table className="w-full min-w-[720px] text-left"><thead className="bg-secondary/50"><tr className="font-mono text-[9px] uppercase tracking-wider text-muted-foreground"><th className="px-3 py-3">Host / IP</th><th className="px-3 py-3">Operating system</th><th className="px-3 py-3">Architecture</th><th className="px-3 py-3">Environment</th><th className="px-3 py-3">Status</th><th className="w-[220px] px-3 py-3">Action</th></tr></thead><tbody>{loadingSystems ? <tr><td colSpan="6" className="px-3 py-8 text-center font-mono text-xs text-muted-foreground">Loading your systems...</td></tr> : systems.length === 0 ? <tr><td colSpan="6" className="px-3 py-8 text-center font-mono text-xs text-muted-foreground">No systems are assigned to this user.</td></tr> : systems.map((system) => <tr key={`${system.id || system.host}-${system.ip}`} className="border-t border-border text-xs"><td className="px-3 py-3"><p className="font-medium text-foreground">{system.host}</p><p className="mt-1 font-mono text-[10px] text-muted-foreground">{system.ip}</p></td><td className="px-3 py-3 text-muted-foreground">{system.os}</td><td className="px-3 py-3 font-mono text-[10px] text-muted-foreground">{system.arch}</td><td className="px-3 py-3 text-muted-foreground">{system.environment}</td><td className="px-3 py-3"><StatusBadge tone={system.status === 'active' || system.status === 'Active' ? 'success' : 'warning'}>{system.status}</StatusBadge></td><td className="w-[220px] px-3 py-3"><div className="flex w-full items-center justify-between gap-3"><button type="button" onClick={() => editSystem(system)} className="inline-flex items-center gap-1.5 text-xs text-primary hover:underline"><Pencil className="size-3.5" /> Edit</button><button type="button" onClick={() => setSystems((current) => current.filter((item) => item !== system))} className="inline-flex items-center gap-1.5 text-xs text-muted-foreground hover:text-destructive"><Trash2 className="size-3.5" /> Remove</button></div></td></tr>)}</tbody></table></div>
+        <div className="overflow-x-auto rounded-md border border-border"><table className="w-full min-w-[720px] text-left"><thead className="bg-secondary/50"><tr className="font-mono text-[9px] uppercase tracking-wider text-muted-foreground"><th className="px-3 py-3">Host / IP</th><th className="px-3 py-3">Operating system</th><th className="px-3 py-3">Architecture</th><th className="px-3 py-3">Environment</th><th className="px-3 py-3">Status</th>{!readOnly && <th className="w-[220px] px-3 py-3">Action</th>}</tr></thead><tbody>{loadingSystems ? <tr><td colSpan={readOnly ? 5 : 6} className="px-3 py-8 text-center font-mono text-xs text-muted-foreground">Loading your systems...</td></tr> : systems.length === 0 ? <tr><td colSpan={readOnly ? 5 : 6} className="px-3 py-8 text-center font-mono text-xs text-muted-foreground">No systems are assigned to this user.</td></tr> : systems.map((system) => <tr key={`${system.id || system.host}-${system.ip}`} className="border-t border-border text-xs"><td className="px-3 py-3"><p className="font-medium text-foreground">{system.host}</p><p className="mt-1 font-mono text-[10px] text-muted-foreground">{system.ip}</p></td><td className="px-3 py-3 text-muted-foreground">{system.os}</td><td className="px-3 py-3 font-mono text-[10px] text-muted-foreground">{system.arch}</td><td className="px-3 py-3 text-muted-foreground">{system.environment}</td><td className="px-3 py-3"><StatusBadge tone={system.status === 'active' || system.status === 'Active' ? 'success' : 'warning'}>{system.status}</StatusBadge></td>{!readOnly && <td className="w-[220px] px-3 py-3"><div className="flex w-full items-center justify-between gap-3"><button type="button" onClick={() => editSystem(system)} className="inline-flex items-center gap-1.5 text-xs text-primary hover:underline"><Pencil className="size-3.5" /> Edit</button><button type="button" onClick={() => setSystems((current) => current.filter((item) => item !== system))} className="inline-flex items-center gap-1.5 text-xs text-muted-foreground hover:text-destructive"><Trash2 className="size-3.5" /> Remove</button></div></td>}</tr>)}</tbody></table></div>
       </div>
     </Panel>
   )
@@ -552,15 +552,17 @@ export default function ProfilePage() {
   const location = useLocation()
   const addInitialSystem = location.state?.addInitialSystem === true
   const rememberSession = location.state?.rememberSession === true
+  const isAdministrator = getCurrentUserRole() === ROLES.ADMINISTRATOR
+  const visibleTabs = useMemo(() => isAdministrator ? tabs : tabs.filter((tab) => tab.id !== 'members'), [isAdministrator])
   const [activeTab, setActiveTab] = useState(addInitialSystem ? 'systems' : 'profile')
-  const activeLabel = useMemo(() => tabs.find((tab) => tab.id === activeTab)?.label, [activeTab])
+  const activeLabel = useMemo(() => visibleTabs.find((tab) => tab.id === activeTab)?.label, [activeTab, visibleTabs])
   return (
     <div className="space-y-6">
       <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between"><div><p className="mb-1 font-mono text-[10px] uppercase tracking-widest text-primary">Account / workspace</p><h1 className="text-3xl font-bold tracking-tight">{activeLabel}</h1><p className="mt-1.5 max-w-2xl text-sm text-muted-foreground">Manage your profile, connected infrastructure, and workspace access.</p></div><StatusBadge tone="success">Workspace owner</StatusBadge></div>
-      <nav aria-label="Profile workspace sections" className="flex gap-5 overflow-x-auto border-b border-border">{tabs.map((tab) => <button key={tab.id} onClick={() => setActiveTab(tab.id)} className={`shrink-0 border-b-2 px-1 pb-3 pt-1 font-mono text-[11px] uppercase tracking-wider transition-colors ${activeTab === tab.id ? 'border-primary text-primary' : 'border-transparent text-muted-foreground hover:border-primary/40 hover:text-foreground'}`}>{tab.label}</button>)}</nav>
+      <nav aria-label="Profile workspace sections" className="flex gap-5 overflow-x-auto border-b border-border">{visibleTabs.map((tab) => <button key={tab.id} onClick={() => setActiveTab(tab.id)} className={`shrink-0 border-b-2 px-1 pb-3 pt-1 font-mono text-[11px] uppercase tracking-wider transition-colors ${activeTab === tab.id ? 'border-primary text-primary' : 'border-transparent text-muted-foreground hover:border-primary/40 hover:text-foreground'}`}>{tab.label}</button>)}</nav>
       {activeTab === 'profile' && <ProfileTab />}
-      {activeTab === 'systems' && <SystemsTab startWithCreate={addInitialSystem} onboarding={addInitialSystem} rememberSession={rememberSession} />}
-      {activeTab === 'members' && <MembersTab />}
+      {activeTab === 'systems' && <SystemsTab startWithCreate={isAdministrator && addInitialSystem} onboarding={isAdministrator && addInitialSystem} rememberSession={rememberSession} readOnly={!isAdministrator} />}
+      {activeTab === 'members' && isAdministrator && <MembersTab />}
       <div className="flex items-center justify-between font-mono text-[9px] uppercase tracking-wider text-muted-foreground"><span>KernelSentinel AI · Workspace settings</span><span className="text-primary">All changes are audit logged</span></div>
     </div>
   )

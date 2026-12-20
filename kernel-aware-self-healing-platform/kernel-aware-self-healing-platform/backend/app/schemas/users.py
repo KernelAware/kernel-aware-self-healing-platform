@@ -32,6 +32,7 @@ class RegisteredUser(BaseModel):
     operator_name: str
     operator_role: str
     email: str
+    access_token: str | None = None
 
 
 class MemberCreate(BaseModel):

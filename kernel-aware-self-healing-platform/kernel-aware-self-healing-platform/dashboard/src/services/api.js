@@ -1,5 +1,6 @@
 
 import { getConfiguredSystemId } from "@/services/system"
+import { getAuthHeaders } from "@/services/auth"
 
 // --------------------------------------------------
 // Backend and Prometheus configuration
@@ -321,6 +322,7 @@ export async function resolveIncident(incidentId) {
       method: "POST",
       headers: {
         "Content-Type": "application/json",
+        ...getAuthHeaders(),
       },
     }
   )
@@ -451,6 +453,7 @@ export async function userRules(form) {
       method: "POST",
       headers: {
         "Content-Type": "application/json",
+        ...getAuthHeaders(),
       },
       body: JSON.stringify(payload),
     }
@@ -487,6 +490,7 @@ export async function updateUserRule(ruleId, updates) {
       method: "PATCH",
       headers: {
         "Content-Type": "application/json",
+        ...getAuthHeaders(),
       },
       body: JSON.stringify(updates),
     }
@@ -505,6 +509,7 @@ export async function deleteUserRule(ruleId) {
       method: "DELETE",
       headers: {
         "Content-Type": "application/json",
+        ...getAuthHeaders(),
       },
     }
   )

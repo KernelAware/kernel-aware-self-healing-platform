@@ -2,6 +2,38 @@ const AUTH_STORAGE_KEY = 'kaisp.operator.authenticated'
 const USER_STORAGE_KEY = 'kaisp.operator.user'
 const SYSTEM_STORAGE_KEY = 'kaisp.operator.system'
 
+export const ROLES = Object.freeze({
+  ADMINISTRATOR: 'administrator',
+  OPERATOR: 'operator',
+  VIEWER: 'viewer',
+})
+
+export function normalizeRole(role) {
+  return String(role || '').trim().toLowerCase().replaceAll(' ', '_')
+}
+
+export function getCurrentUserRole() {
+  return normalizeRole(getCurrentUser()?.operator_role)
+}
+
+export function canManageRules(user = getCurrentUser()) {
+  const role = normalizeRole(user?.operator_role)
+  return role === ROLES.ADMINISTRATOR || role === ROLES.OPERATOR
+}
+
+export function canAccessPath(pathname, user = getCurrentUser()) {
+  const role = normalizeRole(user?.operator_role)
+  if (role !== ROLES.VIEWER) return true
+
+  const viewerPaths = ['/', '/cpu', '/memory', '/hardware', '/network', '/processes', '/logs', '/alerts', '/policy', '/settings', '/profile']
+  return viewerPaths.some(path => path === '/' ? pathname === '/' : pathname === path || pathname.startsWith(`${path}/`))
+}
+
+export function getAuthHeaders() {
+  const token = getCurrentUser()?.access_token
+  return token ? { Authorization: `Bearer ${token}` } : {}
+}
+
 export function isAuthenticated() {
   return window.localStorage.getItem(AUTH_STORAGE_KEY) === 'true' ||
     window.sessionStorage.getItem(AUTH_STORAGE_KEY) === 'true'

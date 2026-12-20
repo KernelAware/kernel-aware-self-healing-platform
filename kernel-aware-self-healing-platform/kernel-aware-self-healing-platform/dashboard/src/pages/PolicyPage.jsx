@@ -3,6 +3,7 @@ import { AlertCircle, AlertTriangle, CheckCircle2, ChevronDown, Eye, Info, Lock,
 import { Panel } from "@/components/kit"
 import { cn } from "@/utils/cn"
 import { deleteUserRule, getUserRules, updateUserRule } from "@/services/api"
+import { canManageRules } from "@/services/auth"
 import { INITIAL_FORM } from "./steps/wizardConstants"
 import { WizardProgress, StepNav } from "./steps/wizardComponents"
 import Step1 from "./steps/Step1"
@@ -163,6 +164,7 @@ function DeleteRuleModal({ rule, onClose, onDeleted }) {
 }
 
 export default function PolicyPage() {
+  const canManage = canManageRules()
   const [activeTab, setActiveTab] = useState("all-user_rules")
   const [step, setStep] = useState(1)
   const [form, setForm] = useState(INITIAL_FORM)
@@ -238,15 +240,10 @@ export default function PolicyPage() {
         <p className="font-mono text-sm text-muted-foreground">
           No rules found in the database
         </p>
-        <button
-          onClick={() => {
-            setActiveTab("create-rule")
-            setStep(1)
-          }}
+        {canManage && <button
+          onClick={() => { setActiveTab("create-rule"); setStep(1) }}
           className="inline-flex h-9 items-center gap-2 rounded-md bg-primary/10 border border-primary/20 px-4 font-mono text-xs text-primary hover:bg-primary/20 transition-colors cursor-pointer"
-        >
-          <Plus className="size-3.5" /> Create New Rule
-        </button>
+        ><Plus className="size-3.5" /> Create New Rule</button>}
       </Panel>
     )
 
@@ -353,7 +350,7 @@ export default function PolicyPage() {
               </span>
 
               <div className="flex items-center gap-4">
-                <button
+                {canManage && <button
                   type="button"
                   onClick={() => setEditingRule({
                     rule,
@@ -366,15 +363,15 @@ export default function PolicyPage() {
                   className="inline-flex items-center gap-1.5 font-mono text-[10px] text-primary hover:underline"
                 >
                   <Pencil className="size-3" /> Edit
-                </button>
+                </button>}
 
-                <button
+                {canManage && <button
                   type="button"
                   onClick={() => setDeletingRule(rule)}
                   className="inline-flex items-center gap-1.5 font-mono text-[10px] text-destructive hover:underline"
                 >
                   <Trash2 className="size-3" /> Delete
-                </button>
+                </button>}
               </div>
             </div>
           </Panel>
@@ -456,9 +453,9 @@ export default function PolicyPage() {
           <h1 className="text-3xl font-bold tracking-tight">Policy & Rules Engine</h1>
           <p className="mt-1.5 max-w-xl text-sm text-muted-foreground leading-relaxed">Define intelligent policies and self-healing rules that drive autonomous remediation across your infrastructure.</p>
         </div>
-        <button onClick={() => { setActiveTab("create-rule"); setStep(1); }} className="inline-flex h-10 shrink-0 items-center gap-2 rounded-md bg-primary px-5 font-mono text-[12px] font-bold tracking-wider text-primary-foreground hover:bg-primary/90 shadow-glow-primary transition-colors cursor-pointer">
+        {canManage && <button onClick={() => { setActiveTab("create-rule"); setStep(1); }} className="inline-flex h-10 shrink-0 items-center gap-2 rounded-md bg-primary px-5 font-mono text-[12px] font-bold tracking-wider text-primary-foreground hover:bg-primary/90 shadow-glow-primary transition-colors cursor-pointer">
           <Plus className="size-4" /> Create New Rule
-        </button>
+        </button>}
       </div>
 
       <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
@@ -472,7 +469,7 @@ export default function PolicyPage() {
       </div>
 
       <div className="flex items-center border-b border-border overflow-x-auto [&::-webkit-scrollbar]:hidden [-ms-overflow-style:none] [scrollbar-width:none]">
-        {TABS.map(t => (
+        {TABS.filter(t => canManage || t.id !== "create-rule").map(t => (
           <button key={t.id} onClick={() => { setActiveTab(t.id); if (t.id === "create-rule") setStep(1); }}
             className={cn("flex items-center gap-1.5 px-4 py-2.5 font-mono text-[12px] tracking-wide whitespace-nowrap transition-colors cursor-pointer border-b-2 -mb-px", activeTab === t.id ? "text-primary border-primary" : "text-muted-foreground border-transparent hover:text-foreground")}>
             {t.label}
@@ -483,7 +480,7 @@ export default function PolicyPage() {
 
       {actionMessage && <div className="flex items-center gap-2 rounded-md border border-primary/30 bg-primary/10 px-3 py-2 font-mono text-xs text-primary" role="status"><CheckCircle2 className="size-4" />{actionMessage}</div>}
 
-      {activeTab === "create-rule" ? (
+      {activeTab === "create-rule" && canManage ? (
         <div className="space-y-4">
           <WizardProgress current={step} />
           {renderStep()}
@@ -492,7 +489,7 @@ export default function PolicyPage() {
           )}
         </div>
       ) : activeTab === "all-user_rules" ? renderRules() : (
-        <Panel className="flex flex-col items-center justify-center gap-4 py-20"><Shield className="size-10 text-muted-foreground/30" /><p className="font-mono text-sm text-muted-foreground">{TABS.find(t => t.id === activeTab)?.label} — Click "Create New Rule" to get started</p><button onClick={() => { setActiveTab("create-rule"); setStep(1); }} className="inline-flex h-9 items-center gap-2 rounded-md bg-primary/10 border border-primary/20 px-4 font-mono text-xs text-primary hover:bg-primary/20 transition-colors cursor-pointer"><Plus className="size-3.5" /> Create New Rule</button></Panel>
+        <Panel className="flex flex-col items-center justify-center gap-4 py-20"><Shield className="size-10 text-muted-foreground/30" /><p className="font-mono text-sm text-muted-foreground">{TABS.find(t => t.id === activeTab)?.label} — Click "Create New Rule" to get started</p>{canManage && <button onClick={() => { setActiveTab("create-rule"); setStep(1); }} className="inline-flex h-9 items-center gap-2 rounded-md bg-primary/10 border border-primary/20 px-4 font-mono text-xs text-primary hover:bg-primary/20 transition-colors cursor-pointer"><Plus className="size-3.5" /> Create New Rule</button>}</Panel>
       )}
       {editingRule && <EditRuleModal ruleData={editingRule} onClose={() => setEditingRule(null)} onSaved={async () => { setEditingRule(null); await loadRules(); setActionMessage("Rule updated successfully!") }} />}
       {deletingRule && <DeleteRuleModal rule={deletingRule} onClose={() => setDeletingRule(null)} onDeleted={async () => { setDeletingRule(null); await loadRules() }} />}
