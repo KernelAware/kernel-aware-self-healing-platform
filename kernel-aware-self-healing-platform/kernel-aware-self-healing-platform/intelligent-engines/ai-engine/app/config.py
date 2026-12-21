@@ -4,10 +4,10 @@ from pathlib import Path
 
 from dotenv import load_dotenv
 
-# Locate the ai-engine directory
+# Locate the AI Engine directory
 AI_ENGINE_DIR = Path(__file__).resolve().parents[1]
 
-# Load environment variables from ai-engine/.env
+# Load environment variables
 load_dotenv(AI_ENGINE_DIR / ".env")
 
 @dataclass(frozen=True)
@@ -34,7 +34,7 @@ def load_settings() -> Settings:
             "qwen2.5:1.5b"
         ),
 
-        ollama_timeout_seconds=foat(
+        ollama_timeout_seconds=float(
             os.getenv("OLLAMA_TIMEOUT_SECONDS", "128")
         ),
 
@@ -50,11 +50,11 @@ def load_settings() -> Settings:
         raise ValueError("OLLAMA_MODEL cannot be empty.")
 
     if settings.ollama_timeout_seconds <= 0:
-        raise ValueError("OLLAMA_TIMEOUT_SECONDS must be positive.")
+        raise ValueError("OLLAMA_TIMEOUT_SECONDS must be positive."        )
 
     if settings.ollama_num_predict <= 0:
-        raise ValueError("OLLAMA_NUM_PREDICT must be positive.")
+        raise ValueError("OLLAMA_NUM_PREDICT must be positive."        )
 
     return settings
 
-settings = load.settings()
+settings = load_settings()
