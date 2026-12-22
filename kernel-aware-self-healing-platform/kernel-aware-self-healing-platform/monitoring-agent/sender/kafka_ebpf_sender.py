@@ -1,0 +1,664 @@
+"""Asynchronous, durable Kafka transport for normalized eBPF events.
+
+The BCC callback only performs a non-blocking queue operation. JSON encoding,
+SQLite I/O, Kafka calls, retries, and delivery callbacks all run on the sender
+worker thread.
+"""
+
+from __future__ import annotations
+
+import json
+import logging
+import os
+import queue
+import sqlite3
+import threading
+import time
+from dataclasses import dataclass
+from pathlib import Path
+from typing import Any, Callable
+
+try:
+    from confluent_kafka import KafkaException, Producer
+except ImportError:  # pragma: no cover - exercised when dependency is absent.
+    KafkaException = RuntimeError
+    Producer = None
+
+try:
+    from prometheus_client import Counter, Gauge
+except ImportError:  # pragma: no cover - monitoring-agent requirements install this.
+    Counter = Gauge = None
+
+
+logger = logging.getLogger(__name__)
+
+
+def _metric(factory: Any, name: str, documentation: str) -> Any:
+    """Create a metric without breaking imports in minimal test environments."""
+
+    if factory is None:
+
+        class NoopMetric:
+            def inc(self, amount: float = 1) -> None:
+                return None
+
+            def set(self, value: float) -> None:
+                return None
+
+        return NoopMetric()
+
+    try:
+        return factory(name, documentation)
+    except ValueError:
+        # This can happen when a development server reloads this module.
+        class NoopMetric:
+            def inc(self, amount: float = 1) -> None:
+                return None
+
+            def set(self, value: float) -> None:
+                return None
+
+        return NoopMetric()
+
+
+EVENTS_SUBMITTED = _metric(
+    Counter,
+    "ebpf_kafka_events_submitted_total",
+    "Normalized eBPF events accepted by the Kafka sender.",
+)
+EVENTS_DELIVERED = _metric(
+    Counter,
+    "ebpf_kafka_events_delivered_total",
+    "Normalized eBPF events confirmed by Kafka.",
+)
+DELIVERY_FAILURES = _metric(
+    Counter,
+    "ebpf_kafka_delivery_failures_total",
+    "Kafka delivery failures.",
+)
+QUEUE_OVERFLOWS = _metric(
+    Counter,
+    "ebpf_kafka_queue_overflow_total",
+    "Events placed into the non-blocking overflow handoff.",
+)
+PRODUCER_QUEUE_FULL = _metric(
+    Counter,
+    "ebpf_kafka_producer_queue_full_total",
+    "Kafka local producer queue saturation events.",
+)
+SPOOL_INSERTED = _metric(
+    Counter,
+    "ebpf_kafka_spool_inserted_total",
+    "Events persisted to the local SQLite spool.",
+)
+SPOOL_REPLAYED = _metric(
+    Counter,
+    "ebpf_kafka_spool_replayed_total",
+    "Events replayed from the local SQLite spool.",
+)
+SERIALIZATION_FAILURES = _metric(
+    Counter,
+    "ebpf_kafka_serialization_failures_total",
+    "Events rejected because they could not be serialized.",
+)
+QUEUE_SIZE = _metric(
+    Gauge,
+    "ebpf_kafka_queue_size",
+    "Events waiting in the in-memory Kafka sender queue.",
+)
+SPOOL_PENDING = _metric(
+    Gauge,
+    "ebpf_kafka_spool_pending",
+    "Events currently pending in the local SQLite spool.",
+)
+
+
+class SpoolFullError(RuntimeError):
+    """Raised when the configured local spool size limit is reached."""
+
+
+@dataclass(frozen=True)
+class SpoolRecord:
+    event_id: str
+    system_id: str
+    payload: str
+    attempts: int
+
+
+class SQLiteEventSpool:
+    """Single-worker SQLite durable queue.
+
+    The connection is deliberately created and used only by the Kafka worker;
+    the BCC callback never touches SQLite or the filesystem.
+    """
+
+    def __init__(self, path: str, max_size_mb: int) -> None:
+        self.path = Path(path).expanduser().resolve()
+        self.path.parent.mkdir(parents=True, exist_ok=True)
+        self.max_size_bytes = max(1, int(max_size_mb)) * 1024 * 1024
+        self.connection = sqlite3.connect(
+            self.path,
+            timeout=30,
+            isolation_level=None,
+            check_same_thread=True,
+        )
+        self.connection.execute("PRAGMA journal_mode=WAL")
+        self.connection.execute("PRAGMA synchronous=FULL")
+        self.connection.execute("PRAGMA busy_timeout=30000")
+        self.connection.executescript(
+            """
+            CREATE TABLE IF NOT EXISTS pending_events (
+                event_id TEXT PRIMARY KEY,
+                system_id TEXT NOT NULL,
+                payload TEXT NOT NULL,
+                attempts INTEGER NOT NULL DEFAULT 0,
+                next_attempt_at REAL NOT NULL DEFAULT 0,
+                inflight INTEGER NOT NULL DEFAULT 0,
+                created_at REAL NOT NULL,
+                last_error TEXT
+            );
+            CREATE TABLE IF NOT EXISTS dead_letter_events (
+                event_id TEXT PRIMARY KEY,
+                system_id TEXT,
+                payload TEXT,
+                reason TEXT NOT NULL,
+                created_at REAL NOT NULL
+            );
+            CREATE TABLE IF NOT EXISTS delivered_events (
+                event_id TEXT PRIMARY KEY,
+                delivered_at REAL NOT NULL
+            );
+            CREATE INDEX IF NOT EXISTS pending_due_idx
+                ON pending_events (inflight, next_attempt_at, created_at);
+            """
+        )
+        # A process killed during delivery must make its record replayable.
+        self.connection.execute("UPDATE pending_events SET inflight = 0")
+
+    def _database_size(self) -> int:
+        page_count, page_size = self.connection.execute(
+            "PRAGMA page_count"
+        ).fetchone()[0], self.connection.execute("PRAGMA page_size").fetchone()[0]
+        wal_size = self.path.with_name(f"{self.path.name}-wal")
+        return page_count * page_size + (wal_size.stat().st_size if wal_size.exists() else 0)
+
+    def store(self, event_id: str, system_id: str, payload: str) -> bool:
+        existing = self.connection.execute(
+            """
+            SELECT 1 FROM pending_events WHERE event_id = ?
+            UNION ALL
+            SELECT 1 FROM delivered_events WHERE event_id = ?
+            """,
+            (event_id, event_id),
+        ).fetchone()
+        if existing:
+            return False
+
+        if self._database_size() >= self.max_size_bytes:
+            raise SpoolFullError(
+                f"Kafka spool reached its {self.max_size_bytes} byte limit"
+            )
+
+        now = time.time()
+        self.connection.execute(
+            """
+            INSERT INTO pending_events
+                (event_id, system_id, payload, created_at)
+            VALUES (?, ?, ?, ?)
+            """,
+            (event_id, system_id, payload, now),
+        )
+        return True
+
+    def claim_due(self, limit: int) -> list[SpoolRecord]:
+        now = time.time()
+        self.connection.execute("BEGIN IMMEDIATE")
+        try:
+            rows = self.connection.execute(
+                """
+                SELECT event_id, system_id, payload, attempts
+                FROM pending_events
+                WHERE inflight = 0 AND next_attempt_at <= ?
+                ORDER BY created_at
+                LIMIT ?
+                """,
+                (now, limit),
+            ).fetchall()
+            if rows:
+                self.connection.executemany(
+                    "UPDATE pending_events SET inflight = 1 WHERE event_id = ?",
+                    [(row[0],) for row in rows],
+                )
+            self.connection.execute("COMMIT")
+        except Exception:
+            self.connection.execute("ROLLBACK")
+            raise
+
+        return [SpoolRecord(*row) for row in rows]
+
+    def acknowledge(self, event_id: str) -> None:
+        self.connection.execute("BEGIN IMMEDIATE")
+        try:
+            self.connection.execute(
+                "INSERT OR IGNORE INTO delivered_events (event_id, delivered_at) VALUES (?, ?)",
+                (event_id, time.time()),
+            )
+            self.connection.execute(
+                "DELETE FROM pending_events WHERE event_id = ?",
+                (event_id,),
+            )
+            # Kafka topic retention is seven days in Phase 1; retain the local
+            # deduplication ledger for the same period.
+            self.connection.execute(
+                "DELETE FROM delivered_events WHERE delivered_at < ?",
+                (time.time() - 7 * 24 * 60 * 60,),
+            )
+            self.connection.execute("COMMIT")
+        except Exception:
+            self.connection.execute("ROLLBACK")
+            raise
+
+    def reschedule(self, event_id: str, error: str, delay: float) -> int:
+        self.connection.execute(
+            """
+            UPDATE pending_events
+            SET attempts = attempts + 1,
+                next_attempt_at = ?,
+                inflight = 0,
+                last_error = ?
+            WHERE event_id = ?
+            """,
+            (time.time() + delay, error[:2000], event_id),
+        )
+        row = self.connection.execute(
+            "SELECT attempts FROM pending_events WHERE event_id = ?",
+            (event_id,),
+        ).fetchone()
+        return int(row[0]) if row else 0
+
+    def quarantine(self, event_id: str, system_id: str, payload: str, reason: str) -> None:
+        now = time.time()
+        self.connection.execute("BEGIN IMMEDIATE")
+        try:
+            self.connection.execute(
+                """
+                INSERT OR REPLACE INTO dead_letter_events
+                    (event_id, system_id, payload, reason, created_at)
+                VALUES (?, ?, ?, ?, ?)
+                """,
+                (event_id, system_id, payload, reason[:2000], now),
+            )
+            self.connection.execute(
+                "DELETE FROM pending_events WHERE event_id = ?",
+                (event_id,),
+            )
+            self.connection.execute("COMMIT")
+        except Exception:
+            self.connection.execute("ROLLBACK")
+            raise
+
+    def pending_count(self) -> int:
+        return int(
+            self.connection.execute("SELECT COUNT(*) FROM pending_events").fetchone()[0]
+        )
+
+    def dead_letter_count(self) -> int:
+        return int(
+            self.connection.execute("SELECT COUNT(*) FROM dead_letter_events").fetchone()[0]
+        )
+
+    def close(self) -> None:
+        self.connection.close()
+
+
+class KafkaEBPFEventSender:
+    """Reusable asynchronous Kafka sender with durable outage recovery."""
+
+    def __init__(
+        self,
+        *,
+        bootstrap_servers: str | None = None,
+        topic: str | None = None,
+        max_queue_size: int | None = None,
+        delivery_timeout_ms: int | None = None,
+        request_timeout_ms: int | None = None,
+        spool_enabled: bool | None = None,
+        spool_path: str | None = None,
+        spool_max_size_mb: int | None = None,
+        shutdown_timeout_seconds: float | None = None,
+        producer_factory: Callable[[dict[str, Any]], Any] | None = None,
+    ) -> None:
+        self.bootstrap_servers = bootstrap_servers or os.getenv(
+            "KAFKA_BOOTSTRAP_SERVERS", "localhost:29092"
+        )
+        self.topic = topic or os.getenv("KAFKA_EBPF_TOPIC", "kaisp.ebpf.events")
+        self.max_queue_size = (
+            max_queue_size
+            if max_queue_size is not None
+            else int(os.getenv("EBPF_QUEUE_CAPACITY", "10000"))
+        )
+        self.delivery_timeout_ms = delivery_timeout_ms if delivery_timeout_ms is not None else int(
+            os.getenv("KAFKA_DELIVERY_TIMEOUT_MS", "120000")
+        )
+        self.request_timeout_ms = request_timeout_ms if request_timeout_ms is not None else int(
+            os.getenv("KAFKA_REQUEST_TIMEOUT_MS", "30000")
+        )
+        self.spool_enabled = (
+            spool_enabled
+            if spool_enabled is not None
+            else os.getenv("EBPF_SPOOL_ENABLED", "true").lower() in {"1", "true", "yes", "on"}
+        )
+        self.spool_path = spool_path or os.getenv(
+            "EBPF_SPOOL_PATH", "./data/ebpf_spool.db"
+        )
+        self.spool_max_size_mb = spool_max_size_mb if spool_max_size_mb is not None else int(
+            os.getenv("EBPF_SPOOL_MAX_SIZE_MB", "1024")
+        )
+        self.shutdown_timeout_seconds = shutdown_timeout_seconds if shutdown_timeout_seconds is not None else float(
+            os.getenv("EBPF_SHUTDOWN_TIMEOUT_SECONDS", "30")
+        )
+        if self.max_queue_size <= 0:
+            raise ValueError("EBPF_QUEUE_CAPACITY must be positive")
+
+        self._producer_factory = producer_factory
+        self._events: queue.Queue[dict[str, Any]] = queue.Queue(maxsize=self.max_queue_size)
+        # This is a non-blocking last-resort handoff. It avoids filesystem I/O
+        # and blocking in the BCC callback when the primary queue is saturated.
+        self._overflow: queue.SimpleQueue[dict[str, Any]] = queue.SimpleQueue()
+        self._stop_event = threading.Event()
+        self._accepting = threading.Event()
+        self._accepting.set()
+        self._started = False
+        self._lock = threading.Lock()
+        self._producer: Any = None
+        self._spool: SQLiteEventSpool | None = None
+        self._inflight: set[str] = set()
+        self._inflight_records: dict[str, SpoolRecord] = {}
+        self._memory_pending: dict[str, tuple[str, str, str, int]] = {}
+        self._queue_overflow_count = 0
+        self._thread = threading.Thread(
+            target=self._run,
+            daemon=True,
+            name="ebpf-kafka-sender",
+        )
+        self._fatal_error: str | None = None
+
+    def _producer_config(self) -> dict[str, Any]:
+        return {
+            "bootstrap.servers": self.bootstrap_servers,
+            "acks": "all",
+            "enable.idempotence": True,
+            "compression.type": os.getenv("KAFKA_COMPRESSION_TYPE", "lz4"),
+            "batch.size": int(os.getenv("KAFKA_BATCH_SIZE", "65536")),
+            "linger.ms": int(os.getenv("KAFKA_LINGER_MS", "10")),
+            "delivery.timeout.ms": self.delivery_timeout_ms,
+            "request.timeout.ms": self.request_timeout_ms,
+        }
+
+    def start(self) -> None:
+        with self._lock:
+            if self._started:
+                return
+            if Producer is None and self._producer_factory is None:
+                raise RuntimeError(
+                    "confluent-kafka is required for the Kafka eBPF sender; "
+                    "install monitoring-agent/requirements.txt"
+                )
+            self._started = True
+            self._thread.start()
+        logger.info(
+            "Kafka eBPF sender started: broker=%s topic=%s spool=%s",
+            self.bootstrap_servers,
+            self.topic,
+            self.spool_enabled,
+        )
+
+    def submit(self, event: dict[str, Any]) -> bool:
+        """Submit from the BCC callback without blocking or doing I/O."""
+
+        if not isinstance(event, dict):
+            logger.error("Rejected non-dict normalized eBPF event: %r", type(event))
+            return False
+        if not self._accepting.is_set():
+            logger.warning("Rejected eBPF event during Kafka sender shutdown: %s", event.get("event_id"))
+            return False
+
+        EVENTS_SUBMITTED.inc()
+        try:
+            self._events.put_nowait(event)
+        except queue.Full:
+            self._overflow.put(event)
+            self._queue_overflow_count += 1
+            QUEUE_OVERFLOWS.inc()
+            if self._queue_overflow_count == 1 or self._queue_overflow_count % 100 == 0:
+                logger.error(
+                    "eBPF Kafka queue saturated; events moved to non-blocking overflow: count=%s event_id=%s",
+                    self._queue_overflow_count,
+                    event.get("event_id"),
+                )
+        QUEUE_SIZE.set(self._events.qsize())
+        return True
+
+    def _next_input(self) -> dict[str, Any] | None:
+        try:
+            event = self._events.get_nowait()
+            QUEUE_SIZE.set(self._events.qsize())
+            return event
+        except queue.Empty:
+            pass
+        try:
+            return self._overflow.get_nowait()
+        except queue.Empty:
+            return None
+
+    @staticmethod
+    def _event_values(event: dict[str, Any]) -> tuple[str, str, str]:
+        event_id = str(event.get("event_id") or "")
+        system_id = str(event.get("system_id") or "")
+        if not event_id:
+            raise ValueError("normalized eBPF event has no event_id")
+        if not system_id:
+            raise ValueError("normalized eBPF event has no system_id")
+        payload = json.dumps(event, ensure_ascii=False, separators=(",", ":"))
+        return event_id, system_id, payload
+
+    def _ingest_event(self, event: dict[str, Any]) -> None:
+        try:
+            event_id, system_id, payload = self._event_values(event)
+        except (TypeError, ValueError, json.JSONDecodeError) as error:
+            SERIALIZATION_FAILURES.inc()
+            logger.error(
+                "eBPF event serialization failed; event will not be retried: %s",
+                error,
+            )
+            if self._spool is not None:
+                fallback_id = str(event.get("event_id") or f"invalid-{time.time_ns()}")
+                self._spool.quarantine(fallback_id, str(event.get("system_id") or ""), repr(event), str(error))
+            return
+
+        if self._spool is not None:
+            try:
+                if self._spool.store(event_id, system_id, payload):
+                    SPOOL_INSERTED.inc()
+            except SpoolFullError as error:
+                logger.critical(
+                    "Kafka SQLite spool is full; event remains in memory: event_id=%s error=%s",
+                    event_id,
+                    error,
+                )
+                self._memory_pending[event_id] = (event_id, system_id, payload, 0)
+                return
+        else:
+            self._memory_pending.setdefault(event_id, (event_id, system_id, payload, 0))
+
+    @staticmethod
+    def _is_permanent_delivery_error(error: Any) -> bool:
+        text = str(error).upper()
+        return any(
+            marker in text
+            for marker in (
+                "MSG_SIZE_TOO_LARGE",
+                "INVALID_MSG",
+                "TOPIC_AUTHORIZATION_FAILED",
+                "CLUSTER_AUTHORIZATION_FAILED",
+                "UNSUPPORTED_VERSION",
+            )
+        )
+
+    def _delivery_callback(self, event_id: str, error: Any, message: Any) -> None:
+        self._inflight.discard(event_id)
+        record = self._inflight_records.pop(event_id, None)
+        if error is None:
+            if self._spool is not None:
+                self._spool.acknowledge(event_id)
+            self._memory_pending.pop(event_id, None)
+            EVENTS_DELIVERED.inc()
+            SPOOL_PENDING.set(self._spool.pending_count() if self._spool else 0)
+            return
+
+        DELIVERY_FAILURES.inc()
+        if self._spool is not None and self._is_permanent_delivery_error(error):
+            payload = record.payload if record else ""
+            system_id = record.system_id if record else ""
+            self._spool.quarantine(event_id, system_id, payload, str(error))
+            logger.error("Permanent Kafka delivery failure; event quarantined: %s", error)
+            return
+
+        attempts = 0
+        if self._spool is not None and event_id not in self._memory_pending:
+            attempts = self._spool.reschedule(
+                event_id,
+                str(error),
+                min(60, 2 ** min(6, record.attempts if record else 0)),
+            )
+        else:
+            item = self._memory_pending.get(event_id)
+            if item:
+                self._memory_pending[event_id] = (*item[:3], item[3] + 1)
+                attempts = item[3] + 1
+        logger.warning(
+            "Kafka delivery failed; event retained for retry: event_id=%s attempts=%s error=%s",
+            event_id,
+            attempts,
+            error,
+        )
+
+    def _publish_due(self) -> None:
+        if self._producer is None or len(self._inflight) >= int(os.getenv("KAFKA_MAX_IN_FLIGHT", "1000")):
+            return
+
+        available = int(os.getenv("KAFKA_MAX_IN_FLIGHT", "1000")) - len(self._inflight)
+        if self._spool is not None:
+            records = self._spool.claim_due(min(100, available))
+            records.extend(
+                SpoolRecord(*item)
+                for event_id, item in list(self._memory_pending.items())
+                if event_id not in self._inflight
+            )
+            records = records[:available]
+        else:
+            records = [
+                SpoolRecord(*item)
+                for item in list(self._memory_pending.values())[:available]
+            ]
+
+        for record in records:
+            try:
+                self._producer.produce(
+                    self.topic,
+                    key=record.system_id,
+                    value=record.payload,
+                    on_delivery=lambda error, message, event_id=record.event_id: self._delivery_callback(
+                        event_id, error, message
+                    ),
+                )
+                self._inflight.add(record.event_id)
+                self._inflight_records[record.event_id] = record
+                if self._spool is not None:
+                    SPOOL_REPLAYED.inc()
+            except BufferError as error:
+                PRODUCER_QUEUE_FULL.inc()
+                if self._spool is not None:
+                    self._spool.reschedule(record.event_id, str(error), 1)
+                logger.warning("Kafka local queue full; event retained in spool")
+                break
+            except (KafkaException, RuntimeError) as error:
+                if self._spool is not None:
+                    self._spool.reschedule(record.event_id, str(error), 2)
+                logger.warning("Kafka unavailable; event retained for retry: %s", error)
+                break
+
+    def _run(self) -> None:
+        try:
+            if self._spool_enabled():
+                self._spool = SQLiteEventSpool(self.spool_path, self.spool_max_size_mb)
+                SPOOL_PENDING.set(self._spool.pending_count())
+        except Exception as error:
+            self._fatal_error = str(error)
+            logger.exception("Kafka spool initialization failed; queued events remain retained")
+
+        factory = self._producer_factory or Producer
+        next_producer_retry = 0.0
+        shutdown_deadline: float | None = None
+        try:
+            while True:
+                if self._producer is None and time.monotonic() >= next_producer_retry:
+                    try:
+                        self._producer = factory(self._producer_config())
+                        self._fatal_error = None
+                        logger.info("Kafka producer initialized for %s", self.bootstrap_servers)
+                    except Exception as error:
+                        self._fatal_error = str(error)
+                        next_producer_retry = time.monotonic() + 5
+                        logger.exception(
+                            "Kafka producer initialization failed; retrying in 5 seconds"
+                        )
+
+                event = self._next_input()
+                if event is not None:
+                    self._ingest_event(event)
+                if self._producer is not None:
+                    self._publish_due()
+                    self._producer.poll(0)
+                if self._spool is not None:
+                    SPOOL_PENDING.set(self._spool.pending_count())
+
+                if self._stop_event.is_set():
+                    if shutdown_deadline is None:
+                        shutdown_deadline = time.monotonic() + self.shutdown_timeout_seconds
+                    if event is None and not self._inflight and self._input_empty():
+                        break
+                    if time.monotonic() >= shutdown_deadline:
+                        logger.error("Kafka sender shutdown deadline reached; pending events remain in spool")
+                        break
+                else:
+                    time.sleep(0.01)
+
+            if self._producer is not None:
+                remaining = max(0.0, (shutdown_deadline or time.monotonic()) - time.monotonic())
+                self._producer.flush(remaining or 1.0)
+        finally:
+            if self._spool is not None:
+                SPOOL_PENDING.set(self._spool.pending_count())
+                self._spool.close()
+                self._spool = None
+            logger.info(
+                "Kafka eBPF sender stopped; delivered=%s pending=%s",
+                getattr(EVENTS_DELIVERED, "_value", "unknown"),
+                len(self._inflight),
+            )
+
+    def _spool_enabled(self) -> bool:
+        return self.spool_enabled
+
+    def _input_empty(self) -> bool:
+        return self._events.empty() and self._overflow.empty()
+
+    def close(self) -> None:
+        self._accepting.clear()
+        if not self._started:
+            return
+        self._stop_event.set()
+        self._thread.join(timeout=self.shutdown_timeout_seconds + 5)
+        if self._thread.is_alive():
+            logger.error("Kafka sender shutdown timed out; durable pending events remain on disk")

@@ -73,7 +73,7 @@ services:
         - CMD-SHELL
         - /opt/kafka/bin/kafka-topics.sh --bootstrap-server localhost:${KAFKA_INTERNAL_PORT:-9092} --list >/dev/null 2>&1
       interval: 10s
-      timeout: 10s
+      timeout: 30s
       retries: 12
       start_period: 30s
     mem_limit: ${KAFKA_MEMORY_LIMIT:-1g}
