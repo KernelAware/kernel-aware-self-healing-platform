@@ -38,8 +38,15 @@ services:
 
   redis:
     image: redis:7
+    container_name: kaisp-redis
     ports:
       - "6379:6379"
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 12
 
   kafka:
     image: ${KAFKA_IMAGE:-apache/kafka:4.0.0}
@@ -88,6 +95,8 @@ services:
     depends_on:
       kafka:
         condition: service_healthy
+      redis:
+        condition: service_healthy
     environment:
       KAFKA_BOOTSTRAP_SERVERS: ${KAFKA_CONSUMER_BOOTSTRAP_SERVERS:-kafka:9092}
       KAFKA_EBPF_TOPIC: ${KAFKA_EBPF_TOPIC:-kaisp.ebpf.events}
@@ -96,6 +105,9 @@ services:
       KAFKA_AUTO_OFFSET_RESET: ${KAFKA_AUTO_OFFSET_RESET:-earliest}
       KAFKA_ENABLE_AUTO_COMMIT: "false"
       KAISP_BACKEND_URL: ${KAISP_BACKEND_URL:-http://host.docker.internal:8000}
+      EBPF_EVENT_RETENTION_DAYS: ${EBPF_EVENT_RETENTION_DAYS:-7}
+      EBPF_MAX_EVENTS_PER_SYSTEM: ${EBPF_MAX_EVENTS_PER_SYSTEM:-100000}
+      EBPF_REDIS_KEY_PREFIX: ${EBPF_REDIS_KEY_PREFIX:-ebpf}
       EBPF_CONSUMER_BATCH_SIZE: ${EBPF_CONSUMER_BATCH_SIZE:-100}
       EBPF_CONSUMER_FLUSH_SECONDS: ${EBPF_CONSUMER_FLUSH_SECONDS:-1}
       EBPF_CONSUMER_MAX_RETRIES: ${EBPF_CONSUMER_MAX_RETRIES:-0}
