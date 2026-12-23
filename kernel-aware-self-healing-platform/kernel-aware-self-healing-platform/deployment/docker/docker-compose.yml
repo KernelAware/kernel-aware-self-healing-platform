@@ -79,6 +79,32 @@ services:
     mem_limit: ${KAFKA_MEMORY_LIMIT:-1g}
     cpus: ${KAFKA_CPU_LIMIT:-1.0}
 
+  ebpf-consumer:
+    build:
+      context: ../..
+      dockerfile: data-pipeline/apache-kafka/consumer/Dockerfile
+    container_name: kaisp-ebpf-consumer
+    restart: unless-stopped
+    depends_on:
+      kafka:
+        condition: service_healthy
+    environment:
+      KAFKA_BOOTSTRAP_SERVERS: ${KAFKA_CONSUMER_BOOTSTRAP_SERVERS:-kafka:9092}
+      KAFKA_EBPF_TOPIC: ${KAFKA_EBPF_TOPIC:-kaisp.ebpf.events}
+      KAFKA_EBPF_DLQ_TOPIC: ${KAFKA_EBPF_DLQ_TOPIC:-kaisp.ebpf.events.dlq}
+      KAFKA_EBPF_GROUP_ID: ${KAFKA_EBPF_GROUP_ID:-kaisp-ebpf-backend-consumer}
+      KAFKA_AUTO_OFFSET_RESET: ${KAFKA_AUTO_OFFSET_RESET:-earliest}
+      KAFKA_ENABLE_AUTO_COMMIT: "false"
+      KAISP_BACKEND_URL: ${KAISP_BACKEND_URL:-http://host.docker.internal:8000}
+      EBPF_CONSUMER_BATCH_SIZE: ${EBPF_CONSUMER_BATCH_SIZE:-100}
+      EBPF_CONSUMER_FLUSH_SECONDS: ${EBPF_CONSUMER_FLUSH_SECONDS:-1}
+      EBPF_CONSUMER_MAX_RETRIES: ${EBPF_CONSUMER_MAX_RETRIES:-0}
+      EBPF_CONSUMER_METRICS_PORT: ${EBPF_CONSUMER_METRICS_PORT:-9102}
+    expose:
+      - "9102"
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+
 volumes:
   grafana-data:
   kafka-data:
