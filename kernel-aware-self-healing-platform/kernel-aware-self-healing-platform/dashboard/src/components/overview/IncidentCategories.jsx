@@ -17,7 +17,7 @@ export default function IncidentCategories({ openIncidents }) {
             <li key={name} className="flex items-center gap-3 font-mono text-xs">
               <span className="w-20 shrink-0 capitalize text-muted-foreground">{name === 'cpu' ? 'CPU' : name}</span>
               <ProgressBar value={(count / max) * 100} tone="info" />
-              <span className="w-6 shrink-0 text-right text-foreground">{count}</span>
+              <span className="w-8 shrink-0 text-right tabular-nums text-foreground">{count}</span>
             </li>
           ))}
         </ul>

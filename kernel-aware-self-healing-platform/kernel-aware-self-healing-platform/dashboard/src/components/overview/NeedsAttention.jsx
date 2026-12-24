@@ -26,6 +26,8 @@ export default function NeedsAttention({ openIncidents }) {
       ) : (
         <ul className="divide-y divide-border border-t border-border">
           {rows.map(incident => {
+            const title = incident.detail?.title || incident.metric || 'Incident'
+            const showTarget = incident.target && !title.includes(incident.target)
             const action = recommendedAction(incident)
             return (
               <li key={incident.id} className="flex items-start gap-3 px-4 py-3">
@@ -34,8 +36,8 @@ export default function NeedsAttention({ openIncidents }) {
                 </StatusBadge>
                 <div className="min-w-0 flex-1">
                   <p className="truncate text-sm font-medium text-foreground">
-                    {incident.detail?.title || incident.metric}
-                    <span className="ml-2 font-mono text-xs font-normal text-muted-foreground">{incident.target}</span>
+                    {title}
+                    {showTarget && <span className="ml-2 font-mono text-xs font-normal text-muted-foreground">{incident.target}</span>}
                   </p>
                   <p className="mt-0.5 break-words font-mono text-xs text-muted-foreground">{conditionText(incident)}</p>
                   {action && <p className="mt-0.5 text-xs text-primary">Recommended: {action}</p>}
