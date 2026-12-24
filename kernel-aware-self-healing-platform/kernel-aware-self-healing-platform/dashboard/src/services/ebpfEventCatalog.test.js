@@ -30,6 +30,18 @@ test("highlights show the useful detail", () => {
   assert.equal(highlight("sched_migrate_task", { orig_cpu: 0, dest_cpu: 12 }), "CPU 0 → 12")
 })
 
+test("hardware highlights", () => {
+  assert.equal(highlight("fan_speed_reading", { speed_rpm: 3555 }), "3555 RPM")
+  assert.equal(highlight("thermal_temperature", { temperature_celsius: 82.06 }), "82.1 °C")
+  assert.equal(highlight("thermal_temperature", { temperature_celsius: -5 }), "-5 °C")
+  assert.equal(highlight("thermal_temperature", { temperature_celsius: null }), null)
+  assert.equal(highlight("thermal_zone_trip", { trip_type: "critical" }), "critical limit")
+  assert.equal(highlight("thermal_zone_trip", { trip_type: "unknown" }), null)
+  assert.equal(highlight("cooling_device_update", { cooling_level: 0 }), "Level 0")
+  assert.equal(highlight("nvme_async_event", { notice_type: "smart_health", health_issue: "temperature_threshold" }), "Temperature threshold")
+  assert.equal(highlight("nvme_async_event", { notice_type: "error" }), "Error")
+})
+
 test("missing or unusable fields give no highlight", () => {
   for (const type of [...Object.keys(EVENT_CATALOG), "unknown", undefined]) {
     assert.equal(highlight(type, undefined), null)
@@ -48,6 +60,7 @@ test("the label states the alert type and what was matched", () => {
   assert.equal(matchLabel({ category: "process", target: "chrome@service=user@1000.service@pid=36" }, applicable("pid")), "Process events, PID 36")
   assert.equal(matchLabel({ category: "services", target: "nginx" }, applicable("service")), "Service events, nginx.service")
   assert.equal(matchLabel({ category: "process" }, { ...applicable("pid"), reason: "missing_pid" }), "Process events, PID unknown")
-  assert.equal(matchLabel({ category: "hardware" }, { applicable: false, match_scope: null }), "Hardware alert")
+  assert.equal(matchLabel({ category: "hardware" }, applicable("system")), "Hardware events, whole system")
+  assert.equal(matchLabel({ category: "health" }, { applicable: false, match_scope: null }), "Health alert")
   assert.equal(matchLabel({ category: "cpu" }, null), "CPU alert")
 })

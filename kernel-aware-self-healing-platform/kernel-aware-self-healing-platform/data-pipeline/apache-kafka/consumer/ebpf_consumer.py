@@ -185,6 +185,8 @@ def _fallback_validate(event: Any) -> None:
         "mm_vmscan_direct_reclaim_begin", "block_rq_requeue", "inet_sock_set_state",
         "packet_drop", "workqueue_execute_start", "workqueue_execute_end",
         "block_rq_issue", "block_rq_complete",
+        "thermal_temperature", "thermal_zone_trip",
+        "cooling_device_update", "nvme_async_event", "fan_speed_reading",
     }
     if not isinstance(event["event_type"], str) or event["event_type"].lower().strip() not in valid_types:
         raise InvalidEvent("unsupported eBPF event type")

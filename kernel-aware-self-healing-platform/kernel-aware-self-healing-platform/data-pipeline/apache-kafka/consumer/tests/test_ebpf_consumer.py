@@ -1,5 +1,6 @@
 import json
 import os
+import re
 import sys
 import time
 import unittest
@@ -19,8 +20,26 @@ from ebpf_consumer import (  # noqa: E402
     RejectedBatchError,
     TemporaryBackendError,
     DLQPublisher,
+    _fallback_validate,
     validate_event,
 )
+
+
+def _backend_event_types():
+    schema = Path(__file__).resolve().parents[4] / "backend/app/schemas/ebpf.py"
+    block = re.search(r"EVENT_TYPES = \{([^}]*)\}", schema.read_text()).group(1)
+    return set(re.findall(r'"([a-z_]+)"', block))
+
+
+class FallbackValidationTests(unittest.TestCase):
+    def test_every_backend_event_type_is_accepted(self):
+        # The container has no backend code, so it uses its own list of types.
+        for event_type in _backend_event_types():
+            with self.subTest(event_type=event_type):
+                _fallback_validate({
+                    "event_id": "e", "system_id": 3, "event_type": event_type,
+                    "timestamp": "2026-01-01T00:00:00+00:00",
+                })
 
 
 class FakeMessage:

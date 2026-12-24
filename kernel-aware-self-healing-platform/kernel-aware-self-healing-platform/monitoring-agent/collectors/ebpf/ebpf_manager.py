@@ -7,6 +7,7 @@ from pathlib import Path
 from bcc import BPF
 
 from .event_reader import event_from_bcc
+from .hardware_events import build_program, decode_hardware_event
 
 logger = logging.getLogger(__name__)
 
@@ -313,6 +314,7 @@ class EBPFManager:
         self.stop_event = stop_event or threading.Event()
 
         self.bpf = None
+        self.hardware_bpf = None
         self.high_volume_sample_rate = max(1, int(os.getenv("EBPF_HIGH_VOLUME_SAMPLE_RATE", "1000")))
         self.lost_samples = 0
         self._last_lost_warning = 0
@@ -481,6 +483,55 @@ class EBPFManager:
                 "Failed to process eBPF event"
             )
 
+    def _handle_hardware_event(self, cpu, data, size):
+
+        try:
+
+            payload = decode_hardware_event(
+                self.hardware_bpf["hardware_events"].event(data)
+            )
+
+            if payload is not None:
+                self.on_event(event_from_bcc(payload, self.system_id))
+
+        except Exception:
+
+            logger.exception(
+                "Failed to process hardware eBPF event"
+            )
+
+    def _start_hardware(self):
+        """Load the hardware probes. Failure leaves the other events running."""
+
+        try:
+
+            program, missing = build_program(BPF.tracepoint_exists)
+
+            if missing:
+                logger.warning(
+                    "Hardware tracepoints not available on this kernel: %s",
+                    ", ".join(missing)
+                )
+
+            if program is None:
+                return
+
+            self.hardware_bpf = BPF(text=program)
+            self.hardware_bpf["hardware_events"].open_perf_buffer(
+                self._handle_hardware_event,
+                page_cnt=8,
+                lost_cb=self._lost
+            )
+
+            logger.info("Hardware eBPF probes started")
+
+        except Exception:
+
+            logger.exception(
+                "Hardware eBPF probes failed; other eBPF events remain active"
+            )
+            self._cleanup("hardware_bpf")
+
     def run(self):
 
         try:
@@ -509,11 +560,16 @@ class EBPFManager:
                 self.high_volume_sample_rate,
             )
 
+            self._start_hardware()
+
             while not self.stop_event.is_set():
 
                 self.bpf.perf_buffer_poll(
                     timeout=100
                 )
+
+                if self.hardware_bpf is not None:
+                    self.hardware_bpf.perf_buffer_poll(timeout=0)
 
         except Exception:
 
@@ -526,12 +582,14 @@ class EBPFManager:
 
             self.close()
 
-    def close(self):
+    def _cleanup(self, name):
 
-        if self.bpf is not None:
+        program = getattr(self, name)
+
+        if program is not None:
 
             try:
-                self.bpf.cleanup()
+                program.cleanup()
 
             except Exception:
 
@@ -540,7 +598,12 @@ class EBPFManager:
                 )
 
             finally:
-                self.bpf = None
+                setattr(self, name, None)
+
+    def close(self):
+
+        self._cleanup("hardware_bpf")
+        self._cleanup("bpf")
 
         logger.info(
             "eBPF stopped. Lost samples=%s",

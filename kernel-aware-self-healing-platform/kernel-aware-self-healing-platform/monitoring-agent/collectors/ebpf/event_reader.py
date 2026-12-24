@@ -28,6 +28,11 @@ EVENT_TYPE_NAMES = {
     "WORKQUEUE_EXECUTE_END": "workqueue_execute_end",
     "BLOCK_RQ_ISSUE": "block_rq_issue",
     "BLOCK_RQ_COMPLETE": "block_rq_complete",
+    "THERMAL_TEMPERATURE": "thermal_temperature",
+    "THERMAL_ZONE_TRIP": "thermal_zone_trip",
+    "COOLING_DEVICE_UPDATE": "cooling_device_update",
+    "NVME_ASYNC_EVENT": "nvme_async_event",
+    "FAN_SPEED_READING": "fan_speed_reading",
 }
 
 
@@ -73,7 +78,7 @@ def event_from_bcc(data, system_id):
 
     details = data.get("event_details") or {}
 
-    severity = "info"
+    severity = data.get("severity") or "info"
 
     if event_type == "oom_kill":
         severity = "critical"
@@ -94,7 +99,7 @@ def event_from_bcc(data, system_id):
         "process_name": data.get("process_name"),
         "service_name": data.get("service_name"),
 
-        "device": None,
+        "device": data.get("device"),
         "latency_ms": details.get("latency_ms"),
 
         "severity": severity,

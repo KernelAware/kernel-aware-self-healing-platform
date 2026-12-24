@@ -23,6 +23,11 @@ export const EVENT_CATALOG = {
   tcp_reset: { name: "TCP connection reset", description: "A TCP connection was ended by a reset." },
   inet_sock_set_state: { name: "Socket state changed", description: "A network socket moved to a new connection state." },
   packet_drop: { name: "Packet dropped", description: "The kernel discarded a network packet." },
+  thermal_temperature: { name: "Temperature reading", description: "The kernel updated the temperature of a thermal zone." },
+  thermal_zone_trip: { name: "Temperature limit reached", description: "A thermal zone reached one of its temperature limits." },
+  cooling_device_update: { name: "Cooling level changed", description: "The kernel set the level of a cooling device, such as a fan or CPU slowdown. Level 0 means no cooling." },
+  nvme_async_event: { name: "SSD notice", description: "The NVMe drive reported an error, a health warning or another notice." },
+  fan_speed_reading: { name: "Fan speed reading", description: "A program read this fan's speed from the kernel." },
   workqueue_execute_start: { name: "Kernel work started", description: "A kernel worker started a background task." },
   workqueue_execute_end: { name: "Kernel work finished", description: "A kernel worker finished a background task." },
 }
@@ -31,6 +36,13 @@ const SIGNAL_NAMES = {
   1: "SIGHUP", 2: "SIGINT", 3: "SIGQUIT", 4: "SIGILL", 6: "SIGABRT", 7: "SIGBUS", 8: "SIGFPE", 9: "SIGKILL",
   10: "SIGUSR1", 11: "SIGSEGV", 12: "SIGUSR2", 13: "SIGPIPE", 14: "SIGALRM", 15: "SIGTERM",
   17: "SIGCHLD", 18: "SIGCONT", 19: "SIGSTOP", 20: "SIGTSTP",
+}
+
+const NVME_NOTICES = {
+  error: "Error", smart_health: "Health warning", notice: "Notice",
+  io_command_set: "I/O notice", vendor_specific: "Vendor notice",
+  reliability_degraded: "Reliability degraded", temperature_threshold: "Temperature threshold",
+  spare_below_threshold: "Spare space low",
 }
 
 const CATEGORY_NAMES = {
@@ -103,6 +115,23 @@ export function eventHighlight(event) {
       if (to !== null) return `To CPU ${to}`
       return from !== null ? `From CPU ${from}` : null
     }
+    case "thermal_temperature": {
+      // Not firstNumber: temperatures can be below zero.
+      const celsius = details.temperature_celsius
+      return typeof celsius === "number" ? `${Number(celsius.toFixed(1))} °C` : null
+    }
+    case "thermal_zone_trip":
+      return ["active", "passive", "hot", "critical"].includes(details.trip_type) ? `${details.trip_type} limit` : null
+    case "cooling_device_update": {
+      const level = firstNumber(details.cooling_level)
+      return level === null ? null : `Level ${level}`
+    }
+    case "fan_speed_reading": {
+      const rpm = firstNumber(details.speed_rpm)
+      return rpm === null ? null : `${rpm} RPM`
+    }
+    case "nvme_async_event":
+      return NVME_NOTICES[details.health_issue] || NVME_NOTICES[details.notice_type] || null
     default:
       return null
   }

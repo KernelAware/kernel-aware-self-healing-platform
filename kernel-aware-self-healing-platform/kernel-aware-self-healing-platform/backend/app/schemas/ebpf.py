@@ -13,6 +13,8 @@ EVENT_TYPES = {
     "inet_sock_set_state", "packet_drop", "workqueue_execute_start",
     "workqueue_execute_end",
     "block_rq_issue", "block_rq_complete",
+    "thermal_temperature", "thermal_zone_trip",
+    "cooling_device_update", "nvme_async_event", "fan_speed_reading",
 }
 SEVERITIES = {"info", "warning", "error", "critical"}
 

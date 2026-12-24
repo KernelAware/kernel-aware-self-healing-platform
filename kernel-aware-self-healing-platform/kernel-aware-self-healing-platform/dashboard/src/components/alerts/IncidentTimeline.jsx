@@ -120,7 +120,7 @@ export default function IncidentTimeline({ incident, response, error, refreshing
               const isExpanded = expanded?.event_id === event.event_id
               const severity = String(event.severity || "info").toUpperCase()
               const highlight = eventHighlight(event)
-              const comm = event.comm || event.process_name || event.service_name
+              const comm = event.comm || event.process_name || event.service_name || event.device
               return (
                 <div key={event.event_id} className="group relative pl-9">
                   <div className={`absolute left-[8px] top-[18px] z-10 size-[10px] rounded-full ring-4 ring-card ${markerStyles[severity] || markerStyles.INFO}`} aria-hidden="true" />

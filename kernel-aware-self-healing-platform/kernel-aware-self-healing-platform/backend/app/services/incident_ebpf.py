@@ -28,6 +28,10 @@ CATEGORY_EVENTS = {
         "tcp_connect", "tcp_close", "tcp_retransmit", "tcp_reset",
         "inet_sock_set_state", "packet_drop",
     )),
+    "hardware": ("system", (
+        "thermal_temperature", "thermal_zone_trip",
+        "cooling_device_update", "nvme_async_event", "fan_speed_reading",
+    )),
     "process": ("pid", (*_LIFECYCLE, "page_fault", *_SCHEDULER)),
     "service": _SERVICE,
     "services": _SERVICE,

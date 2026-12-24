@@ -30,6 +30,9 @@ EXPECTED_TYPES = {
     "memory": {"oom_kill", "mm_vmscan_direct_reclaim_begin", "page_fault", "mm_page_alloc", "mm_page_free"},
     "disk": {"block_io_latency", "block_rq_issue", "block_rq_complete", "block_rq_requeue"},
     "network": {"tcp_connect", "tcp_close", "tcp_retransmit", "tcp_reset", "inet_sock_set_state", "packet_drop"},
+    "hardware": {
+        "thermal_temperature", "thermal_zone_trip", "cooling_device_update", "nvme_async_event", "fan_speed_reading",
+    },
     "process": {
         "process_start", "process_exec", "process_exit", "signal_send", "page_fault",
         "sched_switch", "sched_wakeup", "sched_migrate_task",
@@ -110,7 +113,7 @@ class IncidentEventTests(unittest.TestCase):
 
     def test_system_categories_return_only_their_types_from_the_whole_system(self):
         self.add_every_type()
-        for category in ("cpu", "memory", "disk", "network"):
+        for category in ("cpu", "memory", "disk", "network", "hardware"):
             with self.subTest(category=category):
                 body = self.call(category)
                 self.assertEqual({e["event_type"] for e in body["events"]}, EXPECTED_TYPES[category])
@@ -147,7 +150,7 @@ class IncidentEventTests(unittest.TestCase):
 
     def test_categories_without_kernel_events(self):
         self.add_every_type()
-        for category in ("hardware", "health", "logs", "HARDWARE", "something-new", None):
+        for category in ("health", "logs", "HEALTH", "something-new", None):
             with self.subTest(category=category):
                 body = self.call(category)
                 self.assertEqual((body["applicable"], body["match_scope"]), (False, None))
