@@ -59,3 +59,7 @@ Thumbs.db
 
 infrastructure/.postman/
 infrastructure/postman/
+
+# eBPF event spool (runtime data)
+monitoring-agent/data/*.db
+monitoring-agent/data/*.db-*
