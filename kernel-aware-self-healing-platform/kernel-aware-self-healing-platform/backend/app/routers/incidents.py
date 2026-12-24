@@ -14,6 +14,14 @@ from services.incident_service import (
 )
 from system_config import SYSTEM_ID
 from services.incident_ebpf import events_for_incident
+from services.platform_settings import (
+    cooldown_remaining,
+    effective_healing_action,
+    healing_block_reason,
+    healing_subject,
+    load_section,
+    record_healing_request,
+)
 
 
 router = APIRouter()
@@ -212,6 +220,22 @@ def approve_execute_incident(
         payload,
         incident,
     )
+
+    # If the settings cannot be read, this fails and nothing is executed.
+    healing = load_section(db, "healing")
+    action = effective_healing_action(action_payload["action"], action_payload["category"])
+    reason = healing_block_reason(healing, action)
+    if reason:
+        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail=reason)
+
+    subject = healing_subject(action_payload, action)
+    remaining = cooldown_remaining(db, healing, subject)
+    if remaining:
+        raise HTTPException(
+            status_code=status.HTTP_429_TOO_MANY_REQUESTS,
+            detail=f"This action ran recently on this target. Try again in {remaining} seconds.",
+        )
+    record_healing_request(db, subject, incident_id)
 
     try:
         response = requests.post(
