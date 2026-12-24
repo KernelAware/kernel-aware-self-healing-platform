@@ -3,7 +3,6 @@ import requests
 
 from fastapi import APIRouter, Body, Depends, HTTPException, Query, status
 from sqlalchemy.orm import Session
-from datetime import datetime, timedelta, timezone
 
 from database.connection import get_db
 from repository.incidents import incident_to_dict, list_incidents
@@ -14,47 +13,10 @@ from services.incident_service import (
     resolve_incident_by_id,
 )
 from system_config import SYSTEM_ID
-from services.ebpf_events import find_events_near
+from services.incident_ebpf import events_for_incident
 
 
 router = APIRouter()
-
-INCIDENT_EVENT_TYPES = {
-    "process": {
-        "process_start", "process_exit", "process_exec", "signal_send",
-        "sched_switch", "sched_wakeup", "sched_migrate_task", "page_fault",
-    },
-    "cpu": {"sched_switch", "sched_wakeup", "sched_migrate_task"},
-    "memory": {
-        "oom_kill", "page_fault", "mm_page_alloc", "mm_page_free",
-        "mm_vmscan_direct_reclaim_begin",
-    },
-    "disk": {"block_io_latency", "block_rq_issue", "block_rq_complete", "block_rq_requeue"},
-    "network": {
-        "tcp_connect", "tcp_close", "tcp_retransmit", "tcp_reset",
-        "inet_sock_set_state", "packet_drop",
-    },
-}
-
-
-def _incident_datetime(value: datetime | str | None, fallback: datetime) -> datetime:
-    if value is None:
-        return fallback
-    parsed = value if isinstance(value, datetime) else datetime.fromisoformat(str(value).replace("Z", "+00:00"))
-    if parsed.tzinfo is None:
-        return parsed.replace(tzinfo=timezone.utc)
-    return parsed.astimezone(timezone.utc)
-
-
-def _incident_pid(incident: dict) -> int | None:
-    detail = incident.get("detail") or {}
-    value = incident.get("pid") or detail.get("pid")
-    if value is None:
-        value = (detail.get("trigger") or {}).get("pid")
-    try:
-        return int(value) if value is not None and int(value) > 0 else None
-    except (TypeError, ValueError):
-        return None
 
 
 def build_healing_action_payload(
@@ -194,62 +156,17 @@ def get_incident_ebpf_events(
     incident_id: str,
     limit: int = Query(default=500, ge=1, le=1000),
 ):
-    """Return eBPF events correlated with one incident's time and identity."""
+    """Return the kernel events relevant to one incident, closest to its start."""
 
     incident = get_incident(incident_id)
     if incident is None:
         raise HTTPException(status_code=404, detail="Incident not found")
 
-    now = datetime.now(timezone.utc)
-    start = _incident_datetime(incident.get("opened_at"), now - timedelta(minutes=5))
-    end = _incident_datetime(incident.get("resolved_at"), now)
-    if end < start:
-        end = now
-
-    category = str(incident.get("category") or "").lower()
-    event_types = INCIDENT_EVENT_TYPES.get(category)
-    pid = _incident_pid(incident)
-    target = str(incident.get("target") or "").strip()
-    service_target = target if category == "service" else None
-
     try:
-        search = find_events_near(
-            int(incident["system_id"]),
-            event_types,
-            start,
-            end,
-            start,  # events closest to when the incident opened
-            pid=pid,
-            # With a PID, events without a service name still match (see below).
-            service_name=service_target if pid is None else None,
-            limit=limit,
-        )
+        result = events_for_incident(incident, limit)
     except Exception as error:
         raise HTTPException(status_code=503, detail="eBPF event storage unavailable") from error
-
-    matched = []
-    for event in search.events:
-        if service_target and event.get("service_name") and event["service_name"] != service_target:
-            continue
-        correlated = dict(event)
-        details = dict(correlated.get("event_details") or {})
-        details["incident_id"] = incident_id
-        details["incident_correlation"] = {
-            "method": "system_time_pid_service_category",
-            "incident_category": category,
-        }
-        correlated["event_details"] = details
-        matched.append(correlated)
-
-    return {
-        "incident_id": incident_id,
-        "system_id": incident["system_id"],
-        "start_time": start,
-        "end_time": end,
-        "count": len(matched),
-        "scan_capped": search.scan_capped,
-        "events": matched,
-    }
+    return {"incident_id": incident_id, **result}
 
 
 @router.post(

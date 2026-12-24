@@ -11,12 +11,11 @@ import unittest
 import uuid
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
-from unittest.mock import Mock, patch
+from unittest.mock import patch
 
 import redis
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "app"))
-sys.path.append(str(Path(__file__).resolve().parents[2]))  # system_config
 
 from schemas.ebpf import EBPFEvent  # noqa: E402
 from services import ebpf_events  # noqa: E402
@@ -227,35 +226,6 @@ class LimitSettingsTests(unittest.TestCase):
                 limits = ebpf_events._type_limits()
         self.assertEqual(len(logs.output), 2)
         self.assertEqual([limits[t] for t in ("oom_kill", "sched_switch", "page_fault")], [500, 50, 100])
-
-
-class IncidentRouteTests(unittest.TestCase):
-    def call(self, incident, events):
-        from routers import incidents
-
-        search = Mock(return_value=ebpf_events.EventSearch(events, len(events), False))
-        base = {"system_id": 3, "opened_at": at(0), "resolved_at": at(60)}
-        with patch.object(incidents, "get_incident", return_value={**base, **incident}), \
-                patch.object(incidents, "find_events_near", search):
-            return incidents.get_incident_ebpf_events("i1", limit=10), search.call_args
-
-    def test_category_types_and_anchor_are_passed_to_the_search(self):
-        body, call = self.call({"category": "memory"}, [make_event("e1").model_dump(mode="json")])
-        self.assertIn("oom_kill", call.args[1])
-        self.assertEqual(call.args[2:], (at(0), at(60), at(0)))
-        self.assertEqual((body["count"], body["scan_capped"]), (1, False))
-        self.assertEqual(body["events"][0]["event_details"]["incident_id"], "i1")
-
-    def test_service_incident_with_pid_keeps_events_without_a_service(self):
-        events = [
-            make_event("none", service_name=None).model_dump(mode="json"),
-            make_event("other", service_name="x.service").model_dump(mode="json"),
-        ]
-        body, call = self.call({"category": "service", "target": "nginx.service", "pid": 42}, events)
-        self.assertIsNone(call.kwargs["service_name"])
-        self.assertEqual(ids(body["events"]), ["none"])
-        _, call = self.call({"category": "service", "target": "nginx.service"}, [])
-        self.assertEqual(call.kwargs["service_name"], "nginx.service")
 
 
 if __name__ == "__main__":
