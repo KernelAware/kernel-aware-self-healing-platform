@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { conditionText, countByCategory, formatAge, isToday, mainDisk, mostUrgent, severityTone } from './overview.js'
+import { conditionText, countByCategory, formatAge, isToday, mainDisk, mostUrgent, newestFirst, severityTone } from './overview.js'
 
 test('orders critical incidents before newer, less severe ones', () => {
   const rows = [
@@ -36,4 +36,13 @@ test('handles missing dates', () => {
   assert.equal(formatAge(null), '—')
   assert.equal(isToday(null), false)
   assert.equal(isToday(new Date()), true)
+})
+
+test('lists notifications newest first, with undated ones last', () => {
+  const rows = [
+    { id: 'undated' },
+    { id: 'old', opened_at: '2026-01-01T00:00:00Z' },
+    { id: 'new', created_at: '2026-01-02T00:00:00Z' },
+  ]
+  assert.deepEqual(newestFirst(rows).map(r => r.id), ['new', 'old', 'undated'])
 })

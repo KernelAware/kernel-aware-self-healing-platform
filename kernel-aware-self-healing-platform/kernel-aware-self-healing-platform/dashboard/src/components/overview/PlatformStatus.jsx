@@ -26,6 +26,19 @@ function analyticsStatus({ data, error }) {
   return data.generation ? ['warning', 'Warming up'] : ['warning', 'Not started']
 }
 
+const ENGINE_STATUS = {
+  online: ['success', 'Online'],
+  offline: ['danger', 'Offline'],
+  unhealthy: ['danger', 'Unhealthy'],
+  unresponsive: ['warning', 'Not responding'],
+}
+
+function engineStatus({ data, error }, name) {
+  if (error) return UNKNOWN
+  if (!data) return LOADING
+  return ENGINE_STATUS[data[name]] || UNKNOWN
+}
+
 function streamStatus({ data, error }) {
   if (error) return ['danger', 'Unavailable']
   if (!data) return LOADING
@@ -34,11 +47,15 @@ function streamStatus({ data, error }) {
   return [fresh ? 'success' : 'warning', `Last event ${formatAge(data.lastEventAt)}`]
 }
 
-export default function PlatformStatus({ metrics, readiness, kernel }) {
+export default function PlatformStatus({ metrics, readiness, engines, kernel }) {
   const rows = [
     ['Monitoring agent', agentStatus(metrics)],
     ['Backend API', backendStatus(readiness)],
     ['Analytics engine', analyticsStatus(readiness)],
+    ['Decision engine', engineStatus(engines, 'decision')],
+    ['Healing engine', engineStatus(engines, 'healing')],
+    // The AI engine does not exist yet; give it a real check once it does.
+    ['AI engine', ['muted', 'Not implemented']],
     ['eBPF event stream', streamStatus(kernel)],
   ]
 

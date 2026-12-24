@@ -18,12 +18,13 @@ const SOURCE_NAMES = {
   resolvedIncidents: 'resolved incidents',
   rules: 'rules',
   readiness: 'analytics status',
+  engines: 'engine status',
   kernel: 'kernel events',
 }
 
 export default function OverviewPage() {
   const overview = useOverview()
-  const { metrics, system, openIncidents, resolvedIncidents, rules, readiness, kernel } = overview
+  const { metrics, system, openIncidents, resolvedIncidents, rules, readiness, engines, kernel } = overview
 
   const name = system.data?.hostname || `System ${getConfiguredSystemId()}`
   const environment = system.data?.environment
@@ -57,7 +58,7 @@ export default function OverviewPage() {
             <KernelActivity kernel={kernel} />
           </div>
           <div className="space-y-4">
-            <PlatformStatus metrics={metrics} readiness={readiness} kernel={kernel} />
+            <PlatformStatus metrics={metrics} readiness={readiness} engines={engines} kernel={kernel} />
             <ResourceSnapshot metrics={metrics} />
             <IncidentCategories openIncidents={openIncidents} />
           </div>

@@ -2,7 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import { getOpenIncidents, getUserRules, getUserSystems, queryPrometheus } from '@/services/api'
 import { getCurrentUserId } from '@/services/auth'
 import { fetchEBPFEvents } from '@/services/ebpfEvents'
-import { fetchIncidents, fetchMonitoringReadiness } from '@/services/incidents'
+import { fetchEngineHealth, fetchIncidents, fetchMonitoringReadiness } from '@/services/incidents'
 import { mainDisk } from '@/services/overview'
 import { getConfiguredSystemId } from '@/services/system'
 import { wsBroker } from '@/services/websocket'
@@ -99,6 +99,7 @@ export function useOverview() {
   const resolvedIncidents = usePolled(() => fetchIncidents(getConfiguredSystemId(), { status: 'RESOLVED' }), 60000)
   const rules = usePolled(() => getUserRules(), 60000)
   const readiness = usePolled(() => fetchMonitoringReadiness(getConfiguredSystemId()), 10000)
+  const engines = usePolled(fetchEngineHealth, 15000)
   const kernel = usePolled(loadKernelEvents, 15000)
 
   const refreshOpen = openIncidents.refresh
@@ -126,7 +127,7 @@ export function useOverview() {
     }
   }, [refreshOpen, refreshResolved])
 
-  const sources = { metrics, system, openIncidents, resolvedIncidents, rules, readiness, kernel }
+  const sources = { metrics, system, openIncidents, resolvedIncidents, rules, readiness, engines, kernel }
   return {
     ...sources,
     refreshAll: () => Object.values(sources).forEach(source => source.refresh()),

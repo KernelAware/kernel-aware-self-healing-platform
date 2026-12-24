@@ -1,8 +1,9 @@
-import React from 'react'
+import React, { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { Gauge } from 'lucide-react'
 import { Panel, PanelHeader, ProgressBar } from '@/components/kit'
-import { thresholds } from '@/constants/thresholds'
+import { thresholds as defaultLimits } from '@/constants/thresholds'
+import { getSettings } from '@/services/settings'
 
 function usageTone(value, { warning, critical }) {
   if (value >= critical) return 'danger'
@@ -10,6 +11,13 @@ function usageTone(value, { warning, critical }) {
 }
 
 export default function ResourceSnapshot({ metrics }) {
+  const [thresholds, setThresholds] = useState(defaultLimits)
+
+  // The default colours are good enough when the settings are unavailable.
+  useEffect(() => {
+    getSettings().then(settings => setThresholds(settings.display)).catch(() => {})
+  }, [])
+
   // Old readings would look current, so show none after a failed refresh.
   const data = metrics.error ? null : metrics.data
   const rows = [

@@ -40,6 +40,14 @@ export function countByCategory(incidents) {
   return [...counts].map(([name, count]) => ({ name, count }))
 }
 
+export function openedTime(incident) {
+  return Date.parse(incident.opened_at || incident.created_at || '') || 0
+}
+
+export function newestFirst(incidents) {
+  return [...incidents].sort((a, b) => openedTime(b) - openedTime(a))
+}
+
 /** Critical incidents first, then the newest. */
 export function mostUrgent(incidents, limit = 5) {
   const rank = { danger: 0, warning: 1, info: 2, muted: 3 }
