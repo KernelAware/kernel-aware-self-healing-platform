@@ -8,9 +8,26 @@ from datetime import datetime, timezone
 EVENT_TYPE_NAMES = {
     "PROCESS_START": "process_start",
     "PROCESS_EXIT": "process_exit",
+    "PROCESS_EXEC": "process_exec",
     "OOM_KILL": "oom_kill",
     "TCP_CONNECT": "tcp_connect",
     "BLOCK_IO": "block_io_latency",
+    "SCHED_SWITCH": "sched_switch",
+    "PAGE_FAULT": "page_fault",
+    "SIGNAL_SEND": "signal_send",
+    "SCHED_WAKEUP": "sched_wakeup",
+    "SCHED_MIGRATE_TASK": "sched_migrate_task",
+    "MM_PAGE_ALLOC": "mm_page_alloc",
+    "MM_PAGE_FREE": "mm_page_free",
+    "MM_DIRECT_RECLAIM_BEGIN": "mm_vmscan_direct_reclaim_begin",
+    "BLOCK_RQ_REQUEUE": "block_rq_requeue",
+    "TCP_RETRANSMIT_SKB": "tcp_retransmit",
+    "INET_SOCK_SET_STATE": "inet_sock_set_state",
+    "KFREE_SKB": "packet_drop",
+    "WORKQUEUE_EXECUTE_START": "workqueue_execute_start",
+    "WORKQUEUE_EXECUTE_END": "workqueue_execute_end",
+    "BLOCK_RQ_ISSUE": "block_rq_issue",
+    "BLOCK_RQ_COMPLETE": "block_rq_complete",
 }
 
 

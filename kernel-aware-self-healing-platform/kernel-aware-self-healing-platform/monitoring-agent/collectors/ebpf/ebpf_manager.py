@@ -68,7 +68,7 @@ static int emit_event(
 }
 
 
-/* 1. PROCESS_START */
+/* Process lifecycle */
 
 TRACEPOINT_PROBE(sched, sched_process_fork) {
 
@@ -99,6 +99,55 @@ TRACEPOINT_PROBE(sched, sched_process_exit) {
     );
 }
 
+/* Actual image replacement (execve/execveat), distinct from fork. */
+TRACEPOINT_PROBE(sched, sched_process_exec) {
+    u64 id = bpf_get_current_pid_tgid();
+    return emit_event(args, 6, args->pid, (u32)(id >> 32), 0);
+}
+
+TRACEPOINT_PROBE(sched, sched_switch) {
+    u64 id = bpf_get_current_pid_tgid();
+    return emit_event(args, 7, args->next_pid, (u32)(id >> 32),
+                      args->prev_state);
+}
+
+TRACEPOINT_PROBE(exceptions, page_fault_user) {
+    u64 id = bpf_get_current_pid_tgid();
+    return emit_event(args, 8, (u32)id, (u32)(id >> 32), args->address);
+}
+
+TRACEPOINT_PROBE(signal, signal_generate) {
+    u64 id = bpf_get_current_pid_tgid();
+    return emit_event(args, 9, args->pid, (u32)(id >> 32), args->sig);
+}
+
+TRACEPOINT_PROBE(sched, sched_wakeup) {
+    u64 id = bpf_get_current_pid_tgid();
+    return emit_event(args, 10, args->pid, (u32)(id >> 32), args->target_cpu);
+}
+
+TRACEPOINT_PROBE(sched, sched_migrate_task) {
+    u64 id = bpf_get_current_pid_tgid();
+    /* Pack the source and destination CPU IDs into one value. */
+    u64 cpus = ((u64)args->orig_cpu << 32) | args->dest_cpu;
+    return emit_event(args, 11, args->pid, (u32)(id >> 32), cpus);
+}
+
+TRACEPOINT_PROBE(kmem, mm_page_alloc) {
+    u64 id = bpf_get_current_pid_tgid();
+    return emit_event(args, 12, (u32)id, (u32)(id >> 32), args->order);
+}
+
+TRACEPOINT_PROBE(kmem, mm_page_free) {
+    u64 id = bpf_get_current_pid_tgid();
+    return emit_event(args, 13, (u32)id, (u32)(id >> 32), args->order);
+}
+
+TRACEPOINT_PROBE(vmscan, mm_vmscan_direct_reclaim_begin) {
+    u64 id = bpf_get_current_pid_tgid();
+    return emit_event(args, 14, (u32)id, (u32)(id >> 32), args->order);
+}
+
 
 /* 3. OOM_KILL
  * Your kernel exposes oom:mark_victim,
@@ -119,38 +168,6 @@ TRACEPOINT_PROBE(oom, mark_victim) {
 }
 
 
-/* 4. TCP_CONNECT IPv4 */
-
-int trace_tcp_v4_connect(struct pt_regs *ctx) {
-
-    u64 id = bpf_get_current_pid_tgid();
-
-    return emit_event(
-        ctx,
-        4,
-        (u32)id,
-        (u32)(id >> 32),
-        4
-    );
-}
-
-
-/* 4. TCP_CONNECT IPv6 */
-
-int trace_tcp_v6_connect(struct pt_regs *ctx) {
-
-    u64 id = bpf_get_current_pid_tgid();
-
-    return emit_event(
-        ctx,
-        4,
-        (u32)id,
-        (u32)(id >> 32),
-        6
-    );
-}
-
-
 /* 5. BLOCK_IO START */
 
 TRACEPOINT_PROBE(block, block_rq_issue) {
@@ -164,6 +181,8 @@ TRACEPOINT_PROBE(block, block_rq_issue) {
     u64 now = bpf_ktime_get_ns();
 
     io_start.update(&key, &now);
+    u64 id = bpf_get_current_pid_tgid();
+    emit_event(args, 22, (u32)id, (u32)(id >> 32), args->nr_sector);
 
     return 0;
 }
@@ -196,10 +215,50 @@ TRACEPOINT_PROBE(block, block_rq_complete) {
         (u32)(id >> 32),
         latency_ns
     );
+    emit_event(args, 23, (u32)id, (u32)(id >> 32), latency_ns);
 
     io_start.delete(&key);
 
     return 0;
+}
+
+TRACEPOINT_PROBE(block, block_rq_requeue) {
+    u64 id = bpf_get_current_pid_tgid();
+    u64 sectors = args->nr_sector;
+    return emit_event(args, 15, (u32)id, (u32)(id >> 32), sectors);
+}
+
+TRACEPOINT_PROBE(tcp, tcp_connect) {
+    u64 id = bpf_get_current_pid_tgid();
+    return emit_event(args, 4, (u32)id, (u32)(id >> 32), args->dport);
+}
+
+TRACEPOINT_PROBE(tcp, tcp_retransmit_skb) {
+    u64 id = bpf_get_current_pid_tgid();
+    return emit_event(args, 17, (u32)id, (u32)(id >> 32), args->dport);
+}
+
+TRACEPOINT_PROBE(sock, inet_sock_set_state) {
+    u64 id = bpf_get_current_pid_tgid();
+    u64 states = ((u64)args->oldstate << 32) | args->newstate;
+    return emit_event(args, 18, (u32)id, (u32)(id >> 32), states);
+}
+
+TRACEPOINT_PROBE(skb, kfree_skb) {
+    u64 id = bpf_get_current_pid_tgid();
+    return emit_event(args, 19, (u32)id, (u32)(id >> 32), args->reason);
+}
+
+TRACEPOINT_PROBE(workqueue, workqueue_execute_start) {
+    u64 id = bpf_get_current_pid_tgid();
+    return emit_event(args, 20, (u32)id, (u32)(id >> 32),
+                      (u64)args->function);
+}
+
+TRACEPOINT_PROBE(workqueue, workqueue_execute_end) {
+    u64 id = bpf_get_current_pid_tgid();
+    return emit_event(args, 21, (u32)id, (u32)(id >> 32),
+                      (u64)args->function);
 }
 """
 
@@ -210,6 +269,23 @@ EVENT_NAMES = {
     3: "OOM_KILL",
     4: "TCP_CONNECT",
     5: "BLOCK_IO",
+    6: "PROCESS_EXEC",
+    7: "SCHED_SWITCH",
+    8: "PAGE_FAULT",
+    9: "SIGNAL_SEND",
+    10: "SCHED_WAKEUP",
+    11: "SCHED_MIGRATE_TASK",
+    12: "MM_PAGE_ALLOC",
+    13: "MM_PAGE_FREE",
+    14: "MM_DIRECT_RECLAIM_BEGIN",
+    15: "BLOCK_RQ_REQUEUE",
+    17: "TCP_RETRANSMIT_SKB",
+    18: "INET_SOCK_SET_STATE",
+    19: "KFREE_SKB",
+    20: "WORKQUEUE_EXECUTE_START",
+    21: "WORKQUEUE_EXECUTE_END",
+    22: "BLOCK_RQ_ISSUE",
+    23: "BLOCK_RQ_COMPLETE",
 }
 
 
@@ -326,6 +402,43 @@ class EBPFManager:
                     "measurement": "block_request_latency"
                 }
 
+            elif event_type == "PROCESS_EXEC":
+                details = {"source": "sched:sched_process_exec"}
+
+            elif event_type == "SCHED_SWITCH":
+                details = {"next_pid": pid, "prev_state": value,
+                           "source": "sched:sched_switch"}
+
+            elif event_type == "PAGE_FAULT":
+                details = {"fault_address": value, "scope": "user",
+                           "source": "exceptions:page_fault_user"}
+
+            elif event_type == "SIGNAL_SEND":
+                details = {"signal": value,
+                           "source": "signal:signal_generate"}
+
+            elif event_type == "SCHED_MIGRATE_TASK":
+                details = {"orig_cpu": value >> 32, "dest_cpu": value & 0xFFFFFFFF}
+
+            elif event_type in {"MM_PAGE_ALLOC", "MM_PAGE_FREE"}:
+                details = {"order": value, "pages": 1 << min(value, 63)}
+
+            elif event_type == "INET_SOCK_SET_STATE":
+                details = {"old_state": value >> 32, "new_state": value & 0xFFFFFFFF}
+
+            elif event_type == "TCP_RETRANSMIT_SKB":
+                details = {"destination_port": value, "protocol": "TCP"}
+
+            elif event_type == "BLOCK_RQ_ISSUE":
+                details = {"sectors": value, "source": "block:block_rq_issue"}
+
+            elif event_type == "BLOCK_RQ_COMPLETE":
+                details = {"latency_ms": value / 1_000_000,
+                           "source": "block:block_rq_complete"}
+
+            else:
+                details = {"value": value, "tracepoint": event_type.lower()}
+
             payload = {
                 "event_type": event_type,
                 "pid": pid or None,
@@ -361,38 +474,9 @@ class EBPFManager:
                 lost_cb=self._lost
             )
 
-            # IPv4 TCP
-            try:
-
-                self.bpf.attach_kprobe(
-                    event="tcp_v4_connect",
-                    fn_name="trace_tcp_v4_connect"
-                )
-
-            except Exception:
-
-                logger.exception(
-                    "IPv4 TCP hook unavailable"
-                )
-
-            # IPv6 TCP
-            try:
-
-                self.bpf.attach_kprobe(
-                    event="tcp_v6_connect",
-                    fn_name="trace_tcp_v6_connect"
-                )
-
-            except Exception:
-
-                logger.warning(
-                    "IPv6 TCP hook unavailable"
-                )
-
             logger.info(
-                "eBPF collector started: "
-                "PROCESS_START, PROCESS_EXIT, OOM_KILL, "
-                "TCP_CONNECT, BLOCK_IO"
+                "eBPF collector started with lifecycle, scheduler, memory, "
+                "block I/O, TCP/socket, packet-drop, and workqueue tracepoints"
             )
 
             while not self.stop_event.is_set():

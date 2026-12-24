@@ -8,6 +8,11 @@ EVENT_TYPES = {
     "process_start", "process_exit", "process_exec", "oom_kill",
     "tcp_connect", "tcp_close", "tcp_retransmit", "tcp_reset",
     "sched_switch", "page_fault", "block_io_latency", "signal_send",
+    "sched_wakeup", "sched_migrate_task", "mm_page_alloc", "mm_page_free",
+    "mm_vmscan_direct_reclaim_begin", "block_rq_requeue", "tcp_retransmit",
+    "inet_sock_set_state", "packet_drop", "workqueue_execute_start",
+    "workqueue_execute_end",
+    "block_rq_issue", "block_rq_complete",
 }
 SEVERITIES = {"info", "warning", "error", "critical"}
 
