@@ -38,6 +38,8 @@ struct io_key_t {
 };
 
 #define HIGH_VOLUME_SAMPLE_RATE __HIGH_VOLUME_SAMPLE_RATE__
+#define AGENT_TGID __AGENT_TGID__
+#define BLOCK_LATENCY_MIN_NS __BLOCK_LATENCY_MIN_NS__
 
 BPF_PERF_OUTPUT(events);
 
@@ -53,10 +55,15 @@ static int emit_event(
 ) {
     struct event_t event = {};
 
+    /* Never trace the agent itself: that is a feedback loop. */
+    if ((bpf_get_current_pid_tgid() >> 32) == AGENT_TGID) {
+        return 0;
+    }
+
     /* Avoid saturating perf/Kafka with high-frequency telemetry. */
     if (HIGH_VOLUME_SAMPLE_RATE > 1 &&
-        (type == 7 || type == 8 || type == 10 || type == 12 ||
-         type == 13 || type == 20 || type == 21) &&
+        (type == 7 || type == 8 || type == 10 || type == 11 || type == 12 ||
+         type == 13 || type == 20 || type == 21 || type == 22) &&
         bpf_get_prandom_u32() % HIGH_VOLUME_SAMPLE_RATE != 0) {
         return 0;
     }
@@ -221,14 +228,10 @@ TRACEPOINT_PROBE(block, block_rq_complete) {
 
     u64 id = bpf_get_current_pid_tgid();
 
-    emit_event(
-        args,
-        5,
-        (u32)id,
-        (u32)(id >> 32),
-        latency_ns
-    );
-    emit_event(args, 23, (u32)id, (u32)(id >> 32), latency_ns);
+    /* One event per slow request (previously two for every request). */
+    if (latency_ns >= BLOCK_LATENCY_MIN_NS) {
+        emit_event(args, 5, (u32)id, (u32)(id >> 32), latency_ns);
+    }
 
     io_start.delete(&key);
 
@@ -485,6 +488,11 @@ class EBPFManager:
             program = _PROGRAM.replace(
                 "__HIGH_VOLUME_SAMPLE_RATE__",
                 str(self.high_volume_sample_rate),
+            ).replace(
+                "__AGENT_TGID__", str(os.getpid())
+            ).replace(
+                "__BLOCK_LATENCY_MIN_NS__",
+                str(int(float(os.getenv("EBPF_BLOCK_LATENCY_MIN_MS", "10")) * 1_000_000)),
             )
             self.bpf = BPF(text=program)
 

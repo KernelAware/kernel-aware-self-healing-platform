@@ -140,6 +140,7 @@ class SQLiteEventSpool:
     def __init__(self, path: str, max_size_mb: int) -> None:
         self.path = Path(path).expanduser().resolve()
         self.path.parent.mkdir(parents=True, exist_ok=True)
+        self._last_prune = 0.0
         self.max_size_bytes = max(1, int(max_size_mb)) * 1024 * 1024
         self.connection = sqlite3.connect(
             self.path,
@@ -148,7 +149,7 @@ class SQLiteEventSpool:
             check_same_thread=True,
         )
         self.connection.execute("PRAGMA journal_mode=WAL")
-        self.connection.execute("PRAGMA synchronous=FULL")
+        self.connection.execute("PRAGMA synchronous=NORMAL")
         self.connection.execute("PRAGMA busy_timeout=30000")
         self.connection.executescript(
             """
@@ -175,6 +176,10 @@ class SQLiteEventSpool:
             );
             CREATE INDEX IF NOT EXISTS pending_due_idx
                 ON pending_events (inflight, next_attempt_at, created_at);
+            CREATE INDEX IF NOT EXISTS pending_order_idx
+                ON pending_events (inflight, created_at);
+            CREATE INDEX IF NOT EXISTS delivered_at_idx
+                ON delivered_events (delivered_at);
             """
         )
         # A process killed during delivery must make its record replayable.
@@ -252,22 +257,30 @@ class SQLiteEventSpool:
         return [SpoolRecord(*row) for row in rows]
 
     def acknowledge(self, event_id: str) -> None:
+        self.acknowledge_many([event_id])
+
+    def acknowledge_many(self, event_ids: list[str]) -> None:
+        """Acknowledge a whole delivery batch in a single transaction."""
+        if not event_ids:
+            return
+        now = time.time()
         self.connection.execute("BEGIN IMMEDIATE")
         try:
-            self.connection.execute(
+            self.connection.executemany(
                 "INSERT OR IGNORE INTO delivered_events (event_id, delivered_at) VALUES (?, ?)",
-                (event_id, time.time()),
+                [(event_id, now) for event_id in event_ids],
             )
-            self.connection.execute(
+            self.connection.executemany(
                 "DELETE FROM pending_events WHERE event_id = ?",
-                (event_id,),
+                [(event_id,) for event_id in event_ids],
             )
-            # Kafka topic retention is seven days in Phase 1; retain the local
-            # deduplication ledger for the same period.
-            self.connection.execute(
-                "DELETE FROM delivered_events WHERE delivered_at < ?",
-                (time.time() - 7 * 24 * 60 * 60,),
-            )
+            # Prune the deduplication ledger once a minute, not once per event.
+            if now - self._last_prune >= 60:
+                self.connection.execute(
+                    "DELETE FROM delivered_events WHERE delivered_at < ?",
+                    (now - 7 * 24 * 60 * 60,),
+                )
+                self._last_prune = now
             self.connection.execute("COMMIT")
         except Exception:
             self.connection.execute("ROLLBACK")
@@ -394,6 +407,8 @@ class KafkaEBPFEventSender:
         self._inflight: set[str] = set()
         self._inflight_records: dict[str, SpoolRecord] = {}
         self._memory_pending: dict[str, tuple[str, str, str, int]] = {}
+        self._acked: list[str] = []
+        self._last_pending_report = 0.0
         self._queue_overflow_count = 0
         self._queue_dropped_count = 0
         self._thread = threading.Thread(
@@ -556,10 +571,9 @@ class KafkaEBPFEventSender:
         record = self._inflight_records.pop(event_id, None)
         if error is None:
             if self._spool is not None:
-                self._spool.acknowledge(event_id)
+                self._acked.append(event_id)  # written in bulk by _flush_acks
             self._memory_pending.pop(event_id, None)
             EVENTS_DELIVERED.inc()
-            SPOOL_PENDING.set(self._spool.pending_count() if self._spool else 0)
             return
 
         DELIVERY_FAILURES.inc()
@@ -589,13 +603,18 @@ class KafkaEBPFEventSender:
             error,
         )
 
+    def _flush_acks(self) -> None:
+        if self._spool is not None and self._acked:
+            self._spool.acknowledge_many(self._acked)
+            self._acked = []
+
     def _publish_due(self) -> None:
         if self._producer is None or len(self._inflight) >= int(os.getenv("KAFKA_MAX_IN_FLIGHT", "1000")):
             return
 
         available = int(os.getenv("KAFKA_MAX_IN_FLIGHT", "1000")) - len(self._inflight)
         if self._spool is not None:
-            records = self._spool.claim_due(min(100, available))
+            records = self._spool.claim_due(min(1000, available))
             records.extend(
                 SpoolRecord(*item)
                 for event_id, item in list(self._memory_pending.items())
@@ -667,7 +686,9 @@ class KafkaEBPFEventSender:
                 if self._producer is not None:
                     self._publish_due()
                     self._producer.poll(0)
-                if self._spool is not None:
+                    self._flush_acks()
+                if self._spool is not None and time.monotonic() - self._last_pending_report >= 5:
+                    self._last_pending_report = time.monotonic()
                     SPOOL_PENDING.set(self._spool.pending_count())
 
                 if self._stop_event.is_set():
@@ -684,6 +705,7 @@ class KafkaEBPFEventSender:
             if self._producer is not None:
                 remaining = max(0.0, (shutdown_deadline or time.monotonic()) - time.monotonic())
                 self._producer.flush(remaining or 1.0)
+                self._flush_acks()
         finally:
             if self._spool is not None:
                 SPOOL_PENDING.set(self._spool.pending_count())
