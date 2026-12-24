@@ -1,7 +1,8 @@
 import React, { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
-import { Bell, Settings, Search, CircleUser } from 'lucide-react'
+import { Settings, Search, CircleUser } from 'lucide-react'
 import { Dot } from '@/components/kit'
+import NotificationBell from '@/components/NotificationBell'
 
 export default function Navbar() {
   const [now, setNow] = useState(null)
@@ -49,10 +50,7 @@ export default function Navbar() {
             className="h-9 w-56 rounded-md border border-input bg-card pl-9 pr-3 font-mono text-xs text-foreground placeholder:text-muted-foreground focus:border-ring focus:outline-none"
           />
         </div>
-        <button className="relative flex size-9 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-card hover:text-foreground cursor-pointer">
-          <Bell className="size-4" />
-          <span className="absolute right-2 top-2 size-1.5 rounded-full bg-destructive" />
-        </button>
+        <NotificationBell />
         <Link to="/settings" className="flex size-9 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-card hover:text-foreground cursor-pointer">
           <Settings className="size-4" />
         </Link>
