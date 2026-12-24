@@ -1,25 +1,55 @@
 import { useEffect, useState } from "react"
-import { fetchEBPFEvents } from "@/services/ebpfEvents"
+import { fetchIncidentEBPFEvents } from "@/services/ebpfEvents"
+
+const REFRESH_MS = 5000
+
+function isFinal(response) {
+  // With a reason, the backend ran no search and caught_up stays null.
+  return Boolean(response.reason) || !response.applicable || (response.window_complete && response.caught_up)
+}
 
 export function useEBPFEvents(incident) {
-  const [state, setState] = useState({ events: [], loading: false, error: null })
+  const incidentId = incident?.id
+  const [state, setState] = useState({ incidentId: null, response: null, error: null, refreshing: false })
+
   useEffect(() => {
-    if (!incident?.system_id || !incident?.created_at) {
-      setState({ events: [], loading: false, error: null })
-      return undefined
+    if (!incidentId) return undefined
+    const controller = new AbortController()
+    let timer
+
+    async function load() {
+      let done = false
+      try {
+        const response = await fetchIncidentEBPFEvents(incidentId, { signal: controller.signal })
+        if (controller.signal.aborted) return
+        done = isFinal(response)
+        setState({ incidentId, response, error: null, refreshing: !done })
+      } catch (error) {
+        if (controller.signal.aborted) return
+        // Keep the events already shown, and try again.
+        setState(previous => ({
+          incidentId,
+          response: previous.incidentId === incidentId ? previous.response : null,
+          error: error.message,
+          refreshing: false,
+        }))
+      }
+      // Scheduled after the response, so requests never overlap.
+      if (!done) timer = setTimeout(load, REFRESH_MS)
     }
-    const detection = new Date(incident.created_at)
-    const requestedEnd = incident.resolved_at ? new Date(incident.resolved_at).getTime() : detection.getTime() + 60_000
-    const end = new Date(Math.min(requestedEnd, detection.getTime() + 60_000))
-    const start = new Date(detection.getTime() - 5 * 60_000)
-    let cancelled = false
-    setState({ events: [], loading: true, error: null })
-    // Fetch complete system context: related process, TCP, scheduler,
-    // memory, and I/O events may not share the incident PID/service.
-    fetchEBPFEvents({ systemId: incident.system_id, startTime: start, endTime: end })
-      .then(events => { if (!cancelled) setState({ events: events.sort((a, b) => new Date(a.timestamp) - new Date(b.timestamp)), loading: false, error: null }) })
-      .catch(error => { if (!cancelled) setState({ events: [], loading: false, error: error.message }) })
-    return () => { cancelled = true }
-  }, [incident?.id, incident?.system_id, incident?.created_at, incident?.resolved_at, incident?.pid, incident?.service])
-  return state
+
+    load()
+    return () => {
+      controller.abort()
+      clearTimeout(timer)
+    }
+  }, [incidentId])
+
+  // Never show the previous alert's events under a newly selected alert.
+  const current = Boolean(incidentId) && state.incidentId === incidentId
+  return {
+    response: current ? state.response : null,
+    error: current ? state.error : null,
+    refreshing: current && state.refreshing,
+  }
 }

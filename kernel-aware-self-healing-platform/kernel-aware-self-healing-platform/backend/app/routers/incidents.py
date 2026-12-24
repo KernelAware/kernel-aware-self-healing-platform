@@ -13,6 +13,7 @@ from services.incident_service import (
     resolve_incident_by_id,
 )
 from system_config import SYSTEM_ID
+from services.incident_ebpf import events_for_incident
 
 
 router = APIRouter()
@@ -148,6 +149,24 @@ def get_incident_detail(
         )
 
     return incident
+
+
+@router.get("/incidents/{incident_id}/ebpf-events")
+def get_incident_ebpf_events(
+    incident_id: str,
+    limit: int = Query(default=500, ge=1, le=1000),
+):
+    """Return the kernel events relevant to one incident, closest to its start."""
+
+    incident = get_incident(incident_id)
+    if incident is None:
+        raise HTTPException(status_code=404, detail="Incident not found")
+
+    try:
+        result = events_for_incident(incident, limit)
+    except Exception as error:
+        raise HTTPException(status_code=503, detail="eBPF event storage unavailable") from error
+    return {"incident_id": incident_id, **result}
 
 
 @router.post(
