@@ -1,16 +1,22 @@
+import heapq
 import json
+import logging
 import os
 import time
+from dataclasses import dataclass
 from datetime import datetime, timezone
-from typing import Iterable
+from itertools import islice
+from typing import Iterable, Iterator
 
 from database.redis_connection import redis_client
-from schemas.ebpf import EBPFEvent
+from schemas.ebpf import EVENT_TYPES, EBPFEvent
 
 try:
     from prometheus_client import Counter, Histogram
 except ImportError:  # pragma: no cover
     Counter = Histogram = None
+
+logger = logging.getLogger(__name__)
 
 
 def _metric(factory, name: str, description: str):
@@ -38,53 +44,88 @@ def _retention_seconds() -> int:
 
 
 RETENTION_SECONDS = _retention_seconds()
-MAX_EVENTS_PER_SYSTEM = max(1, int(os.getenv("EBPF_MAX_EVENTS_PER_SYSTEM", "100000")))
+# Fixed order: the Lua script refers to event types by position.
+TYPE_NAMES = tuple(sorted(EVENT_TYPES))
+TYPE_POSITIONS = {name: position for position, name in enumerate(TYPE_NAMES, start=1)}
+
+
+def _type_limits() -> dict[str, int]:
+    """Per-type limits: a default plus "type=limit,type=limit" overrides."""
+    default = max(1, int(os.getenv("EBPF_MAX_EVENTS_PER_TYPE", "20000")))
+    limits = dict.fromkeys(TYPE_NAMES, default)
+    for item in os.getenv("EBPF_MAX_EVENTS_PER_TYPE_OVERRIDES", "").split(","):
+        if not item.strip():
+            continue
+        name, _, value = item.partition("=")
+        name = name.strip().lower()
+        if name not in limits or not value.strip().isdigit():
+            logger.warning("Ignoring invalid EBPF_MAX_EVENTS_PER_TYPE_OVERRIDES entry: %r", item)
+            continue
+        limits[name] = max(1, int(value))
+    if os.getenv("EBPF_MAX_EVENTS_PER_SYSTEM"):
+        logger.warning("EBPF_MAX_EVENTS_PER_SYSTEM is no longer used; set EBPF_MAX_EVENTS_PER_TYPE")
+    return limits
+
+
+MAX_EVENTS_BY_TYPE = _type_limits()
+# Upper bound on the events one query may examine, and on each Redis read.
+QUERY_MAX_SCAN = max(1, int(os.getenv("EBPF_QUERY_MAX_SCAN", "50000")))
+QUERY_CHUNK = 500
 # Keep the current names by default; deployments can set kaisp:ebpf.
 KEY_PREFIX = os.getenv("EBPF_REDIS_KEY_PREFIX", "ebpf").strip(":") or "ebpf"
-EVENTS_KEY = f"{KEY_PREFIX}:events:{{system_id}}"
-PAYLOADS_KEY = f"{KEY_PREFIX}:event_payloads:{{system_id}}"
-SEEN_KEY = f"{KEY_PREFIX}:event_ids:{{system_id}}"
 
 
-# Duplicate detection, writes, pruning, and TTL updates happen atomically in
-# Redis. The first event_id wins, preserving the original payload/timestamp.
+# Duplicate detection, writes, eviction, expiry, and TTL updates happen
+# atomically in Redis. The first event_id wins, preserving the original
+# payload/timestamp.
+#
+# KEYS: global index, payload hash, ID set, then one index per event type.
+# ARGV: TTL, expiry cutoff, one limit per event type, then for each event its
+#       id, score, type position, and payload.
 _STORE_EVENTS_SCRIPT = """
+local types = #KEYS - 3
+
+local function forget(type_key, event_ids)
+    for _, event_id in ipairs(event_ids) do
+        redis.call('ZREM', KEYS[1], event_id)
+        redis.call('HDEL', KEYS[2], event_id)
+        redis.call('SREM', KEYS[3], event_id)
+        if type_key then
+            redis.call('ZREM', type_key, event_id)
+        end
+    end
+end
+
 local accepted = 0
-for i = 4, #ARGV, 3 do
+for i = 3 + types, #ARGV, 4 do
     local event_id = ARGV[i]
     local score = ARGV[i + 1]
-    local payload = ARGV[i + 2]
     if redis.call('SADD', KEYS[3], event_id) == 1 then
         redis.call('ZADD', KEYS[1], score, event_id)
-        redis.call('HSET', KEYS[2], event_id, payload)
+        redis.call('ZADD', KEYS[3 + tonumber(ARGV[i + 2])], score, event_id)
+        redis.call('HSET', KEYS[2], event_id, ARGV[i + 3])
         accepted = accepted + 1
     end
 end
 
-local cutoff = tonumber(ARGV[3])
-local expired = redis.call('ZRANGEBYSCORE', KEYS[1], '-inf', cutoff)
-for _, event_id in ipairs(expired) do
-    redis.call('HDEL', KEYS[2], event_id)
-    redis.call('SREM', KEYS[3], event_id)
-end
-redis.call('ZREMRANGEBYSCORE', KEYS[1], '-inf', cutoff)
-
-local maximum = tonumber(ARGV[2])
-local count = redis.call('ZCARD', KEYS[1])
-if count > maximum then
-    local old = redis.call('ZRANGE', KEYS[1], 0, count - maximum - 1)
-    for _, event_id in ipairs(old) do
-        redis.call('HDEL', KEYS[2], event_id)
-        redis.call('SREM', KEYS[3], event_id)
-    end
-    redis.call('ZREMRANGEBYRANK', KEYS[1], 0, count - maximum - 1)
-end
-
 local ttl = tonumber(ARGV[1])
-redis.call('EXPIRE', KEYS[1], ttl)
-redis.call('EXPIRE', KEYS[2], ttl)
-redis.call('EXPIRE', KEYS[3], ttl)
-return {accepted, #ARGV / 3 - 1}
+local cutoff = ARGV[2]
+for t = 1, types do
+    local type_key = KEYS[3 + t]
+    forget(type_key, redis.call('ZRANGEBYSCORE', type_key, '-inf', cutoff))
+    local excess = redis.call('ZCARD', type_key) - tonumber(ARGV[2 + t])
+    if excess > 0 then
+        forget(type_key, redis.call('ZRANGE', type_key, 0, excess - 1))
+    end
+    redis.call('EXPIRE', type_key, ttl)
+end
+-- Events stored before the type indexes existed are only in the global index.
+forget(nil, redis.call('ZRANGEBYSCORE', KEYS[1], '-inf', cutoff))
+
+for k = 1, 3 do
+    redis.call('EXPIRE', KEYS[k], ttl)
+end
+return accepted
 """
 
 
@@ -93,11 +134,16 @@ def _score(event: EBPFEvent) -> float:
 
 
 def _keys(system_id: int) -> tuple[str, str, str]:
+    """The global index, payload hash, and ID set of one system."""
     return (
-        EVENTS_KEY.format(system_id=system_id),
-        PAYLOADS_KEY.format(system_id=system_id),
-        SEEN_KEY.format(system_id=system_id),
+        f"{KEY_PREFIX}:events:{system_id}",
+        f"{KEY_PREFIX}:event_payloads:{system_id}",
+        f"{KEY_PREFIX}:event_ids:{system_id}",
     )
+
+
+def _type_key(system_id: int, event_type: str) -> str:
+    return f"{KEY_PREFIX}:events:{system_id}:{event_type}"
 
 
 def store_events(events: Iterable[EBPFEvent]) -> tuple[int, int]:
@@ -107,26 +153,133 @@ def store_events(events: Iterable[EBPFEvent]) -> tuple[int, int]:
         grouped.setdefault(event.system_id, []).append(event)
 
     for system_id, system_events in grouped.items():
-        zset_key, payload_key, seen_key = _keys(system_id)
-        argv: list[str] = [
-            str(RETENTION_SECONDS),
-            str(MAX_EVENTS_PER_SYSTEM),
-            str(time.time() - RETENTION_SECONDS),
-        ]
+        keys = [*_keys(system_id), *(_type_key(system_id, name) for name in TYPE_NAMES)]
+        argv: list[str] = [str(RETENTION_SECONDS), str(time.time() - RETENTION_SECONDS)]
+        argv.extend(str(MAX_EVENTS_BY_TYPE[name]) for name in TYPE_NAMES)
         for event in system_events:
             payload = event.model_dump(mode="json")
-            argv.extend((str(event.event_id), str(_score(event)), json.dumps(payload, separators=(",", ":"))))
+            argv.extend((
+                str(event.event_id),
+                str(_score(event)),
+                str(TYPE_POSITIONS[event.event_type]),
+                json.dumps(payload, separators=(",", ":")),
+            ))
 
         started = time.monotonic()
-        result = redis_client.eval(_STORE_EVENTS_SCRIPT, 3, zset_key, payload_key, seen_key, *argv)
+        accepted_for_system = int(redis_client.eval(_STORE_EVENTS_SCRIPT, len(keys), *keys, *argv))
         REDIS_WRITE_LATENCY.observe(time.monotonic() - started)
-        accepted_for_system = int(result[0])
         accepted += accepted_for_system
         duplicate_for_system = len(system_events) - accepted_for_system
         duplicate += duplicate_for_system
         EVENTS_PERSISTED.inc(accepted_for_system)
         EVENTS_DUPLICATES.inc(duplicate_for_system)
     return accepted, duplicate
+
+
+@dataclass(frozen=True)
+class EventSearch:
+    events: list[dict]
+    scanned: int
+    # True when the search stopped at QUERY_MAX_SCAN with candidates left, so
+    # matching events further from the anchor may be missing.
+    scan_capped: bool
+
+
+def _walk(key: str, anchor: float, limit: float, *, forward: bool) -> Iterator[tuple[float, str]]:
+    """Yield (distance from anchor, event_id) moving away from the anchor.
+
+    Pages continue from the last score, not from a rank, so events stored or
+    evicted during the search do not shift the remaining pages.
+    """
+    # Only the backward walk includes events exactly at the anchor.
+    position: float | str = f"({anchor!r}" if forward else anchor
+    size, same_score = 50, 0
+    while True:
+        read = redis_client.zrangebyscore if forward else redis_client.zrevrangebyscore
+        page = read(key, position, limit, start=same_score, num=size, withscores=True)
+        for event_id, score in page:
+            yield abs(score - anchor), event_id
+        if len(page) < size:
+            return
+        last = page[-1][1]
+        tail = sum(1 for _, score in page if score == last)
+        same_score = same_score + tail if position == last else tail
+        position = last
+        size = min(QUERY_CHUNK, size * 2)
+
+
+def find_events_near(
+    system_id: int,
+    event_types: Iterable[str] | None,
+    start_time: datetime,
+    end_time: datetime,
+    anchor_time: datetime,
+    *,
+    pid: int | None = None,
+    service_name: str | None = None,
+    device: str | None = None,
+    limit: int = 500,
+) -> EventSearch:
+    """Return the matching events closest to ``anchor_time``, sorted by time.
+
+    Type and identity filters apply before ``limit``. ``event_types=None``
+    searches every type, including events stored before the type indexes.
+    """
+    start, end, anchor = (
+        parse_time(value, value).timestamp() for value in (start_time, end_time, anchor_time)
+    )
+    if start > end or limit <= 0:
+        return EventSearch([], 0, False)
+    anchor = min(max(anchor, start), end)  # the same order for any outside anchor
+
+    index_key, payload_key, _ = _keys(system_id)
+    if event_types is None:
+        index_keys = [index_key]
+    else:
+        index_keys = [_type_key(system_id, name) for name in sorted({t.lower().strip() for t in event_types})]
+    candidates = heapq.merge(*(
+        _walk(key, anchor, end if forward else start, forward=forward)
+        for key in index_keys
+        for forward in (False, True)
+    ))
+
+    filtered = bool(service_name or device or pid is not None)
+    matched: list[dict] = []
+    seen: set[str] = set()
+    while len(matched) < limit and len(seen) < QUERY_MAX_SCAN:
+        size = min(QUERY_CHUNK, QUERY_MAX_SCAN - len(seen))
+        if not filtered:
+            size = min(size, limit - len(matched))
+        chunk = list(islice(candidates, size))
+        if not chunk:
+            break
+        ids = [event_id for _, event_id in chunk if event_id not in seen]
+        seen.update(ids)
+        for raw in redis_client.hmget(payload_key, ids) if ids else ():
+            if not raw:  # evicted since the index was read
+                continue
+            event = json.loads(raw)
+            if service_name and event.get("service_name") != service_name:
+                continue
+            if device and event.get("device") != device:
+                continue
+            if pid is not None and event.get("pid") != pid and event.get("tgid") != pid:
+                continue
+            matched.append(event)
+            if len(matched) >= limit:
+                break
+
+    capped = len(matched) < limit and len(seen) >= QUERY_MAX_SCAN and next(candidates, None) is not None
+    if capped:
+        logger.warning("eBPF search for system %s stopped after scanning %d events", system_id, len(seen))
+    matched.sort(key=lambda event: datetime.fromisoformat(event["timestamp"]))
+    return EventSearch(matched, len(seen), capped)
+
+
+def latest_event_time(system_id: int) -> datetime | None:
+    """Return the time of the newest stored event, or None if there is none."""
+    newest = redis_client.zrevrange(_keys(system_id)[0], 0, 0, withscores=True)
+    return datetime.fromtimestamp(newest[0][1], timezone.utc) if newest else None
 
 
 def retrieve_events(
@@ -139,32 +292,17 @@ def retrieve_events(
     event_type: str | None = None,
     limit: int = 500,
 ) -> list[dict]:
-    zset_key, payload_key, _ = _keys(system_id)
-    ids = redis_client.zrangebyscore(
-        zset_key,
-        start_time.timestamp(),
-        end_time.timestamp(),
-        start=0,
-        num=max(limit * 4, limit),
-    )
-    if not ids:
-        return []
-    payloads = redis_client.hmget(payload_key, ids)
-    results = []
-    for raw in payloads:
-        if not raw:
-            continue
-        event = json.loads(raw)
-        if service_name and event.get("service_name") != service_name:
-            continue
-        if pid is not None and event.get("pid") != pid and event.get("tgid") != pid:
-            continue
-        if event_type and event.get("event_type") != event_type.lower():
-            continue
-        results.append(event)
-        if len(results) >= limit:
-            break
-    return results
+    """Return the newest matching events in the window, sorted by time."""
+    return find_events_near(
+        system_id,
+        [event_type] if event_type else None,
+        start_time,
+        end_time,
+        end_time,
+        service_name=service_name,
+        pid=pid,
+        limit=limit,
+    ).events
 
 
 def retrieve_event(system_id: int, event_id: str) -> dict | None:

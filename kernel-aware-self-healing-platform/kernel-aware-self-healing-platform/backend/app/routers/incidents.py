@@ -14,7 +14,7 @@ from services.incident_service import (
     resolve_incident_by_id,
 )
 from system_config import SYSTEM_ID
-from services.ebpf_events import retrieve_events
+from services.ebpf_events import find_events_near
 
 
 router = APIRouter()
@@ -213,23 +213,23 @@ def get_incident_ebpf_events(
     service_target = target if category == "service" else None
 
     try:
-        events = retrieve_events(
+        search = find_events_near(
             int(incident["system_id"]),
+            event_types,
             start,
             end,
+            start,  # events closest to when the incident opened
             pid=pid,
+            # With a PID, events without a service name still match (see below).
+            service_name=service_target if pid is None else None,
             limit=limit,
         )
     except Exception as error:
         raise HTTPException(status_code=503, detail="eBPF event storage unavailable") from error
 
     matched = []
-    for event in events:
-        if event_types and event.get("event_type") not in event_types:
-            continue
+    for event in search.events:
         if service_target and event.get("service_name") and event["service_name"] != service_target:
-            continue
-        if service_target and not event.get("service_name") and pid is None:
             continue
         correlated = dict(event)
         details = dict(correlated.get("event_details") or {})
@@ -247,6 +247,7 @@ def get_incident_ebpf_events(
         "start_time": start,
         "end_time": end,
         "count": len(matched),
+        "scan_capped": search.scan_capped,
         "events": matched,
     }
 
