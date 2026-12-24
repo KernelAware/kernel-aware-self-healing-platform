@@ -64,8 +64,10 @@ export default function AlertsPage() {
             className={
               `overflow-y-auto rounded-xl border border-border bg-card/60 p-0 ` +
               (alerts.length > 0
-                ? 'h-[730px] max-h-[730px]'
-                : 'min-h-[160px] max-h-[420px]') +
+                ? 'h-[730px] lg:h-auto lg:min-h-[420px]'
+                : 'min-h-[160px] max-h-[420px] lg:max-h-none') +
+              // Match the height of the details beside it; the list scrolls inside.
+              ' lg:[contain:size]' +
               ' [&::-webkit-scrollbar]:w-1.5' +
               ' [&::-webkit-scrollbar-track]:bg-transparent' +
               ' [&::-webkit-scrollbar-thumb]:rounded-full' +
