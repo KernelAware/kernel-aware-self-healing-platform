@@ -23,7 +23,7 @@ export default function IncidentDetailView({
             selectIncident={selectIncident}
             selectedIncident={selectedIncident}
         />
-        <IncidentTimeline {...ebpfTimeline} />
+        <IncidentTimeline key={selectedIncident?.id} incident={selectedIncident} {...ebpfTimeline} />
 
       </div>
       <OperatorActionRequired
