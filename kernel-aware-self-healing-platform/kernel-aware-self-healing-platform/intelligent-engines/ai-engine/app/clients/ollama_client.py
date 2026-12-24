@@ -50,8 +50,9 @@ class OllamaClient:
             "model": self.model,
             "messages": messages,
             "stream": False,
+            "format": "json",
             "options": {
-                "temperature": 0.2,
+                "temperature": 0.1,
                 "num_predict": self.num_predict
             }
         }
