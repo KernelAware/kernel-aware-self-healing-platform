@@ -2,8 +2,8 @@
 
 The consumer deliberately keeps Kafka acknowledgement separate from HTTP
 delivery.  A source offset is committed only after the existing FastAPI
-``/ebpf/events`` endpoint has accepted the complete batch, or after an invalid
-message has been durably published to the DLQ.
+``/ebpf/events`` endpoint has accepted the event, or after an invalid or
+rejected message has been durably published to the DLQ.
 """
 
 from __future__ import annotations
@@ -16,6 +16,7 @@ import random
 import signal
 import threading
 import time
+from collections import deque
 from dataclasses import dataclass
 from datetime import datetime, timezone
 from typing import Any, Callable, Iterable
@@ -67,6 +68,8 @@ MAX_BACKEND_BATCH_SIZE = 500
 DEFAULT_TOPIC = "kaisp.ebpf.events"
 DEFAULT_DLQ_TOPIC = "kaisp.ebpf.events.dlq"
 RETRYABLE_HTTP_STATUSES = {408, 425, 429}
+# The request itself is unacceptable, so at least one event in it is to blame.
+REJECTED_BATCH_HTTP_STATUSES = {400, 413, 422}
 
 
 class InvalidEvent(ValueError):
@@ -79,6 +82,15 @@ class TemporaryBackendError(RuntimeError):
 
 class PermanentBackendError(RuntimeError):
     """The backend rejected a request for a non-transient reason."""
+
+
+class RejectedBatchError(PermanentBackendError):
+    """The backend rejected the content of the batch, not the request setup."""
+
+
+def _permanent_error(status: int) -> PermanentBackendError:
+    error_type = RejectedBatchError if status in REJECTED_BATCH_HTTP_STATUSES else PermanentBackendError
+    return error_type(f"backend HTTP {status}")
 
 
 @dataclass
@@ -96,7 +108,7 @@ class ConsumerConfig:
     auto_offset_reset: str = "earliest"
     enable_auto_commit: bool = False
     backend_url: str = "http://localhost:8000"
-    batch_size: int = 100
+    batch_size: int = 500
     flush_seconds: float = 1.0
     backend_timeout_seconds: float = 15.0
     initial_retry_delay: float = 1.0
@@ -110,7 +122,7 @@ class ConsumerConfig:
     def from_env(cls) -> "ConsumerConfig":
         batch_size = min(
             MAX_BACKEND_BATCH_SIZE,
-            max(1, int(os.getenv("EBPF_CONSUMER_BATCH_SIZE", "100"))),
+            max(1, int(os.getenv("EBPF_CONSUMER_BATCH_SIZE", "500"))),
         )
         return cls(
             bootstrap_servers=os.getenv("KAFKA_BOOTSTRAP_SERVERS", "localhost:9092"),
@@ -256,14 +268,14 @@ class BackendClient:
         except HTTPError as error:
             if error.code in RETRYABLE_HTTP_STATUSES or 500 <= error.code < 600:
                 raise TemporaryBackendError(f"backend HTTP {error.code}") from error
-            raise PermanentBackendError(f"backend HTTP {error.code}") from error
+            raise _permanent_error(error.code) from error
         except (URLError, TimeoutError, OSError) as error:
             raise TemporaryBackendError(str(error)) from error
 
         if status in RETRYABLE_HTTP_STATUSES or 500 <= status < 600:
             raise TemporaryBackendError(f"backend HTTP {status}")
         if not 200 <= status < 300:
-            raise PermanentBackendError(f"backend HTTP {status}")
+            raise _permanent_error(status)
         try:
             result = json.loads(raw_body.decode("utf-8"))
         except (UnicodeDecodeError, json.JSONDecodeError) as error:
@@ -341,6 +353,9 @@ class EBPFKafkaConsumer:
         self._assigned: list[Any] = []
         self._assignment_epoch = 0
         self._started = False
+        self._paused = False
+        # Messages returned by a poll made while a batch was being retried.
+        self._buffered: deque[Any] = deque()
 
     def _new_clients(self) -> None:
         if self.config.enable_auto_commit:
@@ -368,11 +383,18 @@ class EBPFKafkaConsumer:
         self._assignment_epoch += 1
         logger.info("Kafka partitions assigned: %s", partitions)
         consumer.assign(partitions)
+        if self._paused and partitions:
+            # A new assignment starts unpaused, even in the middle of a retry.
+            consumer.pause(partitions)
 
     def on_revoke(self, _consumer: Any, partitions: list[Any]) -> None:
         logger.info("Kafka partitions revoked: %s", partitions)
         self._assigned = []
         self._assignment_epoch += 1
+        if self._buffered:
+            # Never committed, so Kafka redelivers them to the next owner.
+            logger.info("Discarding %d buffered uncommitted messages after revocation", len(self._buffered))
+            self._buffered.clear()
 
     def start(self) -> None:
         self._new_clients()
@@ -388,12 +410,39 @@ class EBPFKafkaConsumer:
         self._stop.set()
 
     def _pause(self) -> None:
-        if self._assigned and hasattr(self._consumer, "pause"):
+        """Pause fetching. Pausing discards prefetched messages, so only do it on failure."""
+        if self._paused:
+            return
+        self._paused = True
+        if self._assigned:
             self._consumer.pause(self._assigned)
 
     def _resume(self) -> None:
-        if self._assigned and hasattr(self._consumer, "resume"):
+        if not self._paused:
+            return
+        self._paused = False
+        if self._assigned:
             self._consumer.resume(self._assigned)
+
+    def _next_message(self, timeout: float) -> Any:
+        if self._buffered:
+            return self._buffered.popleft()
+        return self._consumer.poll(timeout)
+
+    def _poll_while_paused(self, delay: float, assignment_epoch: int) -> None:
+        """Wait for ``delay`` seconds, polling at least once to stay in the group."""
+        deadline = time.monotonic() + delay
+        while True:
+            # Never pass a negative timeout: confluent-kafka then blocks forever.
+            message = self._consumer.poll(max(0.0, min(0.5, deadline - time.monotonic())))
+            if message is not None:
+                self._buffered.append(message)
+            if (
+                time.monotonic() >= deadline
+                or self._stop.is_set()
+                or assignment_epoch != self._assignment_epoch
+            ):
+                return
 
     def _commit(self, messages: Iterable[Any]) -> None:
         offsets: dict[tuple[str, int], Any] = {}
@@ -412,54 +461,97 @@ class EBPFKafkaConsumer:
         base = min(self.config.max_retry_delay, self.config.initial_retry_delay * (self.config.retry_multiplier ** max(0, attempt - 1)))
         return random.uniform(base * 0.5, base * 1.5)
 
-    def _send_batch_with_retry(self, batch: list[Any]) -> bool:
-        events = [item.event for item in batch]
-        attempt = 0
-        assignment_epoch = self._assignment_epoch
-        self._pause()
+    def _deliver_chunk(self, chunk: list[Any]) -> None:
+        """Send a chunk to the backend, or to the DLQ if it is one rejected event."""
+        started = time.monotonic()
         try:
-            # Make one final delivery attempt during graceful shutdown. If it
-            # fails, leave offsets uncommitted so Kafka can redeliver on restart.
-            while attempt == 0 or not self._stop.is_set():
-                started = time.monotonic()
+            try:
+                result = self._backend.send_batch([item.event for item in chunk])
+            finally:
+                BACKEND_LATENCY.observe(time.monotonic() - started)
+        except RejectedBatchError as error:
+            if len(chunk) > 1:
+                raise
+            message = chunk[0].message
+            logger.warning(
+                "Backend rejected eBPF message at %s/%s/%s; publishing to DLQ: %s",
+                message.topic(), message.partition(), message.offset(), error,
+            )
+            self._publish_to_dlq(message, str(error))
+        else:
+            MESSAGES_PERSISTED.inc(len(chunk))
+            logger.info("Backend persisted eBPF batch: count=%d response=%s", len(chunk), result)
+
+    def _send_batch_with_retry(self, batch: list[Any]) -> bool:
+        """Deliver a batch and commit the offsets of every event accounted for.
+
+        Returns True when the whole batch was accepted by the backend or
+        confirmed by the DLQ. On False (shutdown or rebalance) the remaining
+        events stay uncommitted and Kafka redelivers them.
+        """
+        assignment_epoch = self._assignment_epoch
+        started = time.monotonic()
+        # Chunks are resolved strictly in order, so ``resolved`` is always a
+        # prefix of the batch and its highest offsets are safe to commit.
+        pending: deque[list[Any]] = deque([list(batch)])
+        resolved: list[Any] = []
+        attempt = 0
+        try:
+            while pending:
+                chunk = pending[0]
+                delay = 0.0
                 try:
-                    result = self._backend.send_batch(events)
-                    BACKEND_LATENCY.observe(time.monotonic() - started)
-                    MESSAGES_PERSISTED.inc(len(events))
-                    if assignment_epoch != self._assignment_epoch:
-                        logger.warning("Kafka assignment changed during backend delivery; leaving batch uncommitted")
-                        return False
-                    logger.info("Backend persisted eBPF batch: count=%d response=%s", len(events), result)
-                    duration = time.monotonic() - started
-                    BATCH_DURATION.observe(duration)
-                    logger.info("eBPF batch processing duration=%.3fs", duration)
-                    return True
+                    self._deliver_chunk(chunk)
+                except RejectedBatchError as error:
+                    self._pause()
+                    attempt = 0
+                    middle = len(chunk) // 2
+                    logger.warning("Backend rejected eBPF batch; splitting count=%d error=%s", len(chunk), error)
+                    pending.popleft()
+                    pending.extendleft([chunk[middle:], chunk[:middle]])
                 except Exception as error:
-                    BACKEND_LATENCY.observe(time.monotonic() - started)
+                    self._pause()
                     attempt += 1
-                    MESSAGES_FAILED.inc(len(events))
+                    MESSAGES_FAILED.inc(len(chunk))
                     RETRIES.inc()
                     if isinstance(error, PermanentBackendError):
                         logger.error("Permanent backend rejection; retaining batch and leaving offsets uncommitted: %s", error)
                     else:
-                        logger.warning("Backend delivery failed; retry=%d error=%s", attempt, error)
+                        logger.warning("Event delivery failed; retry=%d error=%s", attempt, error)
                     if self.config.max_retries and attempt >= self.config.max_retries:
                         logger.error("Configured retry limit reached; retaining batch and continuing capped retries")
                     delay = self._retry_delay(attempt)
-                    deadline = time.monotonic() + delay
-                    while time.monotonic() < deadline and not self._stop.is_set():
-                        # Poll while paused so librdkafka can send heartbeats and
-                        # process rebalance callbacks during a slow backend.
-                        self._consumer.poll(min(0.5, deadline - time.monotonic()))
-            return False
+                else:
+                    attempt = 0
+                    pending.popleft()
+                    resolved.extend(chunk)
+                if pending:
+                    # Only reached after a failure, so the partitions are paused.
+                    # Polling keeps the consumer in the group during long retries
+                    # and splits, and lets rebalance callbacks run.
+                    if not self._stop.is_set():
+                        self._poll_while_paused(delay, assignment_epoch)
+                    if self._stop.is_set() or assignment_epoch != self._assignment_epoch:
+                        break
+            if assignment_epoch != self._assignment_epoch:
+                logger.warning("Kafka assignment changed during delivery; leaving batch uncommitted")
+                return False
+            self._commit(resolved)
+            duration = time.monotonic() - started
+            BATCH_DURATION.observe(duration)
+            logger.info("eBPF batch processing duration=%.3fs", duration)
+            return not pending
         finally:
             self._resume()
+
+    def _publish_to_dlq(self, message: Any, reason: str) -> None:
+        DLQPublisher(self._dlq_producer, self.config.dlq_topic, self.config.dlq_delivery_timeout_seconds).publish(message, reason)
+        MESSAGES_DLQ.inc()
 
     def _process_invalid(self, message: Any, reason: str) -> None:
         logger.warning("Invalid eBPF message at %s/%s/%s; publishing to DLQ: %s", message.topic(), message.partition(), message.offset(), reason)
         assignment_epoch = self._assignment_epoch
-        DLQPublisher(self._dlq_producer, self.config.dlq_topic, self.config.dlq_delivery_timeout_seconds).publish(message, reason)
-        MESSAGES_DLQ.inc()
+        self._publish_to_dlq(message, reason)
         if assignment_epoch != self._assignment_epoch:
             logger.warning("Kafka assignment changed during DLQ delivery; leaving source offset uncommitted")
             return
@@ -472,11 +564,10 @@ class EBPFKafkaConsumer:
         batch_started = time.monotonic()
         try:
             while not self._stop.is_set():
-                message = self._consumer.poll(0.5)
+                message = self._next_message(0.5)
                 if message is None:
                     if batch and time.monotonic() - batch_started >= self.config.flush_seconds:
-                        if self._send_batch_with_retry(batch):
-                            self._commit(batch)
+                        self._send_batch_with_retry(batch)
                         batch = []
                     continue
                 if message.error():
@@ -493,6 +584,13 @@ class EBPFKafkaConsumer:
                         event=correlate_event(validated),
                     )
                 except (UnicodeDecodeError, json.JSONDecodeError, InvalidEvent, TypeError, ValueError) as error:
+                    # Committing this offset also covers every earlier one, so
+                    # the pending events must be delivered first.
+                    if batch:
+                        delivered = self._send_batch_with_retry(batch)
+                        batch = []
+                        if not delivered:
+                            continue  # Uncommitted: Kafka redelivers this message too.
                     self._process_invalid(message, str(error))
                     continue
                 batch.append(consumed)
@@ -500,13 +598,11 @@ class EBPFKafkaConsumer:
                     batch_started = time.monotonic()
                 if len(batch) >= self.config.batch_size or time.monotonic() - batch_started >= self.config.flush_seconds:
                     logger.info("eBPF batch created: count=%d", len(batch))
-                    if self._send_batch_with_retry(batch):
-                        self._commit(batch)
+                    self._send_batch_with_retry(batch)
                     batch = []
         finally:
             if batch:
-                if self._send_batch_with_retry(batch):
-                    self._commit(batch)
+                self._send_batch_with_retry(batch)
             self.close()
 
     def close(self) -> None:

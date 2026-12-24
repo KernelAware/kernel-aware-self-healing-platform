@@ -39,8 +39,11 @@ services:
   redis:
     image: redis:7
     container_name: kaisp-redis
+    command: ["redis-server", "--appendonly", "yes"]
     ports:
       - "6379:6379"
+    volumes:
+      - redis-data:/data
     restart: unless-stopped
     healthcheck:
       test: ["CMD", "redis-cli", "ping"]
@@ -108,7 +111,7 @@ services:
       EBPF_EVENT_RETENTION_DAYS: ${EBPF_EVENT_RETENTION_DAYS:-7}
       EBPF_MAX_EVENTS_PER_SYSTEM: ${EBPF_MAX_EVENTS_PER_SYSTEM:-100000}
       EBPF_REDIS_KEY_PREFIX: ${EBPF_REDIS_KEY_PREFIX:-ebpf}
-      EBPF_CONSUMER_BATCH_SIZE: ${EBPF_CONSUMER_BATCH_SIZE:-100}
+      EBPF_CONSUMER_BATCH_SIZE: ${EBPF_CONSUMER_BATCH_SIZE:-500}
       EBPF_CONSUMER_FLUSH_SECONDS: ${EBPF_CONSUMER_FLUSH_SECONDS:-1}
       EBPF_CONSUMER_MAX_RETRIES: ${EBPF_CONSUMER_MAX_RETRIES:-0}
       EBPF_CONSUMER_METRICS_PORT: ${EBPF_CONSUMER_METRICS_PORT:-9102}
@@ -119,5 +122,7 @@ services:
 
 volumes:
   grafana-data:
+  redis-data:
+    name: ${REDIS_VOLUME_NAME:-kaisp-redis-data}
   kafka-data:
     name: ${KAFKA_VOLUME_NAME:-kaisp-kafka-data}
