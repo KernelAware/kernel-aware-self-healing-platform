@@ -169,6 +169,10 @@ def _fallback_validate(event: Any) -> None:
         "process_start", "process_exit", "process_exec", "oom_kill", "tcp_connect",
         "tcp_close", "tcp_retransmit", "tcp_reset", "sched_switch", "page_fault",
         "block_io_latency", "signal_send",
+        "sched_wakeup", "sched_migrate_task", "mm_page_alloc", "mm_page_free",
+        "mm_vmscan_direct_reclaim_begin", "block_rq_requeue", "inet_sock_set_state",
+        "packet_drop", "workqueue_execute_start", "workqueue_execute_end",
+        "block_rq_issue", "block_rq_complete",
     }
     if not isinstance(event["event_type"], str) or event["event_type"].lower().strip() not in valid_types:
         raise InvalidEvent("unsupported eBPF event type")
@@ -208,6 +212,30 @@ def validate_event(event: Any) -> dict[str, Any]:
         except Exception as error:
             raise InvalidEvent(str(error)) from error
     return event
+
+
+def correlate_event(event: dict[str, Any]) -> dict[str, Any]:
+    """Attach a stable process/system grouping key for downstream correlation.
+
+    PID/TGID values are the kernel identity available on every normalized
+    event. Events without a process identity remain independently addressable.
+    The original event fields are preserved; correlation metadata is additive.
+    """
+
+    correlated = dict(event)
+    details = dict(event.get("event_details") or {})
+    system_id = event["system_id"]
+    process_id = event.get("tgid") or event.get("pid")
+    if process_id is not None:
+        correlation_id = f"process:{system_id}:{process_id}"
+        scope = "process"
+    else:
+        correlation_id = f"event:{system_id}:{event['event_id']}"
+        scope = "event"
+    details.setdefault("correlation_id", correlation_id)
+    details.setdefault("correlation_scope", scope)
+    correlated["event_details"] = details
+    return correlated
 
 
 class BackendClient:
@@ -459,7 +487,11 @@ class EBPFKafkaConsumer:
                 try:
                     MESSAGES_CONSUMED.inc()
                     event = json.loads(message.value().decode("utf-8") if isinstance(message.value(), bytes) else message.value())
-                    consumed = ConsumedEvent(message=message, event=validate_event(event))
+                    validated = validate_event(event)
+                    consumed = ConsumedEvent(
+                        message=message,
+                        event=correlate_event(validated),
+                    )
                 except (UnicodeDecodeError, json.JSONDecodeError, InvalidEvent, TypeError, ValueError) as error:
                     self._process_invalid(message, str(error))
                     continue

@@ -1,5 +1,6 @@
 
 import logging
+import os
 import threading
 from pathlib import Path
 
@@ -12,6 +13,9 @@ logger = logging.getLogger(__name__)
 
 _PROGRAM = r"""
 #include <uapi/linux/ptrace.h>
+
+/* Concrete enum type required by BCC's generated skb tracepoint struct. */
+enum skb_drop_reason { SKB_DROP_REASON_NOT_SPECIFIED = 0 };
 
 struct event_t {
     u32 event_type;
@@ -33,6 +37,8 @@ struct io_key_t {
     u32 nr_sector;
 };
 
+#define HIGH_VOLUME_SAMPLE_RATE __HIGH_VOLUME_SAMPLE_RATE__
+
 BPF_PERF_OUTPUT(events);
 
 BPF_HASH(io_start, struct io_key_t, u64, 16384);
@@ -46,6 +52,14 @@ static int emit_event(
     u64 value
 ) {
     struct event_t event = {};
+
+    /* Avoid saturating perf/Kafka with high-frequency telemetry. */
+    if (HIGH_VOLUME_SAMPLE_RATE > 1 &&
+        (type == 7 || type == 8 || type == 10 || type == 12 ||
+         type == 13 || type == 20 || type == 21) &&
+        bpf_get_prandom_u32() % HIGH_VOLUME_SAMPLE_RATE != 0) {
+        return 0;
+    }
 
     event.event_type = type;
     event.pid = pid;
@@ -66,7 +80,6 @@ static int emit_event(
 
     return 0;
 }
-
 
 /* Process lifecycle */
 
@@ -228,11 +241,6 @@ TRACEPOINT_PROBE(block, block_rq_requeue) {
     return emit_event(args, 15, (u32)id, (u32)(id >> 32), sectors);
 }
 
-TRACEPOINT_PROBE(tcp, tcp_connect) {
-    u64 id = bpf_get_current_pid_tgid();
-    return emit_event(args, 4, (u32)id, (u32)(id >> 32), args->dport);
-}
-
 TRACEPOINT_PROBE(tcp, tcp_retransmit_skb) {
     u64 id = bpf_get_current_pid_tgid();
     return emit_event(args, 17, (u32)id, (u32)(id >> 32), args->dport);
@@ -241,12 +249,16 @@ TRACEPOINT_PROBE(tcp, tcp_retransmit_skb) {
 TRACEPOINT_PROBE(sock, inet_sock_set_state) {
     u64 id = bpf_get_current_pid_tgid();
     u64 states = ((u64)args->oldstate << 32) | args->newstate;
+    /* TCP_SYN_SENT is state 2; record connect attempts from this tracepoint. */
+    if (args->newstate == 2) {
+        emit_event(args, 4, (u32)id, (u32)(id >> 32), args->dport);
+    }
     return emit_event(args, 18, (u32)id, (u32)(id >> 32), states);
 }
 
 TRACEPOINT_PROBE(skb, kfree_skb) {
     u64 id = bpf_get_current_pid_tgid();
-    return emit_event(args, 19, (u32)id, (u32)(id >> 32), args->reason);
+    return emit_event(args, 19, (u32)id, (u32)(id >> 32), (u64)args->reason);
 }
 
 TRACEPOINT_PROBE(workqueue, workqueue_execute_start) {
@@ -298,6 +310,7 @@ class EBPFManager:
         self.stop_event = stop_event or threading.Event()
 
         self.bpf = None
+        self.high_volume_sample_rate = max(1, int(os.getenv("EBPF_HIGH_VOLUME_SAMPLE_RATE", "1000")))
         self.lost_samples = 0
         self._last_lost_warning = 0
 
@@ -337,7 +350,7 @@ class EBPFManager:
 
         return name, service
 
-    def _lost(self, cpu, count):
+    def _lost(self, count):
 
         self.lost_samples += count
 
@@ -345,8 +358,7 @@ class EBPFManager:
         if self.lost_samples - self._last_lost_warning >= 100:
 
             logger.warning(
-                "eBPF lost samples: CPU=%s Total=%s",
-                cpu,
+                "eBPF lost samples: Total=%s",
                 self.lost_samples
             )
 
@@ -392,7 +404,8 @@ class EBPFManager:
 
                 details = {
                     "protocol": "TCP",
-                    "ip_version": value
+                    "ip_version": value,
+                    "hook": "tcp_v4_connect/tcp_v6_connect kprobe",
                 }
 
             elif event_type == "BLOCK_IO":
@@ -428,6 +441,9 @@ class EBPFManager:
 
             elif event_type == "TCP_RETRANSMIT_SKB":
                 details = {"destination_port": value, "protocol": "TCP"}
+
+            elif event_type == "KFREE_SKB":
+                details = {"reason_code": value, "hook": "skb:kfree_skb"}
 
             elif event_type == "BLOCK_RQ_ISSUE":
                 details = {"sectors": value, "source": "block:block_rq_issue"}
@@ -466,7 +482,11 @@ class EBPFManager:
 
         try:
 
-            self.bpf = BPF(text=_PROGRAM)
+            program = _PROGRAM.replace(
+                "__HIGH_VOLUME_SAMPLE_RATE__",
+                str(self.high_volume_sample_rate),
+            )
+            self.bpf = BPF(text=program)
 
             self.bpf["events"].open_perf_buffer(
                 self._handle_event,
@@ -476,7 +496,9 @@ class EBPFManager:
 
             logger.info(
                 "eBPF collector started with lifecycle, scheduler, memory, "
-                "block I/O, TCP/socket, packet-drop, and workqueue tracepoints"
+                "block I/O, TCP/socket, packet-drop, and workqueue tracepoints; "
+                "high-volume sample rate=%s",
+                self.high_volume_sample_rate,
             )
 
             while not self.stop_event.is_set():
