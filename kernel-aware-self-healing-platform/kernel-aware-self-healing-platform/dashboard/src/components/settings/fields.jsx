@@ -3,7 +3,7 @@ import { Panel, PanelHeader } from '@/components/kit'
 import { cn } from '@/utils/cn'
 
 export const inputClass =
-  'h-9 rounded-md border border-input bg-background px-3 font-mono text-xs text-foreground outline-none focus:border-ring disabled:cursor-not-allowed disabled:opacity-60'
+  'h-9 rounded-md border border-input bg-field px-3 font-mono text-xs text-foreground outline-none focus:border-ring disabled:cursor-not-allowed disabled:opacity-60'
 
 export function Section({ title, icon, description, action, children }) {
   return (

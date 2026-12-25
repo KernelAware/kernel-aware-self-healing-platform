@@ -27,7 +27,7 @@ export default function AuditTab() {
               <p className="text-sm font-medium text-foreground">
                 {settings ? `${SECTION_NAMES[entry.subject] || entry.subject} settings changed` : `Healing requested: ${entry.subject}`}
               </p>
-              <p className="font-mono text-xs text-muted-foreground">
+              <p className="text-xs text-muted-foreground">
                 {settings && `${entry.user_name} · `}{new Date(entry.created_at).toLocaleString()}
               </p>
             </div>
