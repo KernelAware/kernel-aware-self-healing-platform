@@ -88,7 +88,7 @@ export default function SettingsPage() {
               setNotice(null)
             }}
             className={cn(
-              'shrink-0 border-b-2 px-1 pb-3 pt-1 font-mono text-xs transition-colors cursor-pointer',
+              'shrink-0 border-b-2 px-1 pb-3 pt-1 text-[13px] font-medium transition-colors cursor-pointer',
               id === activeId ? 'border-primary text-primary' : 'border-transparent text-muted-foreground hover:text-foreground',
             )}
           >
@@ -118,7 +118,7 @@ export default function SettingsPage() {
           <Form value={draft[activeId]} onChange={change} disabled={!isAdministrator || saving} isAdministrator={isAdministrator} />
 
           {isAdministrator && (dirty || notice) && (
-            <div className="sticky bottom-0 z-10 mt-4 flex flex-wrap items-center justify-between gap-3 rounded-lg border border-border bg-card px-4 py-3 shadow-2xl">
+            <div className="sticky bottom-0 z-10 mt-4 flex flex-wrap items-center justify-between gap-3 rounded-lg border border-border bg-card px-4 py-3 shadow-popover">
               <p role="status" className={cn('text-sm', notice?.error ? 'text-destructive' : notice ? 'text-primary' : 'text-muted-foreground')}>
                 {notice?.error || notice?.text || 'You have unsaved changes.'}
               </p>

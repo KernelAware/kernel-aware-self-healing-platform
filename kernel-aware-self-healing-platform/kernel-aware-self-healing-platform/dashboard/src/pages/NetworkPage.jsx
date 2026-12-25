@@ -113,9 +113,9 @@ export default function NetworkPage() {
                     key={networkInterface.id}
                     className={`rounded-md border border-l-4 p-3 transition-colors ${
                       isUp
-                        ? 'border-emerald-500/40 border-l-emerald-500 bg-emerald-500/5'
+                        ? 'border-success/40 border-l-success bg-success/5'
                         : isDown
-                          ? 'border-rose-500/40 border-l-rose-500 bg-rose-500/5'
+                          ? 'border-destructive/40 border-l-destructive bg-destructive/5'
                           : 'border-border border-l-muted-foreground bg-secondary/30'
                     }`}
                   >
@@ -142,9 +142,9 @@ export default function NetworkPage() {
                         <span
                           className={`rounded-md border px-2 py-1 text-[10px] font-semibold tracking-wide ${
                             isUp
-                              ? 'border-emerald-500/40 bg-emerald-500/15 text-emerald-400'
+                              ? 'border-success/40 bg-success/15 text-success'
                               : isDown
-                                ? 'border-rose-500/40 bg-rose-500/15 text-rose-400'
+                                ? 'border-destructive/40 bg-destructive/15 text-destructive'
                                 : 'border-border bg-secondary text-muted-foreground'
                           }`}
                         >
