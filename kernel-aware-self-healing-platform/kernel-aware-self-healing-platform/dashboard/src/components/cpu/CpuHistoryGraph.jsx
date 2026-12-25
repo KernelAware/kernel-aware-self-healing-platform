@@ -17,7 +17,7 @@ export default function CpuHistoryGraph() {
         title="Performance Overview (60 mins)"
         icon={Activity}
         action={
-          <div className="flex items-center gap-3 font-mono text-[10px] uppercase tracking-wider text-muted-foreground">
+          <div className="flex items-center gap-3 font-mono text-[11px] uppercase tracking-wider text-muted-foreground">
             <span className="flex items-center gap-1"><Dot tone="success" />User</span>
             <span className="flex items-center gap-1"><Dot tone="info" />System</span>
             <span className="flex items-center gap-1"><Dot tone="danger" />IOWait</span>
