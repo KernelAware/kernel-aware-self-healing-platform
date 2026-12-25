@@ -1,5 +1,8 @@
 @import "tailwindcss";
 
+/* `dark:` follows the theme the operator picked, not the operating system. */
+@custom-variant dark (&:where(.dark, .dark *));
+
 @theme {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
@@ -40,8 +43,16 @@
   --color-sidebar-border: var(--sidebar-border);
   --color-sidebar-ring: var(--sidebar-ring);
 
-  --font-sans: 'Outfit', sans-serif;
-  --font-mono: 'JetBrains Mono', monospace;
+  --color-primary-soft: var(--primary-soft);
+  --color-accent-soft: var(--accent-soft);
+  --color-warning-soft: var(--warning-soft);
+  --color-destructive-soft: var(--destructive-soft);
+  --color-field: var(--field);
+  --color-overlay: var(--overlay);
+  --color-canvas-to: var(--canvas-to);
+
+  --font-sans: 'Inter', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, monospace;
 
   --radius-sm: calc(var(--radius) * 0.6);
   --radius-md: calc(var(--radius) * 0.8);
@@ -50,6 +61,79 @@
 }
 
 :root {
+  color-scheme: light;
+  --background: #f4f9f9;
+  --foreground: #16282d;
+
+  --card: #ffffff;
+  --card-foreground: #16282d;
+
+  --popover: #ffffff;
+  --popover-foreground: #16282d;
+
+  --primary: #00685a;
+  --primary-foreground: #ffffff;
+
+  --secondary: #eaf2f3;
+  --secondary-foreground: #16282d;
+
+  --muted: #eaf2f3;
+  --muted-foreground: #4d666d;
+
+  --accent: #1f5f96;
+  --accent-foreground: #ffffff;
+
+  --destructive: #b0243a;
+  --destructive-foreground: #ffffff;
+
+  --warning: #8f5300;
+  --warning-foreground: #ffffff;
+
+  --success: #00685a;
+  --success-foreground: #ffffff;
+
+  --info: #1f5f96;
+  --info-foreground: #ffffff;
+
+  --border: #d4e3e5;
+  --input: #a6c0c5;
+  --ring: #00806e;
+
+  --chart-1: #00806e;
+  --chart-2: #2a78bd;
+  --chart-3: #c47a0a;
+  --chart-4: #c93a50;
+  --chart-5: #6b858c;
+
+  --radius: 0.5rem;
+
+  --sidebar: #ffffff;
+  --sidebar-foreground: #16282d;
+  --sidebar-primary: #00685a;
+  --sidebar-primary-foreground: #ffffff;
+  --sidebar-accent: #def3ec;
+  --sidebar-accent-foreground: #00594d;
+  --sidebar-border: #d4e3e5;
+  --sidebar-ring: #00806e;
+
+  --field: #f4f8f9;
+  --overlay: rgb(16 40 45 / 45%);
+
+  --canvas-from: #f8fbfb;
+  --canvas-to: #edf5f5;
+  --brand-from: #006f5f;
+  --brand-to: #015b55;
+  --brand-shadow: 0 2px 6px rgb(0 91 80 / 24%);
+  --card-shadow: 0 1px 2px rgb(16 40 45 / 4%), 0 4px 12px rgb(16 40 45 / 4%);
+  --popover-shadow: 0 16px 40px rgb(16 40 45 / 16%);
+
+  --primary-soft: #dff4ee;
+  --accent-soft: #e6eefb;
+  --warning-soft: #ffefd3;
+  --destructive-soft: #fde8eb;
+}
+
+.dark {
   color-scheme: dark;
   --background: oklch(0.16 0.006 250);
   --foreground: oklch(0.95 0.005 250);
@@ -94,8 +178,6 @@
   --chart-4: oklch(0.68 0.2 22);
   --chart-5: oklch(0.7 0.05 250);
 
-  --radius: 0.5rem;
-
   --sidebar: oklch(0.14 0.006 250);
   --sidebar-foreground: oklch(0.9 0.005 250);
   --sidebar-primary: oklch(0.78 0.16 162);
@@ -104,13 +186,29 @@
   --sidebar-accent-foreground: oklch(0.85 0.12 162);
   --sidebar-border: oklch(1 0 0 / 8%);
   --sidebar-ring: oklch(0.78 0.16 162);
+
+  --field: oklch(0.18 0.007 250);
+  --overlay: oklch(0 0 0 / 75%);
+
+  --canvas-from: var(--background);
+  --canvas-to: var(--background);
+  --brand-from: oklch(0.8 0.15 162);
+  --brand-to: oklch(0.74 0.16 165);
+  --brand-shadow: 0 0 24px oklch(0.78 0.16 162 / 22%);
+  --card-shadow: none;
+  --popover-shadow: 0 24px 48px oklch(0 0 0 / 55%);
+
+  --primary-soft: color-mix(in oklab, var(--primary) 14%, var(--card));
+  --accent-soft: color-mix(in oklab, var(--accent) 14%, var(--card));
+  --warning-soft: color-mix(in oklab, var(--warning) 14%, var(--card));
+  --destructive-soft: color-mix(in oklab, var(--destructive) 14%, var(--card));
 }
 
 @layer base {
   * {
     @apply border-border outline-ring/50;
     scrollbar-width: thin;
-    scrollbar-color: oklch(1 0 0 / 18%) transparent;
+    scrollbar-color: color-mix(in oklab, var(--muted-foreground) 40%, transparent) transparent;
   }
   body {
     @apply bg-background text-foreground;
@@ -118,10 +216,31 @@
   }
 }
 
-@utility text-glow-primary {
-  text-shadow: 0 0 18px oklch(0.78 0.16 162 / 45%);
+/* Page background behind the cards. */
+@utility bg-canvas {
+  background-image: linear-gradient(180deg, var(--canvas-from), var(--canvas-to));
+}
+
+/* Primary action fill. */
+@utility bg-brand {
+  background-color: var(--primary);
+  background-image: linear-gradient(135deg, var(--brand-from), var(--brand-to));
 }
 
 @utility shadow-glow-primary {
-  box-shadow: 0 0 24px oklch(0.78 0.16 162 / 22%);
+  box-shadow: var(--brand-shadow);
+}
+
+@utility shadow-card {
+  box-shadow: var(--card-shadow);
+}
+
+@utility shadow-popover {
+  box-shadow: var(--popover-shadow);
+}
+
+/* Card surface fading into a soft tone: bg-tint-primary, bg-tint-warning, … */
+@utility bg-tint-* {
+  background-color: var(--card);
+  background-image: linear-gradient(180deg, var(--card) 10%, color-mix(in oklab, --value(--color-*) 75%, var(--card)));
 }
