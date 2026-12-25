@@ -39,7 +39,7 @@ export default function NeedsAttention({ openIncidents }) {
                     {title}
                     {showTarget && <span className="ml-2 font-mono text-xs font-normal text-muted-foreground">{incident.target}</span>}
                   </p>
-                  <p className="mt-0.5 break-words font-mono text-xs text-muted-foreground">{conditionText(incident)}</p>
+                  <p className="font-mono mt-0.5 break-words text-xs text-muted-foreground">{conditionText(incident)}</p>
                   {action && <p className="mt-0.5 text-xs text-primary">Recommended: {action}</p>}
                 </div>
                 <span className="shrink-0 font-mono text-xs text-muted-foreground">{formatAge(incident.opened_at)}</span>

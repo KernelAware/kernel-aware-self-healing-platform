@@ -22,10 +22,10 @@ export default function KernelActivity({ kernel }) {
       <PanelHeader
         title="Kernel Activity"
         icon={SquareTerminal}
-        action={<span className="font-mono text-[10px] uppercase tracking-wider text-muted-foreground">eBPF · last 24h</span>}
+        action={<span className="font-mono text-[11px] uppercase tracking-wider text-muted-foreground">eBPF · last 24h</span>}
       />
       {events.length === 0 ? (
-        <p className="px-4 pb-6 pt-3 text-sm text-muted-foreground">
+        <p className="flex flex-1 items-center justify-center px-4 pb-10 text-center text-sm text-muted-foreground">
           {data ? 'No notable kernel events in the last 24 hours.' : error ? 'Kernel events unavailable.' : 'Loading kernel events…'}
         </p>
       ) : (
