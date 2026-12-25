@@ -85,16 +85,16 @@ export default function Step13Disk({ form, onCancel }) {
   return <div className="space-y-4">
     <Panel className="p-4">
       <div className="mb-3 flex items-center justify-between">
-        <p className="font-mono text-[10px] uppercase tracking-widest text-muted-foreground">Review Checklist</p>
-        <span className="font-mono text-[10px] text-primary">12/12 Completed</span>
+        <p className="font-mono text-[11px] uppercase tracking-widest text-muted-foreground">Review Checklist</p>
+        <span className="font-mono text-[11px] text-primary">12/12 Completed</span>
       </div>
       <div className="grid grid-cols-2 gap-x-5 gap-y-2 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-6">
-        {["Basic Information", "Scope", "Monitor Source", "Targets & Metrics", "Conditions", "Severity", "Actions", "Safety & Approvals", "Retry & Cooldown", "Verification & Recovery", "Notifications", "Schedule"].map(item => <div key={item} className="flex items-center gap-2"><CheckCircle className="size-3.5 shrink-0 text-primary" /><span className="font-mono text-[10px] text-foreground">{item}</span></div>)}
+        {["Basic Information", "Scope", "Monitor Source", "Targets & Metrics", "Conditions", "Severity", "Actions", "Safety & Approvals", "Retry & Cooldown", "Verification & Recovery", "Notifications", "Schedule"].map(item => <div key={item} className="flex items-center gap-2"><CheckCircle className="size-3.5 shrink-0 text-primary" /><span className="font-mono text-[11px] text-foreground">{item}</span></div>)}
       </div>
     </Panel>
 
     <Panel className="p-5">
-      <p className="mb-4 font-mono text-[10px] uppercase tracking-widest text-muted-foreground">DISK RULE SUMMARY</p>
+      <p className="mb-4 font-mono text-[11px] uppercase tracking-widest text-muted-foreground">DISK RULE SUMMARY</p>
       <div className="grid grid-cols-2 gap-x-6 gap-y-4 md:grid-cols-3 lg:grid-cols-4">
         {[
           ["Rule Name", form.ruleName || "Not provided"],
@@ -105,13 +105,13 @@ export default function Step13Disk({ form, onCancel }) {
           ["Environment", form.environment || "Not specified"],
           ["Region", form.region || "Not specified"],
           ["Monitor Source", form.monitorSource || "Not specified"],
-        ].map(([label, shownValue]) => <div key={label}><p className="font-mono text-[10px] text-muted-foreground">{label}</p><p className={`font-mono text-xs ${label === "Severity" ? "text-warning" : label === "Status" && form.enabled ? "text-primary" : "text-foreground"} font-semibold`}>{shownValue}</p></div>)}
-        <div className="col-span-2 md:col-span-3 lg:col-span-4"><p className="font-mono text-[10px] text-muted-foreground">Description</p><p className="font-mono text-xs leading-relaxed text-foreground">{form.description || "Not provided"}</p></div>
+        ].map(([label, shownValue]) => <div key={label}><p className="text-[11px] text-muted-foreground">{label}</p><p className={`font-mono text-xs ${label === "Severity" ? "text-warning" : label === "Status" && form.enabled ? "text-primary" : "text-foreground"} font-semibold`}>{shownValue}</p></div>)}
+        <div className="col-span-2 md:col-span-3 lg:col-span-4"><p className="text-[11px] text-muted-foreground">Description</p><p className="text-xs leading-relaxed text-foreground">{form.description || "Not provided"}</p></div>
       </div>
     </Panel>
 
     <Panel className="p-4">
-      <p className="mb-3 font-mono text-[10px] uppercase tracking-widest text-muted-foreground">Disk Monitoring & Condition</p>
+      <p className="mb-3 font-mono text-[11px] uppercase tracking-widest text-muted-foreground">Disk Monitoring & Condition</p>
       <div className="grid grid-cols-2 gap-3 font-mono text-xs md:grid-cols-4">
         {[
           ["Metric", metricTitle],
@@ -127,7 +127,7 @@ export default function Step13Disk({ form, onCancel }) {
 
     <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
       <Panel className="p-4">
-        <p className="mb-3 font-mono text-[10px] uppercase tracking-widest text-muted-foreground">Scope</p>
+        <p className="mb-3 font-mono text-[11px] uppercase tracking-widest text-muted-foreground">Scope</p>
         <div className="space-y-2 font-mono text-xs">
           <p><span className="mr-3 inline-block w-24 text-muted-foreground">Environment</span><span className="text-foreground">{form.environment || "Not specified"}</span></p>
           <p><span className="mr-3 inline-block w-24 text-muted-foreground">Region</span><span className="text-foreground">{form.region || "Not specified"}</span></p>
@@ -135,23 +135,23 @@ export default function Step13Disk({ form, onCancel }) {
         </div>
       </Panel>
       <Panel className="p-4">
-        <p className="mb-3 font-mono text-[10px] uppercase tracking-widest text-muted-foreground">Monitoring Overview</p>
+        <p className="mb-3 font-mono text-[11px] uppercase tracking-widest text-muted-foreground">Monitoring Overview</p>
         <div className="grid grid-cols-2 gap-3">
-          {[["Source", form.monitorSource || "Not specified"], ["Targets", String(targets.length)], ["Metrics", String(metricCount)], ["Trigger Conditions", String(conditionCount)]].map(([label, shownValue]) => <div key={label} className="rounded-md border border-border bg-card p-3"><p className="font-mono text-[10px] text-muted-foreground">{label}</p><p className="mt-1 font-mono text-sm font-semibold text-primary">{shownValue}</p></div>)}
+          {[["Source", form.monitorSource || "Not specified"], ["Targets", String(targets.length)], ["Metrics", String(metricCount)], ["Trigger Conditions", String(conditionCount)]].map(([label, shownValue]) => <div key={label} className="rounded-md border border-border bg-card p-3"><p className="text-[11px] text-muted-foreground">{label}</p><p className="mt-1 text-sm font-semibold text-primary">{shownValue}</p></div>)}
         </div>
       </Panel>
     </div>
 
     <Panel className="p-4">
-      <div className="mb-3 flex items-center justify-between"><p className="font-mono text-[10px] uppercase tracking-widest text-muted-foreground">Targets & Metrics</p><span className="font-mono text-[10px] text-muted-foreground">{targets.length} target{targets.length === 1 ? "" : "s"}</span></div>
-      {targets.length === 0 ? <div className="rounded-md border border-dashed border-border p-4 text-center"><p className="font-mono text-xs text-muted-foreground">No targets configured.</p></div> : <div className="grid grid-cols-1 gap-3 xl:grid-cols-2">
+      <div className="mb-3 flex items-center justify-between"><p className="font-mono text-[11px] uppercase tracking-widest text-muted-foreground">Targets & Metrics</p><span className="font-mono text-[11px] text-muted-foreground">{targets.length} target{targets.length === 1 ? "" : "s"}</span></div>
+      {targets.length === 0 ? <div className="rounded-md border border-dashed border-border p-4 text-center"><p className="text-xs text-muted-foreground">No targets configured.</p></div> : <div className="grid grid-cols-1 gap-3 xl:grid-cols-2">
         {targets.map((item, targetIndex) => <div key={`${item.name || item.type}-${targetIndex}`} className="rounded-md border border-border bg-card p-3">
-          <div className="mb-3 flex items-center justify-between gap-3"><span className="font-mono text-xs font-semibold text-primary">{item.name || "Unknown target"}</span><span className="rounded border border-border px-2 py-0.5 font-mono text-[9px] text-muted-foreground">{item.type || "target"}</span></div>
+          <div className="mb-3 flex items-center justify-between gap-3"><span className="font-mono text-xs font-semibold text-primary">{item.name || "Unknown target"}</span><span className="rounded border border-border px-2 py-0.5 font-mono text-[10px] text-muted-foreground">{item.type || "target"}</span></div>
           {Array.isArray(item.metrics) && item.metrics.length ? <div className="space-y-2">{item.metrics.map((itemMetric, metricIndex) => <div key={`${itemMetric.name}-${metricIndex}`} className="rounded-md border border-border/70 bg-secondary/10 p-2.5">
-            <p className="font-mono text-[11px] font-semibold text-foreground">{DISK_METRICS.find(entry => entry.id === itemMetric.name)?.title || itemMetric.name || "Unnamed metric"}</p>
-            {itemMetric.name && <p className="mt-0.5 font-mono text-[10px] text-muted-foreground">{itemMetric.name}</p>}
-            {Array.isArray(itemMetric.conditions) && itemMetric.conditions.length ? <div className="mt-2 space-y-1">{itemMetric.conditions.map((itemCondition, conditionIndex) => <p key={conditionIndex} className="font-mono text-[10px] text-muted-foreground"><span className="text-foreground">{conditionText(itemCondition)}</span></p>)}</div> : <p className="mt-1 font-mono text-[10px] text-muted-foreground">No conditions configured.</p>}
-          </div>)}</div> : <p className="font-mono text-[10px] text-muted-foreground">No metrics configured.</p>}
+            <p className="text-[11px] font-semibold text-foreground">{DISK_METRICS.find(entry => entry.id === itemMetric.name)?.title || itemMetric.name || "Unnamed metric"}</p>
+            {itemMetric.name && <p className="font-mono mt-0.5 text-[10px] text-muted-foreground">{itemMetric.name}</p>}
+            {Array.isArray(itemMetric.conditions) && itemMetric.conditions.length ? <div className="mt-2 space-y-1">{itemMetric.conditions.map((itemCondition, conditionIndex) => <p key={conditionIndex} className="font-mono text-[10px] text-muted-foreground"><span className="text-foreground">{conditionText(itemCondition)}</span></p>)}</div> : <p className="mt-1 text-[10px] text-muted-foreground">No conditions configured.</p>}
+          </div>)}</div> : <p className="text-[10px] text-muted-foreground">No metrics configured.</p>}
         </div>)}
       </div>}
     </Panel>
@@ -159,7 +159,7 @@ export default function Step13Disk({ form, onCancel }) {
     <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
       <Panel className="p-4">
         <p className="mb-3 font-mono text-[10px] uppercase tracking-widest text-muted-foreground">Actions</p>
-        {actions.length ? <div className="space-y-2">{actions.map((action, index) => <div key={index} className="flex items-center gap-2 rounded-md border border-border bg-card px-3 py-2"><CheckCircle className="size-3.5 shrink-0 text-primary" /><span className="font-mono text-xs text-foreground">{typeof action === "string" ? action : action?.type || "Unknown action"}</span></div>)}</div> : <div className="rounded-md border border-dashed border-border p-3"><p className="font-mono text-xs text-muted-foreground">No actions configured.</p></div>}
+        {actions.length ? <div className="space-y-2">{actions.map((action, index) => <div key={index} className="flex items-center gap-2 rounded-md border border-border bg-card px-3 py-2"><CheckCircle className="size-3.5 shrink-0 text-primary" /><span className="font-mono text-xs text-foreground">{typeof action === "string" ? action : action?.type || "Unknown action"}</span></div>)}</div> : <div className="rounded-md border border-dashed border-border p-3"><p className="text-xs text-muted-foreground">No actions configured.</p></div>}
       </Panel>
       <Panel className="p-4">
         <p className="mb-3 font-mono text-[10px] uppercase tracking-widest text-muted-foreground">Safety & Approvals</p>
@@ -184,7 +184,7 @@ export default function Step13Disk({ form, onCancel }) {
         <p className="mb-3 font-mono text-[10px] uppercase tracking-widest text-muted-foreground">Recovery</p>
         <div className="space-y-3 font-mono text-xs">
           <p className="flex justify-between gap-4"><span className="text-muted-foreground">Verification</span><span className="text-foreground">{form.recovery?.required ? "Required" : "Not Required"}</span></p>
-          {recoveryConditions.length ? <div><p className="mb-2 text-[10px] text-muted-foreground">Recovery Conditions</p><div className="space-y-2">{recoveryConditions.map((item, index) => <div key={index} className="rounded-md border border-border bg-card p-2.5"><div className="flex items-center justify-between gap-3"><span className="font-semibold text-primary">{item.metric || "Not configured"}</span><span className="text-[9px] text-muted-foreground">Condition {index + 1}</span></div><p className="mt-1.5 text-[10px] text-foreground">{recoveryText(item)}</p></div>)}</div></div> : <div className="rounded-md border border-dashed border-border bg-secondary/10 p-3"><p className="text-[10px] text-muted-foreground">{form.recovery?.required ? "No recovery condition configured." : "Opposite of trigger conditions will be used for recovery verification."}</p></div>}
+          {recoveryConditions.length ? <div><p className="mb-2 text-[10px] text-muted-foreground">Recovery Conditions</p><div className="space-y-2">{recoveryConditions.map((item, index) => <div key={index} className="rounded-md border border-border bg-card p-2.5"><div className="flex items-center justify-between gap-3"><span className="font-semibold text-primary">{item.metric || "Not configured"}</span><span className="text-[10px] text-muted-foreground">Condition {index + 1}</span></div><p className="mt-1.5 text-[10px] text-foreground">{recoveryText(item)}</p></div>)}</div></div> : <div className="rounded-md border border-dashed border-border bg-secondary/10 p-3"><p className="text-[10px] text-muted-foreground">{form.recovery?.required ? "No recovery condition configured." : "Opposite of trigger conditions will be used for recovery verification."}</p></div>}
         </div>
       </Panel>
     </div>
@@ -193,9 +193,9 @@ export default function Step13Disk({ form, onCancel }) {
       <Panel className="p-4">
         <p className="mb-3 font-mono text-[10px] uppercase tracking-widest text-muted-foreground">Notifications</p>
         <div className="space-y-3">
-          <div><p className="mb-1 font-mono text-[10px] text-muted-foreground">Events</p>{notifications.events?.length ? <div className="flex flex-wrap gap-1.5">{notifications.events.map(event => <span key={event} className="rounded border border-border bg-card px-2 py-1 font-mono text-[10px] text-foreground">{event}</span>)}</div> : <p className="font-mono text-xs text-muted-foreground">None configured</p>}</div>
-          <div><p className="mb-1 font-mono text-[10px] text-muted-foreground">Channels</p><p className="font-mono text-xs text-foreground">{notifications.channels?.length ? notifications.channels.join(", ") : "None configured"}</p></div>
-          <div><p className="mb-1 font-mono text-[10px] text-muted-foreground">Recipients</p><p className="break-words font-mono text-xs text-foreground">{notifications.recipients?.length ? notifications.recipients.join(", ") : "None configured"}</p></div>
+          <div><p className="mb-1 text-[10px] text-muted-foreground">Events</p>{notifications.events?.length ? <div className="flex flex-wrap gap-1.5">{notifications.events.map(event => <span key={event} className="rounded border border-border bg-card px-2 py-1 font-mono text-[10px] text-foreground">{event}</span>)}</div> : <p className="text-xs text-muted-foreground">None configured</p>}</div>
+          <div><p className="mb-1 text-[10px] text-muted-foreground">Channels</p><p className="font-mono text-xs text-foreground">{notifications.channels?.length ? notifications.channels.join(", ") : "None configured"}</p></div>
+          <div><p className="mb-1 text-[10px] text-muted-foreground">Recipients</p><p className="break-words font-mono text-xs text-foreground">{notifications.recipients?.length ? notifications.recipients.join(", ") : "None configured"}</p></div>
         </div>
       </Panel>
       <Panel className="p-4">
@@ -210,15 +210,15 @@ export default function Step13Disk({ form, onCancel }) {
     </div>
 
     <Panel className="p-4">
-      <p className="mb-2 font-mono text-[10px] uppercase tracking-widest text-muted-foreground">Rule Logic</p>
-      <p className="font-mono text-xs leading-relaxed text-foreground">When the configured Disk condition for <span className="font-semibold">{metricTitle}</span> is satisfied, this rule will create a <span className="font-semibold text-warning">{form.severity || "Warning"}</span> severity incident and execute the configured actions according to its safety, retry, recovery, notification, and schedule settings.</p>
+      <p className="mb-2 font-mono text-[11px] uppercase tracking-widest text-muted-foreground">Rule Logic</p>
+      <p className="text-xs leading-relaxed text-foreground">When the configured Disk condition for <span className="font-semibold">{metricTitle}</span> is satisfied, this rule will create a <span className="font-semibold text-warning">{form.severity || "Warning"}</span> severity incident and execute the configured actions according to its safety, retry, recovery, notification, and schedule settings.</p>
     </Panel>
 
-    {saveError && <Panel className="border-destructive/40 bg-destructive/5 p-4"><p className="font-mono text-xs text-destructive">Unable to save Disk rule: {saveError}</p></Panel>}
-    {saveState === "saved" && <Panel className="border-primary/40 bg-primary/5 p-4"><div className="flex items-center gap-2"><CheckCircle className="size-4 text-primary" /><p className="font-mono text-xs text-primary">Disk rule saved successfully.</p></div></Panel>}
+    {saveError && <Panel className="border-destructive/40 bg-destructive/5 p-4"><p className="text-xs text-destructive">Unable to save Disk rule: {saveError}</p></Panel>}
+    {saveState === "saved" && <Panel className="border-primary/40 bg-primary/5 p-4"><div className="flex items-center gap-2"><CheckCircle className="size-4 text-primary" /><p className="text-xs text-primary">Disk rule saved successfully.</p></div></Panel>}
     <div className="flex justify-end gap-3 pt-1">
-      <button type="button" onClick={onCancel} className="inline-flex h-9 items-center gap-2 rounded-md border border-border bg-card px-5 font-mono text-xs text-foreground transition-colors hover:bg-secondary">Exit Review</button>
-      <button type="button" onClick={saveRule} disabled={saveState === "saving" || saveState === "saved"} className="inline-flex h-9 items-center gap-2 rounded-md bg-primary px-6 font-mono text-xs font-bold text-primary-foreground shadow-glow-primary transition-colors hover:bg-primary/90 disabled:cursor-not-allowed disabled:opacity-50">{saveState === "saving" ? "Saving..." : saveState === "saved" ? "Saved" : "Save Rule"}<ArrowRight className="size-3.5" /></button>
+      <button type="button" onClick={onCancel} className="inline-flex h-9 items-center gap-2 rounded-md border border-border bg-card px-5 text-xs text-foreground transition-colors hover:bg-secondary">Exit Review</button>
+      <button type="button" onClick={saveRule} disabled={saveState === "saving" || saveState === "saved"} className="inline-flex h-9 items-center gap-2 rounded-md bg-brand px-6 text-xs font-semibold text-primary-foreground shadow-glow-primary transition-colors hover:brightness-110 disabled:cursor-not-allowed disabled:opacity-50">{saveState === "saving" ? "Saving..." : saveState === "saved" ? "Saved" : "Save Rule"}<ArrowRight className="size-3.5" /></button>
     </div>
   </div>
 }

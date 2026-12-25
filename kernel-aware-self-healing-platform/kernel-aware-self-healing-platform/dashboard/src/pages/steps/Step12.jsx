@@ -86,7 +86,7 @@ export default function Step12({ form, setForm }) {
   return (
     <Panel className="p-6">
       <div className="mb-6">
-        <p className="font-mono text-[10px] uppercase tracking-widest text-primary font-bold">
+        <p className="font-mono text-xs uppercase tracking-widest text-primary font-bold">
           12. Schedule
         </p>
 
@@ -98,7 +98,7 @@ export default function Step12({ form, setForm }) {
       <div className="space-y-6">
 
         <div>
-          <p className="font-mono text-xs font-semibold text-foreground mb-3">
+          <p className="text-xs font-semibold text-foreground mb-3">
             Activation
           </p>
 
@@ -126,14 +126,14 @@ export default function Step12({ form, setForm }) {
                   )}
                 >
                   <div className="flex items-center justify-between">
-                    <p className="font-mono text-xs font-semibold text-foreground">
+                    <p className="text-xs font-semibold text-foreground">
                       {option.label}
                     </p>
 
                     <Radio checked={selected} />
                   </div>
 
-                  <p className="font-mono text-[10px] text-muted-foreground">
+                  <p className="text-[11px] text-muted-foreground">
                     {option.desc}
                   </p>
                 </label>
@@ -146,7 +146,7 @@ export default function Step12({ form, setForm }) {
           <div className="space-y-4">
 
             <div>
-              <p className="font-mono text-xs font-semibold text-foreground mb-3">
+              <p className="text-xs font-semibold text-foreground mb-3">
                 Active Days
               </p>
 
@@ -169,7 +169,7 @@ export default function Step12({ form, setForm }) {
                         onClick={() => toggleDay(day)}
                       />
 
-                      <span className="font-mono text-[10px] text-foreground">
+                      <span className="font-mono text-[11px] text-foreground">
                         {day}
                       </span>
                     </label>
@@ -181,7 +181,7 @@ export default function Step12({ form, setForm }) {
             <div className="flex gap-4">
 
               <div className="flex-1">
-                <label className="block font-mono text-xs font-semibold text-foreground mb-2">
+                <label className="block text-xs font-semibold text-foreground mb-2">
                   Start Time
                 </label>
 
@@ -197,12 +197,12 @@ export default function Step12({ form, setForm }) {
                       },
                     }))
                   }
-                  className="w-full rounded-md border border-border bg-card px-3 py-2.5 font-mono text-xs text-foreground focus:border-ring focus:outline-none"
+                  className="w-full rounded-md border border-input bg-field px-3 py-2.5 font-mono text-xs text-foreground focus:border-ring focus:outline-none"
                 />
               </div>
 
               <div className="flex-1">
-                <label className="block font-mono text-xs font-semibold text-foreground mb-2">
+                <label className="block text-xs font-semibold text-foreground mb-2">
                   End Time
                 </label>
 
@@ -218,7 +218,7 @@ export default function Step12({ form, setForm }) {
                       },
                     }))
                   }
-                  className="w-full rounded-md border border-border bg-card px-3 py-2.5 font-mono text-xs text-foreground focus:border-ring focus:outline-none"
+                  className="w-full rounded-md border border-input bg-field px-3 py-2.5 font-mono text-xs text-foreground focus:border-ring focus:outline-none"
                 />
               </div>
 
@@ -228,7 +228,7 @@ export default function Step12({ form, setForm }) {
         )}
 
         <div>
-          <p className="font-mono text-xs font-semibold text-foreground mb-3">
+          <p className="text-xs font-semibold text-foreground mb-3">
             Maintenance Mode
           </p>
 
@@ -254,7 +254,7 @@ export default function Step12({ form, setForm }) {
         </div>
 
         <div>
-          <p className="font-mono text-xs font-semibold text-foreground mb-2">
+          <p className="text-xs font-semibold text-foreground mb-2">
             Timezone
           </p>
 
@@ -272,7 +272,7 @@ export default function Step12({ form, setForm }) {
                   },
                 }))
               }
-              className="w-full appearance-none rounded-md border border-border bg-card pl-9 pr-8 py-2.5 font-mono text-xs text-foreground focus:border-ring focus:outline-none cursor-pointer"
+              className="w-full appearance-none rounded-md border border-input bg-field pl-9 pr-8 py-2.5 text-xs text-foreground focus:border-ring focus:outline-none cursor-pointer"
             >
               {TIMEZONES.map(zone => (
                 <option key={zone.id} value={zone.id}>

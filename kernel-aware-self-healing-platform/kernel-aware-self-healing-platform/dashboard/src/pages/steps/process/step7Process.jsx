@@ -102,7 +102,7 @@ export default function Step7({ form, setForm }) {
     <>
       <Panel className="p-6">
         <div className="mb-5">
-          <p className="font-mono text-[10px] uppercase tracking-widest text-primary font-bold">
+          <p className="font-mono text-xs uppercase tracking-widest text-primary font-bold">
             7. Actions (What to Do)
           </p>
 
@@ -144,15 +144,15 @@ export default function Step7({ form, setForm }) {
                     action.bg
                   )}
                 >
-                  <Icon className="size-4 text-white" />
+                  <Icon className="size-4" />
                 </div>
 
                 <div className="flex-1 min-w-0">
-                  <p className="font-mono text-xs font-semibold text-foreground leading-tight">
+                  <p className="text-xs font-semibold text-foreground leading-tight">
                     {action.title}
                   </p>
 
-                  <p className="font-mono text-[10px] text-muted-foreground leading-tight mt-0.5">
+                  <p className="text-xs text-muted-foreground leading-tight mt-0.5">
                     {action.desc}
                   </p>
 
@@ -163,7 +163,7 @@ export default function Step7({ form, setForm }) {
                         event.stopPropagation();
                         openScriptDialog(action);
                       }}
-                      className="mt-2 text-[10px] font-mono text-primary underline"
+                      className="mt-2 text-xs text-primary underline"
                     >
                       {hasScript ? "Edit script" : "Configure script"}
                     </button>
@@ -198,7 +198,7 @@ export default function Step7({ form, setForm }) {
 
       {dialogAction && (
         <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-overlay p-4"
           onClick={closeDialog}
         >
           <div

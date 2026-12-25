@@ -140,7 +140,7 @@ export default function Step4Process({ form, setForm }) {
 
       {/* Header */}
       <div className="mb-6">
-        <p className="font-mono text-[10px] uppercase tracking-widest text-primary font-bold">
+        <p className="font-mono text-xs uppercase tracking-widest text-primary font-bold">
           4. Target & Metric
         </p>
 
@@ -157,7 +157,7 @@ export default function Step4Process({ form, setForm }) {
           {/* Process Selection */}
           <div>
 
-            <label className="block font-mono text-[11px] text-foreground mb-1.5">
+            <label className="block text-[11px] text-foreground mb-1.5">
               Target Processes{" "}
               <span className="text-destructive">*</span>
             </label>
@@ -189,7 +189,7 @@ export default function Step4Process({ form, setForm }) {
 
                   {filteredProcesses.length === 0 ? (
 
-                    <p className="px-3 py-3 font-mono text-[11px] text-muted-foreground">
+                    <p className="px-3 py-3 text-[11px] text-muted-foreground">
                       No matching processes.
                     </p>
 
@@ -230,7 +230,7 @@ export default function Step4Process({ form, setForm }) {
                             </span>
 
                             {process.recommended && (
-                              <span className="ml-2 text-green-500">
+                              <span className="ml-2 text-success">
                                 Recommended
                               </span>
                             )}
@@ -280,7 +280,7 @@ export default function Step4Process({ form, setForm }) {
                           handleProcessChange(process)
                         }
                       }}
-                      className="flex items-center gap-2 rounded-md border border-primary/30 bg-primary/10 px-2.5 py-1.5 font-mono text-[10px] text-primary hover:bg-primary/20"
+                      className="flex items-center gap-2 rounded-md border border-primary/30 bg-primary/10 px-2.5 py-1.5 text-[11px] text-primary hover:bg-primary/20"
                     >
 
                       <span>
@@ -302,7 +302,7 @@ export default function Step4Process({ form, setForm }) {
               </div>
             )}
 
-            <p className="mt-1 font-mono text-[10px] text-muted-foreground">
+            <p className="mt-1 text-[11px] text-muted-foreground">
               Type a process name and select multiple processes from the list.
             </p>
 
@@ -322,11 +322,11 @@ export default function Step4Process({ form, setForm }) {
 
               <div className="flex items-center justify-between mb-3">
 
-                <p className="font-mono text-[10px] font-bold uppercase tracking-wider text-primary">
+                <p className="font-mono text-[11px] font-bold uppercase tracking-wider text-primary">
                   Selected Processes
                 </p>
 
-                <span className="font-mono text-[10px] text-muted-foreground">
+                <span className="font-mono text-[11px] text-muted-foreground">
                   {selectedProcesses.length} selected
                 </span>
 
@@ -335,7 +335,7 @@ export default function Step4Process({ form, setForm }) {
 
               {selectedProcesses.length === 0 ? (
 
-                <p className="font-mono text-[11px] text-muted-foreground">
+                <p className="text-[11px] text-muted-foreground">
                   No processes selected.
                 </p>
 
@@ -363,11 +363,11 @@ export default function Step4Process({ form, setForm }) {
                       {/* PID */}
                       <div>
 
-                        <p className="text-muted-foreground font-mono text-[10px]">
+                        <p className="text-muted-foreground font-mono text-[11px]">
                           PID
                         </p>
 
-                        <p className="text-foreground font-mono text-[10px]">
+                        <p className="text-foreground font-mono text-[11px]">
                           {process.pid}
                         </p>
 
@@ -377,11 +377,11 @@ export default function Step4Process({ form, setForm }) {
                       {/* Status */}
                       <div>
 
-                        <p className="text-muted-foreground font-mono text-[10px]">
+                        <p className="text-muted-foreground font-mono text-[11px]">
                           Status
                         </p>
 
-                        <p className="text-foreground font-mono text-[10px]">
+                        <p className="text-foreground font-mono text-[11px]">
                           {process.status}
                         </p>
 
@@ -391,11 +391,11 @@ export default function Step4Process({ form, setForm }) {
                       {/* CPU */}
                       <div>
 
-                        <p className="text-muted-foreground font-mono text-[10px]">
+                        <p className="text-muted-foreground font-mono text-[11px]">
                           CPU
                         </p>
 
-                        <p className="text-foreground font-mono text-[10px]">
+                        <p className="text-foreground font-mono text-[11px]">
                           {process.cpu_percent}%
                         </p>
 
@@ -405,11 +405,11 @@ export default function Step4Process({ form, setForm }) {
                       {/* Memory */}
                       <div>
 
-                        <p className="text-muted-foreground font-mono text-[10px]">
+                        <p className="text-muted-foreground font-mono text-[11px]">
                           Memory
                         </p>
 
-                        <p className="text-foreground font-mono text-[10px]">
+                        <p className="text-foreground font-mono text-[11px]">
                           {Number(process.memory_percent || 0).toFixed(1)}%
                         </p>
 
@@ -419,11 +419,11 @@ export default function Step4Process({ form, setForm }) {
                       {/* Service */}
                       <div>
 
-                        <p className="text-muted-foreground font-mono text-[10px]">
+                        <p className="text-muted-foreground font-mono text-[11px]">
                           Related Service
                         </p>
 
-                        <p className="text-foreground font-mono text-[10px]">
+                        <p className="text-foreground font-mono text-[11px]">
                           {process.service || "None"}
                         </p>
 
@@ -436,7 +436,7 @@ export default function Step4Process({ form, setForm }) {
                         onClick={() =>
                           handleProcessChange(process)
                         }
-                        className="text-[10px] text-destructive hover:underline"
+                        className="text-[11px] text-destructive hover:underline"
                       >
                         Remove
                       </button>
@@ -460,11 +460,11 @@ export default function Step4Process({ form, setForm }) {
 
           <div className="rounded-md border border-primary/20 bg-primary/5 p-4 h-full">
 
-            <p className="font-mono text-[10px] font-bold uppercase tracking-wider text-primary mb-2">
+            <p className="font-mono text-[11px] font-bold uppercase tracking-wider text-primary mb-2">
               About Process Policies and User Rules
             </p>
 
-            <p className="font-mono text-[11px] text-muted-foreground leading-relaxed">
+            <p className="text-[11px] text-muted-foreground leading-relaxed">
               Analyze and detect abnormal behavior or rule violations
               on selected processes, make decisions based on configured
               policies, execute appropriate recovery actions, and verify

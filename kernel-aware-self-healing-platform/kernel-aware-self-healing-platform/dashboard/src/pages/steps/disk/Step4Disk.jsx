@@ -13,7 +13,7 @@ const TARGET_OPTIONS = [
 
 function TargetScopeSelect({ value, onChange }) {
   return <div className="relative">
-    <select value={value} onChange={event => onChange(event.target.value)} className="w-full appearance-none rounded-md border border-border bg-card px-3 pr-8 py-2.5 font-mono text-xs text-foreground focus:border-ring focus:outline-none cursor-pointer">
+    <select value={value} onChange={event => onChange(event.target.value)} className="w-full appearance-none rounded-md border border-input bg-field px-3 pr-8 py-2.5 text-xs text-foreground focus:border-ring focus:outline-none cursor-pointer">
       {!value && <option value="" disabled hidden>Select a target scope...</option>}
       {TARGET_OPTIONS.map(option => <option key={option.value} value={option.value} className="bg-card">{option.label}</option>)}
     </select>
@@ -59,7 +59,7 @@ const formatMetricValue = (metric, value) => {
 
 function DetailsValue({ label, value }) {
   return <div className="flex items-start justify-between gap-4 border-t border-emerald-700/10 pt-2">
-    <span className="font-mono text-[11px] text-muted-foreground">{label}</span>
+    <span className="text-[11px] text-muted-foreground">{label}</span>
     <span className="text-right font-mono text-[11px] font-semibold text-foreground">{value}</span>
   </div>
 }
@@ -390,100 +390,100 @@ export default function Step4Disk({ form, setForm, validationError, clearValidat
   }
 
   return <Panel className="p-6">
-    <div className="mb-6"><p className="font-mono text-[10px] uppercase tracking-widest text-primary font-bold">4. DISK TARGET & METRIC</p><p className="mt-0.5 text-xs text-muted-foreground">Choose where this Disk rule should apply.</p></div>
+    <div className="mb-6"><p className="font-mono text-xs uppercase tracking-widest text-primary font-bold">4. DISK TARGET & METRIC</p><p className="mt-0.5 text-xs text-muted-foreground">Choose where this Disk rule should apply.</p></div>
     <div className="space-y-5">
       <div>
-        <label className="mb-1.5 block font-mono text-[11px] text-foreground">Target scope — Where should this Disk rule apply?</label>
+        <label className="mb-1.5 block text-[11px] text-foreground">Target scope — Where should this Disk rule apply?</label>
         <TargetScopeSelect value={selectedTarget} onChange={chooseTarget} />
       </div>
       {!selectedTarget && diskTarget?.type === "process"
         ? <p role="status" className="rounded-md border border-warning/40 bg-warning/5 px-3 py-2.5 font-mono text-xs text-warning">This rule still has a Process target from its previous monitor selection. Disk rules require Whole system or Specific partition; choose a Disk scope before continuing.</p>
-        : !selectedTarget && <p className="font-mono text-xs text-muted-foreground">Choose a target scope before selecting a disk metric.</p>}
+        : !selectedTarget && <p className="text-xs text-muted-foreground">Choose a target scope before selecting a disk metric.</p>}
       {selectedTarget === "partition" && <div>
-        <label className="mb-1.5 block font-mono text-[11px] text-foreground">Select partition</label>
-        {partitionState === "loading" && <p className="rounded-md border border-border bg-card px-3 py-2.5 font-mono text-xs text-muted-foreground">Discovering mounted partitions from Prometheus...</p>}
-        {partitionState === "error" && <p className="rounded-md border border-destructive/40 bg-destructive/5 px-3 py-2.5 font-mono text-xs text-destructive">Unable to load partitions: {partitionError}</p>}
-        {partitionState === "empty" && <p className="rounded-md border border-border bg-card px-3 py-2.5 font-mono text-xs text-muted-foreground">No selectable mounted partitions are available from Prometheus.</p>}
+        <label className="mb-1.5 block text-[11px] text-foreground">Select partition</label>
+        {partitionState === "loading" && <p className="rounded-md border border-border bg-card px-3 py-2.5 text-xs text-muted-foreground">Discovering mounted partitions from Prometheus...</p>}
+        {partitionState === "error" && <p className="rounded-md border border-destructive/40 bg-destructive/5 px-3 py-2.5 text-xs text-destructive">Unable to load partitions: {partitionError}</p>}
+        {partitionState === "empty" && <p className="rounded-md border border-border bg-card px-3 py-2.5 text-xs text-muted-foreground">No selectable mounted partitions are available from Prometheus.</p>}
         {partitionState === "ready" && <SelectBox value={selectedPartition} options={[{ value: "", label: "Choose a partition..." }, ...partitions.map(item => ({ value: item.device, label: `${item.device}${item.mountpoint ? ` — ${item.mountpoint}` : ""}${item.filesystem ? ` (${item.filesystem})` : ""}` }))]} onChange={choosePartition} />}
       </div>}
-      {selectedTarget === "partition" && !selectedPartition && <p className="font-mono text-xs text-muted-foreground">Choose a partition before selecting a disk metric.</p>}
+      {selectedTarget === "partition" && !selectedPartition && <p className="text-xs text-muted-foreground">Choose a partition before selecting a disk metric.</p>}
       {canChooseMetric && <div>
-        <label className="mb-1.5 block font-mono text-[11px] text-foreground">Disk Metric <span className="text-destructive">*</span></label>
-        {metricState === "loading" && <p className="rounded-md border border-border bg-card px-3 py-2.5 font-mono text-xs text-muted-foreground">Loading metrics from Prometheus...</p>}
-        {metricState === "error" && <p className="rounded-md border border-destructive/40 bg-destructive/5 px-3 py-2.5 font-mono text-xs text-destructive">Unable to load disk metrics: {metricError}</p>}
-        {metricState === "empty" && <p className="rounded-md border border-warning/40 bg-warning/5 px-3 py-2.5 font-mono text-xs text-warning">Prometheus returned no KAISP disk metrics.</p>}
+        <label className="mb-1.5 block text-[11px] text-foreground">Disk Metric <span className="text-destructive">*</span></label>
+        {metricState === "loading" && <p className="rounded-md border border-border bg-card px-3 py-2.5 text-xs text-muted-foreground">Loading metrics from Prometheus...</p>}
+        {metricState === "error" && <p className="rounded-md border border-destructive/40 bg-destructive/5 px-3 py-2.5 text-xs text-destructive">Unable to load disk metrics: {metricError}</p>}
+        {metricState === "empty" && <p className="rounded-md border border-warning/40 bg-warning/5 px-3 py-2.5 text-xs text-warning">Prometheus returned no KAISP disk metrics.</p>}
         {metricState === "ready" && (metricOptions.length
           ? <SelectBox value={metricOptions.find(item => item.id === form.metric)?.id || metricOptions[0]?.id || ""} options={metricOptions.map(item => ({ value: item.id, label: item.id }))} onChange={value => updateDiskMetric(setForm, value)} />
-          : <p className="rounded-md border border-border bg-card px-3 py-2.5 font-mono text-xs text-muted-foreground">No compatible disk metrics are available for this target scope.</p>)}
+          : <p className="rounded-md border border-border bg-card px-3 py-2.5 text-xs text-muted-foreground">No compatible disk metrics are available for this target scope.</p>)}
       </div>}
       {validationError && <p role="alert" className="rounded-md border border-destructive/40 bg-destructive/5 px-3 py-2.5 font-mono text-xs text-destructive">{validationError}</p>}
 
       {selectedTarget === "process" && <div>
-        <label className="mb-1.5 block font-mono text-[11px] text-foreground">Select Process</label>
-        {processState === "loading" && <p className="rounded-md border border-border bg-card px-3 py-2.5 font-mono text-xs text-muted-foreground">Loading discovered processes...</p>}
-        {processState === "error" && <p className="rounded-md border border-destructive/40 bg-destructive/5 px-3 py-2.5 font-mono text-xs text-destructive">Unable to load processes: {processError}</p>}
-        {processState === "empty" && <p className="rounded-md border border-border bg-card px-3 py-2.5 font-mono text-xs text-muted-foreground">No processes are currently available from Prometheus.</p>}
+        <label className="mb-1.5 block text-[11px] text-foreground">Select Process</label>
+        {processState === "loading" && <p className="rounded-md border border-border bg-card px-3 py-2.5 text-xs text-muted-foreground">Loading discovered processes...</p>}
+        {processState === "error" && <p className="rounded-md border border-destructive/40 bg-destructive/5 px-3 py-2.5 text-xs text-destructive">Unable to load processes: {processError}</p>}
+        {processState === "empty" && <p className="rounded-md border border-border bg-card px-3 py-2.5 text-xs text-muted-foreground">No processes are currently available from Prometheus.</p>}
         {processState === "ready" && <SelectBox value={form.processId || diskTarget?.pid || ""} options={[{ value: "", label: "Choose a process..." }, ...(selectedProcess && !processes.some(item => item.pid === selectedProcess.pid) ? [{ value: selectedProcess.pid, label: `${selectedProcess.name} (PID ${selectedProcess.pid})` }] : []), ...processes.map(item => ({ value: item.pid, label: `${item.name} (PID ${item.pid})` }))]} onChange={chooseProcess} />}
       </div>}
 
       {selectedTarget === "system" && <section className="space-y-3 rounded-md border border-emerald-700/20 bg-emerald-500/10 p-4">
         <div className="flex items-start justify-between gap-4">
-          <div><h2 className="font-mono text-xs font-bold text-emerald-800 dark:text-emerald-300">Whole-System Disk Overview</h2><p className="mt-1 font-mono text-[11px] leading-relaxed text-muted-foreground">Whole-system rules use aggregate Disk I/O metrics. Capacity and usage figures below are informational summaries of the selected system’s partitions.</p></div>
-          <button type="button" onClick={removeTarget} className="shrink-0 rounded border border-border px-2.5 py-1.5 font-mono text-[10px] text-foreground hover:bg-card">Remove</button>
+          <div><h2 className="text-xs font-bold text-emerald-800 dark:text-emerald-300">Whole-System Disk Overview</h2><p className="mt-1 text-[11px] leading-relaxed text-muted-foreground">Whole-system rules use aggregate Disk I/O metrics. Capacity and usage figures below are informational summaries of the selected system’s partitions.</p></div>
+          <button type="button" onClick={removeTarget} className="shrink-0 rounded border border-border px-2.5 py-1.5 text-[11px] text-foreground hover:bg-card">Remove</button>
         </div>
-        {systemState === "loading" && <p className="font-mono text-[11px] text-muted-foreground">Loading live disk details...</p>}
-        {systemState === "error" && <p className="font-mono text-[11px] text-muted-foreground">Live disk details are unavailable from Prometheus.</p>}
-        {systemState === "empty" && <p className="font-mono text-[11px] text-muted-foreground">No system disk capacity or usage metrics are currently available.</p>}
+        {systemState === "loading" && <p className="text-[11px] text-muted-foreground">Loading live disk details...</p>}
+        {systemState === "error" && <p className="text-[11px] text-muted-foreground">Live disk details are unavailable from Prometheus.</p>}
+        {systemState === "empty" && <p className="text-[11px] text-muted-foreground">No system disk capacity or usage metrics are currently available.</p>}
         {displayedSystemDetails.map(partition => <div key={`${partition.device}-${partition.mountpoint}`} className="space-y-2 rounded border border-emerald-700/10 bg-background/40 p-3">
-          <p className="font-mono text-[11px] font-semibold text-foreground">{partition.mountpoint}</p>
+          <p className="text-[11px] font-semibold text-foreground">{partition.mountpoint}</p>
           <DetailsValue label="Total capacity" value={partition.totalGb == null ? "Metric unavailable" : `${partition.totalGb.toFixed(2)} GB`} />
           <DetailsValue label="Used space" value={partition.totalGb == null || partition.usagePercent == null ? "Metric unavailable" : `${(partition.totalGb * partition.usagePercent / 100).toFixed(2)} GB (estimated from reported percentage)`} />
           <DetailsValue label="Free space" value={partition.totalGb == null || partition.usagePercent == null ? "Metric unavailable" : `${(partition.totalGb * (100 - partition.usagePercent) / 100).toFixed(2)} GB (estimated from reported percentage)`} />
           <DetailsValue label="Disk usage" value={formatNumber(partition.usagePercent, "%")} />
         </div>)}
-        {systemDetails.length > 3 && <button type="button" onClick={() => setSystemPartitionsExpanded(expanded => !expanded)} className="rounded border border-emerald-700/20 px-3 py-1.5 font-mono text-[10px] font-semibold text-emerald-800 hover:bg-emerald-500/10 dark:text-emerald-300">
+        {systemDetails.length > 3 && <button type="button" onClick={() => setSystemPartitionsExpanded(expanded => !expanded)} className="rounded border border-emerald-700/20 px-3 py-1.5 text-[11px] font-semibold text-emerald-800 hover:bg-emerald-500/10 dark:text-emerald-300">
           {systemPartitionsExpanded ? "View Less" : "View More"}
         </button>}
         <div className="space-y-2 rounded border border-emerald-700/10 bg-background/40 p-3">
-          <p className="font-mono text-[10px] font-bold uppercase tracking-wider text-emerald-800 dark:text-emerald-300">Processes on this system</p>
-          {processState === "loading" && <p className="font-mono text-[11px] text-muted-foreground">Loading discovered processes...</p>}
-          {processState === "error" && <p className="font-mono text-[11px] text-muted-foreground">Process details are unavailable from Prometheus.</p>}
-          {processState === "empty" && <p className="font-mono text-[11px] text-muted-foreground">No processes are currently available.</p>}
+          <p className="font-mono text-[11px] font-bold uppercase tracking-wider text-emerald-800 dark:text-emerald-300">Processes on this system</p>
+          {processState === "loading" && <p className="text-[11px] text-muted-foreground">Loading discovered processes...</p>}
+          {processState === "error" && <p className="text-[11px] text-muted-foreground">Process details are unavailable from Prometheus.</p>}
+          {processState === "empty" && <p className="text-[11px] text-muted-foreground">No processes are currently available.</p>}
           {processState === "ready" && displayedProcesses.map(process => <DetailsValue key={process.pid} label={`${process.name} (PID ${process.pid})`} value={process.status || "Status unavailable"} />)}
-          {processState === "ready" && processes.length > 3 && <button type="button" onClick={() => setProcessListExpanded(expanded => !expanded)} className="rounded border border-emerald-700/20 px-3 py-1.5 font-mono text-[10px] font-semibold text-emerald-800 hover:bg-emerald-500/10 dark:text-emerald-300">
+          {processState === "ready" && processes.length > 3 && <button type="button" onClick={() => setProcessListExpanded(expanded => !expanded)} className="rounded border border-emerald-700/20 px-3 py-1.5 text-[11px] font-semibold text-emerald-800 hover:bg-emerald-500/10 dark:text-emerald-300">
             {processListExpanded ? "View Less" : "View More"}
           </button>}
         </div>
-        <button type="button" onClick={() => setShowMore(value => !value)} className="rounded border border-emerald-700/20 px-3 py-1.5 font-mono text-[10px] font-semibold text-emerald-800 hover:bg-emerald-500/10 dark:text-emerald-300">
+        <button type="button" onClick={() => setShowMore(value => !value)} className="rounded border border-emerald-700/20 px-3 py-1.5 text-[11px] font-semibold text-emerald-800 hover:bg-emerald-500/10 dark:text-emerald-300">
           {showMore ? "View Less" : "View More"}
         </button>
         {showMore && <div className="space-y-2 rounded border border-emerald-700/10 bg-background/40 p-3">
-          <p className="font-mono text-[10px] font-bold uppercase tracking-wider text-emerald-800 dark:text-emerald-300">Additional system disk metrics</p>
-          {systemMoreState === "loading" && <p className="font-mono text-[11px] text-muted-foreground">Loading available disk metrics...</p>}
-          {systemMoreState === "error" && <p className="font-mono text-[11px] text-muted-foreground">Additional disk metrics are unavailable from Prometheus.</p>}
-          {systemMoreState === "empty" && <p className="font-mono text-[11px] text-muted-foreground">No additional disk metrics are currently available.</p>}
+          <p className="font-mono text-[11px] font-bold uppercase tracking-wider text-emerald-800 dark:text-emerald-300">Additional system disk metrics</p>
+          {systemMoreState === "loading" && <p className="text-[11px] text-muted-foreground">Loading available disk metrics...</p>}
+          {systemMoreState === "error" && <p className="text-[11px] text-muted-foreground">Additional disk metrics are unavailable from Prometheus.</p>}
+          {systemMoreState === "empty" && <p className="text-[11px] text-muted-foreground">No additional disk metrics are currently available.</p>}
           {systemMoreDetails.map(row => <DetailsValue key={row.metric.id} label={row.metric.title} value={formatMetricValue(row.metric.id, row.value)} />)}
         </div>}
       </section>}
 
       {selectedTarget === "process" && selectedProcess && <section className="space-y-3 rounded-md border border-emerald-700/20 bg-emerald-500/10 p-4">
         <div className="flex items-start justify-between gap-4">
-          <div><h2 className="font-mono text-xs font-bold text-emerald-800 dark:text-emerald-300">Process Disk Overview</h2><p className="mt-1 font-mono text-[11px] leading-relaxed text-muted-foreground">KAISP is monitoring the selected process for disk activity. This rule will apply to this process only.</p></div>
-          <button type="button" onClick={removeTarget} className="shrink-0 rounded border border-border px-2.5 py-1.5 font-mono text-[10px] text-foreground hover:bg-card">Remove</button>
+          <div><h2 className="text-xs font-bold text-emerald-800 dark:text-emerald-300">Process Disk Overview</h2><p className="mt-1 text-[11px] leading-relaxed text-muted-foreground">KAISP is monitoring the selected process for disk activity. This rule will apply to this process only.</p></div>
+          <button type="button" onClick={removeTarget} className="shrink-0 rounded border border-border px-2.5 py-1.5 text-[11px] text-foreground hover:bg-card">Remove</button>
         </div>
         <DetailsValue label="Process name" value={selectedProcess.name} />
         <DetailsValue label="Process ID" value={selectedProcess.pid} />
-        {processDetailsState === "loading" && <p className="font-mono text-[11px] text-muted-foreground">Loading process disk activity...</p>}
-        {processDetailsState === "error" && <p className="font-mono text-[11px] text-muted-foreground">Process disk activity is unavailable from Prometheus.</p>}
+        {processDetailsState === "loading" && <p className="text-[11px] text-muted-foreground">Loading process disk activity...</p>}
+        {processDetailsState === "error" && <p className="text-[11px] text-muted-foreground">Process disk activity is unavailable from Prometheus.</p>}
         {processDetailsState === "ready" && <>
           <DetailsValue label="Disk read bytes (cumulative)" value={formatBytes(processDetails?.readBytes)} />
           <DetailsValue label="Disk write bytes (cumulative)" value={formatBytes(processDetails?.writeBytes)} />
         </>}
-        <button type="button" onClick={() => setShowMore(value => !value)} className="rounded border border-emerald-700/20 px-3 py-1.5 font-mono text-[10px] font-semibold text-emerald-800 hover:bg-emerald-500/10 dark:text-emerald-300">
+        <button type="button" onClick={() => setShowMore(value => !value)} className="rounded border border-emerald-700/20 px-3 py-1.5 text-[11px] font-semibold text-emerald-800 hover:bg-emerald-500/10 dark:text-emerald-300">
           {showMore ? "View Less" : "View More"}
         </button>
         {showMore && <div className="space-y-2 rounded border border-emerald-700/10 bg-background/40 p-3">
-          <p className="font-mono text-[10px] font-bold uppercase tracking-wider text-emerald-800 dark:text-emerald-300">Additional process details</p>
+          <p className="font-mono text-[11px] font-bold uppercase tracking-wider text-emerald-800 dark:text-emerald-300">Additional process details</p>
           <DetailsValue label="Process status" value={selectedProcess.status || "Metric unavailable"} />
           <DetailsValue label="Combined cumulative disk I/O" value={processDetails?.readBytes == null || processDetails?.writeBytes == null ? "Metric unavailable" : formatBytes(processDetails.readBytes + processDetails.writeBytes)} />
         </div>}

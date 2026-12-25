@@ -97,7 +97,7 @@ function Field({
   const [visible, setVisible] = useState(false)
 
   return (
-    <label className="block font-mono text-[11px] text-foreground">
+    <label className="block text-[11px] text-foreground">
       {label}
 
       <div className="relative mt-1">
@@ -111,7 +111,7 @@ function Field({
           placeholder={placeholder}
           onChange={(e) => onChange(e.target.value)}
           className={cn(
-            "h-7 w-full rounded border border-border bg-card px-2.5 font-mono text-[11px] text-foreground placeholder:text-muted-foreground focus:border-ring focus:outline-none",
+            "h-7 w-full rounded border border-input bg-field px-2.5 font-mono text-[11px] text-foreground placeholder:text-muted-foreground focus:border-ring focus:outline-none",
             Icon && "pl-8",
             secret && "pr-8"
           )}
@@ -164,7 +164,7 @@ function ChannelCard({ channel, form, update }) {
           icon={UserRound}
         />
 
-        <p className="mt-1 font-mono text-[10px] text-muted-foreground">
+        <p className="mt-1 text-[11px] text-muted-foreground">
           Separate multiple emails with commas.
         </p>
       </ChannelFrame>
@@ -183,7 +183,7 @@ function ChannelCard({ channel, form, update }) {
           icon={Link2}
         />
 
-        <p className="mt-1 font-mono text-[10px] text-muted-foreground">
+        <p className="mt-1 text-[11px] text-muted-foreground">
           Paste the Incoming Webhook URL for the Slack channel that should receive alerts. Keep it secret.
         </p>
       </ChannelFrame>
@@ -279,8 +279,8 @@ function ChannelCard({ channel, form, update }) {
         />
       </div>
 
-      <div className="mt-2 flex items-center gap-2 rounded border border-sky-500 bg-sky-950/30 px-2.5 py-1.5 font-mono text-[10px] text-sky-100">
-        <span className="flex size-3.5 items-center justify-center rounded-full border border-sky-400 text-[9px] text-sky-300">
+      <div className="mt-2 flex items-center gap-2 rounded border border-accent bg-accent/30 px-2.5 py-1.5 font-mono text-[11px] text-accent">
+        <span className="flex size-3.5 items-center justify-center rounded-full border border-accent text-[10px] text-accent">
           i
         </span>
         Ensure your Jira account has permission to create issues in the selected project and that all required issue fields are configured.
@@ -391,7 +391,7 @@ export default function Step11({ form, setForm }) {
   return (
     <Panel className="p-6">
       <div className="mb-6">
-        <p className="font-mono text-[10px] font-bold uppercase tracking-widest text-primary">
+        <p className="font-mono text-xs font-bold uppercase tracking-widest text-primary">
           11. {disk ? "DISK NOTIFICATIONS" : "NOTIFICATIONS"}
         </p>
 
@@ -404,7 +404,7 @@ export default function Step11({ form, setForm }) {
 
         {/* Notification Events */}
         <div>
-          <p className="mb-3 font-mono text-xs font-semibold text-foreground">
+          <p className="mb-3 text-xs font-semibold text-foreground">
             Notify When
           </p>
 
@@ -429,7 +429,7 @@ export default function Step11({ form, setForm }) {
 
         {/* Notification Channels */}
         <div>
-          <p className="mb-3 font-mono text-xs font-semibold text-foreground">
+          <p className="mb-3 text-xs font-semibold text-foreground">
             Notification Channels
           </p>
 
@@ -473,7 +473,7 @@ export default function Step11({ form, setForm }) {
 
         {/* Notification Recipients */}
         <div>
-          <p className="mb-2 font-mono text-xs font-semibold text-foreground">
+          <p className="mb-2 text-xs font-semibold text-foreground">
             Recipients
           </p>
 
@@ -514,14 +514,14 @@ export default function Step11({ form, setForm }) {
             <button
               type="button"
               onClick={commitRecipientDraft}
-              className="ml-auto flex cursor-pointer items-center gap-1 rounded border border-primary/30 px-2 py-0.5 font-mono text-[11px] text-primary hover:bg-primary/10"
+              className="ml-auto flex cursor-pointer items-center gap-1 rounded border border-primary/30 px-2 py-0.5 text-[11px] text-primary hover:bg-primary/10"
             >
               <Plus className="size-3" />
               Add
             </button>
           </div>
 
-          <p className="mt-1 font-mono text-[10px] text-muted-foreground">
+          <p className="mt-1 text-[11px] text-muted-foreground">
             Separate multiple emails with commas.
           </p>
         </div>
