@@ -55,7 +55,7 @@ export default function HealingProgressTracker() {
                 }`}>
                   {s.label}
                 </p>
-                <p className="mt-1 font-mono text-[10px] text-muted-foreground">
+                <p className="mt-1 text-[11px] text-muted-foreground">
                   {s.sub}
                 </p>
               </div>
