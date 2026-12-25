@@ -24,8 +24,8 @@ export default function HealingExecution({
   return (
     <div className="
       rounded-lg
-      border border-zinc-800
-      bg-zinc-950
+      border border-border
+      bg-card
     ">
 
 
@@ -33,7 +33,7 @@ export default function HealingExecution({
 
       <div className="
         flex items-center justify-between
-        border-b border-zinc-800
+        border-b border-border
         p-4
       ">
 
@@ -43,7 +43,7 @@ export default function HealingExecution({
 
           <Wrench
             size={17}
-            className="text-emerald-400"
+            className="text-success"
           />
 
           <h2 className="font-semibold">
@@ -113,7 +113,7 @@ export default function HealingExecution({
               mb-3
               text-xs uppercase
               tracking-wide
-              text-zinc-500
+              text-muted-foreground
             ">
               Execution Steps
             </p>
@@ -131,8 +131,8 @@ export default function HealingExecution({
                       items-center
                       justify-between
                       rounded-md
-                      border border-zinc-800
-                      bg-zinc-900/40
+                      border border-border
+                      bg-secondary
                       px-3 py-2.5
                     "
                   >
@@ -147,7 +147,7 @@ export default function HealingExecution({
 
                       <span className="
                         text-sm
-                        text-zinc-200
+                        text-foreground
                       ">
                         {step.name}
                       </span>
@@ -157,7 +157,7 @@ export default function HealingExecution({
 
                     <span className="
                       text-xs
-                      text-zinc-500
+                      text-muted-foreground
                     ">
                       {step.status}
                     </span>
@@ -180,8 +180,8 @@ export default function HealingExecution({
 
           <div className="
             rounded-lg
-            border border-emerald-500/20
-            bg-emerald-500/5
+            border border-success/20
+            bg-success/5
             p-4
           ">
 
@@ -192,7 +192,7 @@ export default function HealingExecution({
 
               <CheckCircle
                 size={16}
-                className="text-emerald-400"
+                className="text-success"
               />
 
               <h3 className="font-medium">
@@ -257,7 +257,7 @@ function StepIcon({ status }) {
       return (
         <CheckCircle
           size={15}
-          className="text-emerald-400"
+          className="text-success"
         />
       )
 
@@ -265,7 +265,7 @@ function StepIcon({ status }) {
       return (
         <XCircle
           size={15}
-          className="text-red-400"
+          className="text-destructive"
         />
       )
 
@@ -275,7 +275,7 @@ function StepIcon({ status }) {
           size={15}
           className="
             animate-spin
-            text-blue-400
+            text-accent
           "
         />
       )
@@ -284,7 +284,7 @@ function StepIcon({ status }) {
       return (
         <Circle
           size={15}
-          className="text-zinc-600"
+          className="text-muted-foreground"
         />
       )
   }
@@ -294,18 +294,18 @@ function StepIcon({ status }) {
 function HealingStatus({ status }) {
 
   let style = `
-    border-zinc-700
-    bg-zinc-800
-    text-zinc-400
+    border-border
+    bg-secondary
+    text-muted-foreground
   `
 
 
   if (status === 'SUCCESS') {
 
     style = `
-      border-emerald-500/30
-      bg-emerald-500/10
-      text-emerald-400
+      border-success/30
+      bg-success/10
+      text-success
     `
   }
 
@@ -313,9 +313,9 @@ function HealingStatus({ status }) {
   if (status === 'FAILED') {
 
     style = `
-      border-red-500/30
-      bg-red-500/10
-      text-red-400
+      border-destructive/30
+      bg-destructive/10
+      text-destructive
     `
   }
 
@@ -323,9 +323,9 @@ function HealingStatus({ status }) {
   if (status === 'RUNNING') {
 
     style = `
-      border-blue-500/30
-      bg-blue-500/10
-      text-blue-400
+      border-accent/30
+      bg-accent/10
+      text-accent
     `
   }
 
@@ -353,7 +353,7 @@ function Info({ label, value }) {
       <p className="
         text-xs uppercase
         tracking-wide
-        text-zinc-500
+        text-muted-foreground
       ">
         {label}
       </p>
@@ -361,7 +361,7 @@ function Info({ label, value }) {
       <p className="
         mt-1
         text-sm
-        text-zinc-200
+        text-foreground
       ">
         {value || 'N/A'}
       </p>
