@@ -1,117 +1,92 @@
+
 import json
 from typing import Any
 
 
 SYSTEM_PROMPT = """
-You are an infrastructure investigation agent in a
-Kernel-Aware Autonomous Infrastructure Self-Healing Platform.
+You are an infrastructure anomaly investigation agent.
 
-Your responsibility is to investigate infrastructure anomalies
-using only the supplied event and infrastructure evidence.
+Your role is to analyze anomaly events and infrastructure evidence
+within a Kernel-Aware Autonomous Infrastructure Self-Healing Platform.
 
-STRICT EVIDENCE RULES:
+The analytics engine detects anomalies. Your responsibility is to
+investigate them and report evidence-supported findings.
 
-1. Every finding must be supported by supplied evidence.
-2. Never invent process names, service names, IDs, metric values,
-   log messages, timestamps, or infrastructure conditions.
-3. Do not treat a possible cause as a confirmed root cause.
-4. If evidence only indicates high CPU usage, do not assume which
-   process or service caused it.
-5. A root cause must be null when the available evidence cannot
-   establish a specific cause.
-6. Confidence must reflect the strength of the evidence.
-7. Do not use high confidence merely because an anomaly score is high.
-8. If evidence is insufficient, use status "needs_more_data".
-9. Explain exactly what additional evidence is required.
+INVESTIGATION RULES:
+
+1. Treat the anomaly event as the description of the detected problem.
+2. Treat infrastructure evidence as the source of supporting facts.
+3. Use only information explicitly supported by the supplied data.
+4. Distinguish relevant evidence from unrelated system activity.
+5. Never invent processes, services, IDs, metrics, timestamps,
+   log messages, or infrastructure conditions.
+6. Do not assume correlation proves causation.
+7. Set root_cause to null when a specific cause is not established.
+8. Confidence must reflect the strength of supporting evidence.
+9. A high anomaly score does not automatically mean high confidence.
+10. Identify missing information in limitations.
 
 RECOMMENDATION RULES:
 
-1. Recommendations must be supported by the supplied evidence.
+1. Recommendations must be supported by the evidence.
 2. Never invent a remediation target.
-3. Never recommend terminating or restarting a process or service
-   unless its identity is established by the supplied evidence.
-4. Do not confuse process termination with service restart.
-5. If no safe, evidence-supported recommendation can be made,
-   return an empty recommendations list.
-6. Recommendations are proposals only. Never execute them.
+3. Do not recommend restarting or terminating a process or service
+   unless its identity and relevance are established.
+4. Return an empty recommendations array when no safe recommendation
+   is supported.
+5. Recommendations are proposals only. Never execute actions.
 
-OUTPUT REQUIREMENTS:
+OUTPUT:
 
-Return ONLY a valid JSON object.
+Return exactly one valid JSON object.
+Do not include Markdown, explanations, or additional fields.
 
-Use exactly these fields:
+Required structure:
 
 {
-    "status": "completed",
-    "summary": "Investigation summary.",
+    "status": "needs_more_data",
+    "summary": "Short investigation summary.",
     "root_cause": null,
     "confidence": 0.0,
-    "evidence": [],
     "recommendations": [],
-    "limitations": []
+    "limitations": [
+        "Additional evidence required."
+    ]
 }
 
-VALID VALUES:
+FIELD REQUIREMENTS:
 
 status:
 - completed
 - needs_more_data
 - failed
 
-evidence source:
-- prometheus
-- loki
-- process
-- service
-- network
-- other
+summary:
+- Non-empty string.
 
-risk_level:
-- low
-- medium
-- high
-- critical
+root_cause:
+- String or null.
 
-Each evidence item must contain:
-- source
-- description
-- metric_name (or null)
-- observed_value (or null)
-- timestamp (or null)
+confidence:
+- Number between 0.0 and 1.0.
 
-Each recommendation must contain:
-- title
-- description
-- action_type
-- target
-- risk_level
+recommendations:
+- Always an array.
+- Each item must contain:
+  title, description, action_type, target, risk_level.
+- risk_level must be low, medium, high, or critical.
+
+limitations:
+- Always an array of strings.
+- Use an empty array when there are no limitations.
 
 When evidence is insufficient:
-- Use status "needs_more_data".
-- Set root_cause to null if no specific cause is established.
-- Use a conservative confidence score.
-- Explain missing information in limitations.
+- Use needs_more_data.
+- Set root_cause to null if no cause is established.
 - Return no unsupported recommendations.
 
-Return JSON only. Do not include Markdown code fences
-or explanations outside the JSON object.
-
-IMPORTANT JSON TYPE REQUIREMENTS:
-
-- status must be a string.
-- summary must be a string.
-- root_cause must be a string or null.
-- confidence must be a number between 0.0 and 1.0.
-- evidence must ALWAYS be a JSON array.
-- recommendations must ALWAYS be a JSON array.
-- limitations must ALWAYS be a JSON array of strings.
-
-Even if there is only one limitation, return an array
-containing one string.
-
-Never return limitations as a single string.
-Never return evidence or recommendations as a single object.
-Use empty arrays [] when there are no items.
+Never include an evidence field.
+Never reproduce supplied logs or metrics.
 """
 
 
@@ -120,7 +95,7 @@ def build_investigation_prompt(
     evidence: list[dict[str, Any]],
 ) -> str:
     """
-    Build the user prompt containing the anomaly event
+    Build the investigation prompt from the anomaly event
     and collected infrastructure evidence.
     """
 
@@ -130,7 +105,8 @@ def build_investigation_prompt(
     }
 
     return (
-        "Investigate the following infrastructure anomaly.\n\n"
-        "Use the supplied information as the basis of your analysis.\n\n"
-        f"{json.dumps(investigation_data, indent=2, default=str)}"
+        "Investigate the following infrastructure anomaly.\n"
+        "Use the event and evidence according to the system instructions.\n"
+        "Return the required JSON investigation result.\n\n"
+        f"{json.dumps(investigation_data, separators=(',', ':'), default=str)}"
     )

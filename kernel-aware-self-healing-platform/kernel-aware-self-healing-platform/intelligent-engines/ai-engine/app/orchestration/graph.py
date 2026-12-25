@@ -1,3 +1,5 @@
+from app.tools.log_tools import collect_logs as fetch_logs
+
 from datetime import datetime, timedelta, timezone
 from typing import Any
 
@@ -14,6 +16,8 @@ from app.clients.prometheus_client import (
 )
 from app.orchestration.state import InvestigationState
 from app.schemas.events import AnomalyEvent
+
+from app.services.evidence_selector import select_evidence
 
 
 def initialize_investigation(
@@ -40,6 +44,9 @@ def initialize_investigation(
         "system_id": event.system_id,
         "evidence": evidence,
         "metrics": {},
+        "logs": [],
+        "selected_evidence": [],
+        "evidence_selection_summary": {},
         "errors": [],
         "limitations": [],
         "status": "investigating",
@@ -49,6 +56,7 @@ def initialize_investigation(
 def create_investigation_graph(
     investigator: Investigator | None = None,
     prometheus_client: PrometheusClient | None = None,
+    log_collector=None,
 ):
     """
     Create and compile the LangGraph investigation workflow.
@@ -56,6 +64,7 @@ def create_investigation_graph(
 
     ai_investigator = investigator or Investigator()
     prometheus = prometheus_client or PrometheusClient()
+    loki_log_collector = log_collector or fetch_logs
 
     def collect_metrics(
             state: InvestigationState,
@@ -172,15 +181,117 @@ def create_investigation_graph(
             "limitations": limitations,
         }
 
-    def investigate_anomaly(
+
+    def collect_logs(
         state: InvestigationState,
     ) -> dict[str, Any]:
-        """Run the AI investigation and update shared state."""
+        """Collect historical logs around the anomaly detection time."""
+
+        event = state["event"]
+        system_id = state["system_id"]
+
+        logs = []
+        evidence = list(state.get("evidence", []))
+        errors = list(state.get("errors", []))
+        limitations = list(state.get("limitations", []))
+
+        try:
+            detected_at = datetime.fromisoformat(
+                event["detected_at"].replace("Z", "+00:00")
+            )
+
+            if detected_at.tzinfo is None:
+                detected_at = detected_at.replace(
+                    tzinfo=timezone.utc
+                )
+
+            start_time = detected_at - timedelta(minutes=5)
+            end_time = detected_at + timedelta(minutes=5)
+
+            collection = loki_log_collector(
+                system_id=system_id,
+                start=start_time,
+                end=end_time,
+                limit=100,
+            )
+
+            if collection["status"] == "success":
+
+                logs = collection["logs"]
+
+                for log in logs:
+                    evidence.append({
+                        "source": "loki",
+                        "description": (
+                            f"Log severity: {log['severity']}. "
+                            f"Message: {log['message']}"
+                        ),
+                        "timestamp": log["timestamp"],
+                    })
+
+                if not logs:
+                    limitations.append(
+                        f"No Loki logs were available for system "
+                        f"{system_id} within the investigation window."
+                    )
+
+            else:
+                error_message = collection.get(
+                    "error",
+                    "Unknown Loki collection error.",
+                )
+
+                errors.append(error_message)
+
+                limitations.append(
+                    "Loki log collection failed. "
+                    "The investigation will continue without log evidence."
+                )
+
+        except (ValueError, TypeError, KeyError) as exc:
+            errors.append(
+                f"Invalid anomaly timestamp or log configuration: {exc}"
+            )
+
+            limitations.append(
+                "Historical log collection could not be completed."
+            )
+
+        except Exception as exc:
+            errors.append(f"Unexpected Loki collection error: {exc}")
+
+            limitations.append(
+                "Loki log collection encountered an unexpected error."
+            )
+
+        return {
+            "logs": logs,
+            "evidence": evidence,
+            "errors": errors,
+            "limitations": limitations,
+        }
+
+    def investigate_anomaly(
+            state: InvestigationState,
+    ) -> dict[str, Any]:
+        """Select relevant evidence and run the AI investigation."""
+
+        # Preserve the complete collected evidence.
+        all_evidence = state.get("evidence", [])
+
+        # Select evidence relevant to this anomaly.
+        selection = select_evidence(
+            event=state["event"],
+            evidence=all_evidence,
+        )
+
+        selected_evidence = selection["selected_evidence"]
+        selection_summary = selection["selection_summary"]
 
         try:
             result = ai_investigator.investigate(
                 event=state["event"],
-                evidence=state.get("evidence", []),
+                evidence=selected_evidence,
             )
 
             result_data = result.model_dump(mode="json")
@@ -197,10 +308,11 @@ def create_investigation_graph(
                 "summary": result.summary,
                 "root_cause": result.root_cause,
                 "confidence": result.confidence,
-                "evidence": result_data["evidence"],
                 "recommendations": result_data["recommendations"],
                 "limitations": limitations,
                 "result": result_data,
+                "selected_evidence": selected_evidence,
+                "evidence_selection_summary": selection_summary,
                 "status": result.status,
             }
 
@@ -208,6 +320,8 @@ def create_investigation_graph(
             return {
                 "status": "failed",
                 "errors": state.get("errors", []) + [str(exc)],
+                "selected_evidence": selected_evidence,
+                "evidence_selection_summary": selection_summary,
             }
 
     workflow = StateGraph(InvestigationState)
@@ -220,6 +334,11 @@ def create_investigation_graph(
     workflow.add_node(
         "collect_metrics",
         collect_metrics,
+    )
+
+    workflow.add_node(
+        "collect_logs",
+        collect_logs,
     )
 
     workflow.add_node(
@@ -236,6 +355,11 @@ def create_investigation_graph(
 
     workflow.add_edge(
         "collect_metrics",
+        "collect_logs",
+    )
+
+    workflow.add_edge(
+        "collect_logs",
         "investigate_anomaly",
     )
 

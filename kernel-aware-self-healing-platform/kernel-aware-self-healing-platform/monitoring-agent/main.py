@@ -1,3 +1,13 @@
+import sys
+from pathlib import Path
+
+PROJECT_ROOT = Path(__file__).resolve().parents[1]
+
+if str(PROJECT_ROOT) not in sys.path:
+    sys.path.insert(0, str(PROJECT_ROOT))
+
+from system_config import SYSTEM_ID
+from sender.promethes_sender.exporter_logs import update_logs_metrics
 
 from sender.promethes_sender.exporter_cpu import update_cpu_metrics
 from fastapi import FastAPI
@@ -27,12 +37,7 @@ from sender.promethes_sender.exporter_network import update_packet_loss_metrics
 import logging
 import threading
 import time
-import sys
 
-from pathlib import Path
-
-sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from system_config import SYSTEM_ID
 from collectors.ebpf import EBPFManager
 from sender.backend_sender.send_ebpf_events import EBPFEventSender
 import os
@@ -131,7 +136,7 @@ def collect_metrics():
     start_collector("network", update_network_metrics, 5)
     start_collector("packet_loss", update_packet_loss_metrics, 60)
 
-    #start_collector("logs", update_logs_metrics, 60)
+    start_collector("logs", update_logs_metrics, 60)
 
     start_collector("process", update_process_metrics, 15)
     start_collector("service", update_service_metrics, 30)

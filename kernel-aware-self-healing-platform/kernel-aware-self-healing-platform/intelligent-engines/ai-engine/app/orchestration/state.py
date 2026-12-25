@@ -48,3 +48,7 @@ class InvestigationState(TypedDict, total=False):
 
     # Complete validated investigation result
     result: dict[str, Any]
+
+    # Evidence selection
+    selected_evidence: list[dict[str, Any]]
+    evidence_selection_summary: dict[str, Any]

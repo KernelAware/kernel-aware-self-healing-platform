@@ -23,6 +23,8 @@ from collectors.system_metrics.logs import (
     get_logs_snapshot
 )
 
+from system_config import SYSTEM_ID
+
 
 # ============================================================
 # Configuration
@@ -43,7 +45,7 @@ JOB_NAME = "kaisp_logs"
 
 LOKI_URL = (
     f"http://{MONITORING_SERVER}:{LOKI_PORT}"
-    "/loki/routers/v1/push"
+    "/loki/api/v1/push"
 )
 
 
@@ -315,6 +317,46 @@ snapshot_missing_log_files = Gauge(
 # Loki Helper Functions
 # ============================================================
 
+
+def detect_log_level(log_entry):
+    """
+    Detect the severity level of a log entry.
+    """
+
+    message = str(log_entry).lower()
+
+    if any(level in message for level in (
+        "critical",
+        "fatal",
+        "emerg",
+        "alert"
+    )):
+        return "critical"
+
+    if any(level in message for level in (
+        "error",
+        "err",
+        "failed",
+        "failure",
+        "exception"
+    )):
+        return "error"
+
+    if any(level in message for level in (
+        "warning",
+        "warn"
+    )):
+        return "warning"
+
+    if "debug" in message:
+        return "debug"
+
+    if "info" in message:
+        return "info"
+
+    return "unknown"
+
+
 def push_logs(
     stream_name,
     log_entries,
@@ -322,42 +364,57 @@ def push_logs(
     environment
 ):
     """
-    Push a list of log entries to Loki.
+    Push log entries to Loki, grouped by detected severity.
     """
 
     if not log_entries:
         return
 
-    values = []
+    # Group log entries by severity.
+    grouped_values = {}
 
     for entry in log_entries:
 
         if not entry:
             continue
 
-        values.append(
+        detected_level = detect_log_level(entry)
+
+        if detected_level not in grouped_values:
+            grouped_values[detected_level] = []
+
+        grouped_values[detected_level].append(
             [
                 str(time.time_ns()),
                 str(entry).rstrip()
             ]
         )
 
-    if not values:
+    if not grouped_values:
         return
 
-    payload = {
-        "streams": [
+    # Create a separate Loki stream for each severity.
+    streams = []
+
+    for detected_level, values in grouped_values.items():
+
+        streams.append(
             {
                 "stream": {
                     "job": JOB_NAME,
                     "collector": "logs",
+                    "system_id": str(SYSTEM_ID),
                     "host": host,
                     "environment": environment,
-                    "stream": stream_name
+                    "stream": stream_name,
+                    "detected_level": detected_level
                 },
                 "values": values
             }
-        ]
+        )
+
+    payload = {
+        "streams": streams
     }
 
     try:
