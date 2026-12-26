@@ -3,17 +3,17 @@ import { ChevronDown, ChevronRight, Clock3 } from "lucide-react"
 import { eventDescription, eventHighlight, eventName, matchLabel } from "@/services/ebpfEventCatalog"
 
 const severityStyles = {
-  CRITICAL: "border-red-400/50 bg-red-500/20 text-red-300",
-  ERROR: "border-red-400/50 bg-red-500/20 text-red-300",
-  WARNING: "border-amber-400/50 bg-amber-500/20 text-amber-300",
-  INFO: "border-blue-400/50 bg-blue-500/20 text-blue-300",
+  CRITICAL: "border-destructive/50 bg-destructive/20 text-destructive",
+  ERROR: "border-destructive/50 bg-destructive/20 text-destructive",
+  WARNING: "border-warning/50 bg-warning/20 text-warning",
+  INFO: "border-accent/50 bg-accent/20 text-accent",
 }
 
 const markerStyles = {
-  CRITICAL: "bg-red-400 shadow-[0_0_12px_rgba(248,113,113,0.75)]",
-  ERROR: "bg-red-400 shadow-[0_0_12px_rgba(248,113,113,0.75)]",
-  WARNING: "bg-amber-400 shadow-[0_0_12px_rgba(251,191,36,0.7)]",
-  INFO: "bg-sky-400 shadow-[0_0_12px_rgba(56,189,248,0.7)]",
+  CRITICAL: "bg-destructive",
+  ERROR: "bg-destructive",
+  WARNING: "bg-warning",
+  INFO: "bg-accent",
 }
 
 function eventDate(timestamp) {
@@ -77,22 +77,22 @@ export default function IncidentTimeline({ incident, response, error, refreshing
 
   return (
     <section
-      className="flex min-h-0 flex-col overflow-hidden rounded-xl border border-border bg-card/70 shadow-[0_12px_34px_rgba(0,0,0,0.18)]"
+      className="flex min-h-0 flex-col overflow-hidden rounded-xl border border-border bg-card/70 shadow-card"
       aria-label="Incident Timeline"
     >
       <div className="flex items-center justify-between border-b border-border/70 px-4 py-3.5">
         <div className="flex items-center gap-2.5">
           <span className="flex size-7 items-center justify-center rounded-lg border border-violet-400/25 bg-violet-400/10">
-            <Clock3 size={16} className="text-violet-400" />
+            <Clock3 size={16} className="text-violet-700 dark:text-violet-300" />
           </span>
           <div>
             <h2 className="text-sm font-semibold tracking-tight text-foreground">Incident Timeline</h2>
-            <p className="mt-0.5 font-mono text-[10px] text-muted-foreground">{incident ? matchLabel(incident, response) : "Kernel events"}</p>
+            <p className="mt-0.5 text-[11px] text-muted-foreground">{incident ? matchLabel(incident, response) : "Kernel events"}</p>
           </div>
         </div>
         {refreshing && (
-          <span className="flex items-center gap-1.5 rounded-full border border-emerald-400/20 bg-emerald-400/5 px-2 py-1 font-mono text-[10px] font-medium uppercase tracking-wider text-emerald-400">
-            <span className="size-1.5 rounded-full bg-emerald-400 shadow-[0_0_8px_rgba(52,211,153,0.8)]" />
+          <span className="flex items-center gap-1.5 rounded-full border border-success/20 bg-success/5 px-2 py-1 font-mono text-[11px] font-medium uppercase tracking-wider text-success">
+            <span className="size-1.5 rounded-full bg-success" />
             Live
           </span>
         )}
@@ -107,10 +107,10 @@ export default function IncidentTimeline({ incident, response, error, refreshing
         </p>
       )}
       {response && error && (
-        <p role="alert" className="border-b border-border/70 px-4 py-2 font-mono text-[10px] text-destructive">Refresh failed: {error}. Retrying…</p>
+        <p role="alert" className="border-b border-border/70 px-4 py-2 font-mono text-[11px] text-destructive">Refresh failed: {error}. Retrying…</p>
       )}
       {!status && response.scan_capped && (
-        <p className="border-b border-border/70 px-4 py-2 font-mono text-[10px] text-muted-foreground">The search stopped early; some matching events may be missing.</p>
+        <p className="border-b border-border/70 px-4 py-2 text-[11px] text-muted-foreground">The search stopped early; some matching events may be missing.</p>
       )}
 
       {!status && (
@@ -125,7 +125,7 @@ export default function IncidentTimeline({ incident, response, error, refreshing
                 <div key={event.event_id} className="group relative pl-9">
                   <div className={`absolute left-[8px] top-[18px] z-10 size-[10px] rounded-full ring-4 ring-card ${markerStyles[severity] || markerStyles.INFO}`} aria-hidden="true" />
                   <button
-                    className={`mb-1 w-full rounded-lg border px-3 py-3 text-left transition-all duration-200 ${isExpanded ? "border-sky-400/30 bg-sky-400/[0.045]" : "border-transparent hover:border-border hover:bg-secondary/35"}`}
+                    className={`mb-1 w-full rounded-lg border px-3 py-3 text-left transition-all duration-200 ${isExpanded ? "border-accent/30 bg-accent/[0.045]" : "border-transparent hover:border-border hover:bg-secondary/35"}`}
                     onClick={() => setExpanded(isExpanded ? null : event)}
                     aria-expanded={isExpanded}
                   >
@@ -133,17 +133,17 @@ export default function IncidentTimeline({ incident, response, error, refreshing
                       
                       <div className="min-w-0 flex-1">
                         <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
-                          <time className="font-mono text-[10px] tabular-nums text-muted-foreground">{formatTime(event.timestamp)}</time>
+                          <time className="font-mono text-[11px] tabular-nums text-muted-foreground">{formatTime(event.timestamp)}</time>
                           <span className="text-xs font-semibold tracking-tight text-foreground" title={event.event_type}>{eventName(event)}</span>
                           <span className={`rounded border px-1.5 py-0.5 text-[9px] font-bold leading-none tracking-wider ${severityStyles[severity] || severityStyles.INFO}`}>{severity}</span>
-                          {highlight && <span className="rounded border border-sky-400/30 bg-sky-400/10 px-1.5 py-0.5 font-mono text-[10px] font-semibold leading-none text-sky-300">{highlight}</span>}
+                          {highlight && <span className="rounded border border-accent/30 bg-accent/10 px-1.5 py-0.5 font-mono text-[11px] font-semibold leading-none text-accent">{highlight}</span>}
                         </div>
-                        <p className="mt-1.5 truncate text-[11px] font-medium text-foreground/85">{comm || "Kernel event"}{event.pid ? <span className="ml-2 font-mono text-[10px] text-muted-foreground">PID {event.pid}</span> : null}</p>
-                        <p className="mt-0.5 line-clamp-2 text-[10px] leading-relaxed text-muted-foreground">{eventDescription(event)}</p>
+                        <p className="mt-1.5 truncate text-[11px] font-medium text-foreground/85">{comm || "Kernel event"}{event.pid ? <span className="ml-2 font-mono text-[11px] text-muted-foreground">PID {event.pid}</span> : null}</p>
+                        <p className="mt-0.5 line-clamp-2 text-[11px] leading-relaxed text-muted-foreground">{eventDescription(event)}</p>
                       </div>
                       <span className="mt-1 shrink-0 text-muted-foreground transition-colors group-hover:text-foreground">{isExpanded ? <ChevronDown size={14} /> : <ChevronRight size={14} />}</span>
                     </div>
-                    {isExpanded && <pre className="mt-3 max-h-40 overflow-auto rounded-md border border-border/60 bg-background/80 p-2.5 text-[10px] leading-relaxed text-muted-foreground">{JSON.stringify(eventPayload(event), null, 2)}</pre>}
+                    {isExpanded && <pre className="mt-3 max-h-40 overflow-auto rounded-md border border-border/60 bg-background/80 p-2.5 text-[11px] leading-relaxed text-muted-foreground">{JSON.stringify(eventPayload(event), null, 2)}</pre>}
                   </button>
                   {index < orderedEvents.length - 1 && <div className="ml-3 border-b border-border/45" aria-hidden="true" />}
                 </div>

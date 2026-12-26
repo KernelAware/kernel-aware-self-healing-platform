@@ -32,10 +32,10 @@ export default function Step7Cpu({ form, setForm }) {
   return (
     <Panel className="p-6">
       <div className="mb-5">
-        <p className="font-mono text-[10px] uppercase tracking-widest text-primary font-bold">7. Actions (What to Do)</p>
+        <p className="font-mono text-xs uppercase tracking-widest text-primary font-bold">7. Actions (What to Do)</p>
         <p className="text-xs text-muted-foreground mt-0.5">Select the action type to perform when the condition is triggered.</p>
       </div>
-      <p className="font-mono text-[11px] text-foreground mb-3">Action Type <span className="text-destructive">*</span></p>
+      <p className="text-[11px] text-foreground mb-3">Action Type <span className="text-destructive">*</span></p>
       <div className="grid grid-cols-3 gap-3">
         {CPU_ACTIONS.map(action => {
           const Icon = action.icon
@@ -51,11 +51,11 @@ export default function Step7Cpu({ form, setForm }) {
               )}
             >
               <div className={cn("flex size-10 shrink-0 items-center justify-center rounded-full", action.bg)}>
-                <Icon className="size-4 text-white" />
+                <Icon className="size-4" />
               </div>
               <div className="flex-1 min-w-0">
-                <p className="font-mono text-xs font-semibold text-foreground leading-tight">{action.title}</p>
-                <p className="font-mono text-[10px] text-muted-foreground leading-tight mt-0.5">{action.desc}</p>
+                <p className="text-xs font-semibold text-foreground leading-tight">{action.title}</p>
+                <p className="text-[11px] text-muted-foreground leading-tight mt-0.5">{action.desc}</p>
               </div>
               <Checkbox
                 checked={isSelected}
@@ -71,8 +71,8 @@ export default function Step7Cpu({ form, setForm }) {
       <div className="mt-5 flex gap-2 rounded-md border border-accent/20 bg-accent/5 p-3">
         <Info className="size-4 text-accent shrink-0 mt-0.5" />
         <div>
-          <p className="font-mono text-[11px] text-foreground">Note: Target selection (service, process, host, etc.) is handled by the respective domain owner.</p>
-          <p className="font-mono text-[11px] text-accent mt-0.5">This policy only defines the action type.</p>
+          <p className="text-[11px] text-foreground">Note: Target selection (service, process, host, etc.) is handled by the respective domain owner.</p>
+          <p className="text-[11px] text-accent mt-0.5">This policy only defines the action type.</p>
         </div>
       </div>
     </Panel>

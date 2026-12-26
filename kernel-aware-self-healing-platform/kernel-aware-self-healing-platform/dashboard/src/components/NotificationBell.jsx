@@ -104,13 +104,13 @@ export default function NotificationBell() {
         aria-controls="notification-panel"
         aria-label={unread ? `Notifications, ${unread} new` : 'Notifications'}
         className={cn(
-          'relative flex size-9 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-card hover:text-foreground cursor-pointer',
-          open && 'bg-card text-foreground',
+          'relative flex size-9 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground cursor-pointer',
+          open && 'bg-secondary text-foreground',
         )}
       >
         <Bell className="size-4" />
         {unread > 0 && (
-          <span className="absolute -right-1 -top-0.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-destructive px-1 font-mono text-[9px] font-bold text-white">
+          <span className="absolute right-0 top-0 flex h-4 min-w-4 items-center justify-center rounded-full bg-destructive px-1 font-mono text-[10px] font-bold text-destructive-foreground">
             {unread > 99 ? '99+' : unread}
           </span>
         )}
@@ -120,7 +120,7 @@ export default function NotificationBell() {
         <section
           id="notification-panel"
           aria-label="Notifications"
-          className="absolute right-0 top-full z-50 mt-2 w-96 max-w-[calc(100vw-2rem)] overflow-hidden rounded-lg border border-border bg-card shadow-2xl"
+          className="absolute right-0 top-full z-50 mt-2 w-96 max-w-[calc(100vw-2rem)] whitespace-normal overflow-hidden rounded-lg border border-border bg-card shadow-popover"
         >
           <div className="flex items-center justify-between border-b border-border px-4 py-3">
             <h2 className="text-sm font-semibold text-foreground">Notifications</h2>
@@ -160,7 +160,7 @@ export default function NotificationBell() {
                       <p className="mt-1.5 truncate text-sm font-medium text-foreground">
                         {incident.detail?.title || incident.metric}
                       </p>
-                      <p className="mt-0.5 break-words font-mono text-xs text-muted-foreground">{conditionText(incident)}</p>
+                      <p className="font-mono mt-0.5 break-words text-xs text-muted-foreground">{conditionText(incident)}</p>
                     </Link>
                   </li>
                 )

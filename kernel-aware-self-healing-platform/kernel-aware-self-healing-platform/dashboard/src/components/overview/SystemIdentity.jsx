@@ -19,7 +19,7 @@ export default function SystemIdentity({ system, metrics }) {
       <dl className="grid grid-cols-2 gap-4 sm:grid-cols-3 xl:grid-cols-6">
         {fields.map(([label, value]) => (
           <div key={label} className="min-w-0">
-            <dt className="font-mono text-[10px] uppercase tracking-wider text-muted-foreground">{label}</dt>
+            <dt className="font-mono text-[11px] uppercase tracking-wider text-muted-foreground">{label}</dt>
             <dd className="mt-1 truncate font-mono text-sm text-foreground" title={value || undefined}>{value || '—'}</dd>
           </div>
         ))}

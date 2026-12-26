@@ -56,7 +56,7 @@ export default function IncidentDetailsResponse({ selectedIncident }) {
         title="Incident Details & Response"
         icon={Activity}
         action={
-          <span className="font-mono text-[10px] text-muted-foreground">
+          <span className="font-mono text-[11px] text-muted-foreground">
             Incident ID: {selectedIncident.id}
           </span>
         }
@@ -70,12 +70,12 @@ export default function IncidentDetailsResponse({ selectedIncident }) {
               {selectedIncident.title}
             </h2>
 
-            <span className="rounded border border-destructive/40 bg-destructive/10 px-2 py-1 font-mono text-[10px] uppercase text-destructive">
+            <span className="rounded border border-destructive/40 bg-destructive/10 px-2 py-1 font-mono text-[11px] uppercase text-destructive">
               {selectedIncident.priority || '—'} -{' '}
               {selectedIncident.severity || '—'}
             </span>
 
-            <span className="rounded border border-primary/30 bg-primary/5 px-2 py-1 font-mono text-[10px] uppercase text-primary">
+            <span className="rounded border border-primary/30 bg-primary/5 px-2 py-1 font-mono text-[11px] uppercase text-primary">
               {category || 'Unknown category'}
             </span>
           </div>
@@ -124,7 +124,7 @@ export default function IncidentDetailsResponse({ selectedIncident }) {
 
           <div className="grid grid-cols-2 gap-x-6 gap-y-3 p-3 text-xs md:grid-cols-4">
             <div className="min-w-0">
-              <p className="text-[10px] text-muted-foreground">
+              <p className="text-[11px] text-muted-foreground">
                 Metric
               </p>
               <p className="mt-1 break-words text-foreground">
@@ -135,7 +135,7 @@ export default function IncidentDetailsResponse({ selectedIncident }) {
             </div>
 
             <div>
-              <p className="text-[10px] text-muted-foreground">
+              <p className="text-[11px] text-muted-foreground">
                 Current Value
               </p>
               <p className="mt-1 font-semibold text-destructive">
@@ -146,7 +146,7 @@ export default function IncidentDetailsResponse({ selectedIncident }) {
             </div>
 
             <div>
-              <p className="text-[10px] text-muted-foreground">
+              <p className="text-[11px] text-muted-foreground">
                 Threshold
               </p>
               <p className="mt-1 text-foreground">
@@ -160,7 +160,7 @@ export default function IncidentDetailsResponse({ selectedIncident }) {
             </div>
 
             <div>
-              <p className="text-[10px] text-muted-foreground">
+              <p className="text-[11px] text-muted-foreground">
                 Duration
               </p>
               <p className="mt-1 text-foreground">
@@ -173,7 +173,7 @@ export default function IncidentDetailsResponse({ selectedIncident }) {
         {/* Decision Engine / Alert Handling */}
         <div className="mt-3 rounded-md border border-border bg-secondary/20">
           <div className="flex items-center gap-2 border-b border-border px-3 py-2">
-            <Brain className="size-4 text-purple-400" />
+            <Brain className="size-4 text-purple-700 dark:text-purple-300" />
             <p className="text-xs font-medium text-foreground">
               {category === 'disk'
                 ? 'Alert Handling'
@@ -183,7 +183,7 @@ export default function IncidentDetailsResponse({ selectedIncident }) {
 
           <div className="grid grid-cols-1 gap-3 p-3 text-xs md:grid-cols-[1fr_1fr_2fr]">
             <div>
-              <p className="text-[10px] text-muted-foreground">
+              <p className="text-[11px] text-muted-foreground">
                 Recommended Action
               </p>
               <p className="mt-1 font-semibold text-primary">
@@ -192,7 +192,7 @@ export default function IncidentDetailsResponse({ selectedIncident }) {
             </div>
 
             <div>
-              <p className="text-[10px] text-muted-foreground">
+              <p className="text-[11px] text-muted-foreground">
                 Decision
               </p>
               <p className="mt-1 text-foreground">
@@ -201,7 +201,7 @@ export default function IncidentDetailsResponse({ selectedIncident }) {
             </div>
 
             <div>
-              <p className="text-[10px] text-muted-foreground">
+              <p className="text-[11px] text-muted-foreground">
                 Reason
               </p>
               <p className="mt-1 text-muted-foreground">
@@ -222,7 +222,7 @@ export default function IncidentDetailsResponse({ selectedIncident }) {
 
           <div className="grid grid-cols-2 gap-3 p-3 text-xs md:grid-cols-4">
             <div>
-              <p className="text-[10px] text-muted-foreground">
+              <p className="text-[11px] text-muted-foreground">
                 Rule Enabled
               </p>
               <p className="mt-1 font-semibold text-primary">
@@ -231,7 +231,7 @@ export default function IncidentDetailsResponse({ selectedIncident }) {
             </div>
 
             <div>
-              <p className="text-[10px] text-muted-foreground">
+              <p className="text-[11px] text-muted-foreground">
                 Auto Execution
               </p>
               <p className="mt-1 font-semibold text-primary">
@@ -240,7 +240,7 @@ export default function IncidentDetailsResponse({ selectedIncident }) {
             </div>
 
             <div>
-              <p className="text-[10px] text-muted-foreground">
+              <p className="text-[11px] text-muted-foreground">
                 Approval Required
               </p>
               <p className="mt-1 font-semibold text-warning">
@@ -251,7 +251,7 @@ export default function IncidentDetailsResponse({ selectedIncident }) {
             </div>
 
             <div>
-              <p className="text-[10px] text-muted-foreground">
+              <p className="text-[11px] text-muted-foreground">
                 Cooldown Passed
               </p>
               <p className="mt-1 font-semibold text-primary">

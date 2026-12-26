@@ -319,20 +319,20 @@ export default function OperatorActionRequired({
             {showActionScript && hasSelectedActionScript && (
               <div className="mt-2 rounded-md border border-border bg-secondary/20 p-3">
                 <div className="mb-2 flex items-center justify-between gap-2">
-                  <span className="text-[10px] font-medium uppercase tracking-wider text-muted-foreground">
+                  <span className="text-[11px] font-medium uppercase tracking-wider text-muted-foreground">
                     Action script
                   </span>
 
                   <button
                     type="button"
-                    className="text-[10px] text-primary underline-offset-2 hover:text-primary/80 underline"
+                    className="text-[11px] text-primary underline-offset-2 hover:text-primary/80 underline"
                     onClick={() => setShowActionScript(false)}
                   >
                     Close
                   </button>
                 </div>
 
-                <pre className="max-h-56 overflow-auto whitespace-pre-wrap break-words font-mono text-[10px] leading-relaxed text-foreground">
+                <pre className="max-h-56 overflow-auto whitespace-pre-wrap break-words font-mono text-[11px] leading-relaxed text-foreground">
                   {selectedActionScript}
                 </pre>
               </div>
@@ -341,7 +341,7 @@ export default function OperatorActionRequired({
 
           {/* Recommendation */}
           <div className="rounded-md border border-border bg-secondary/30 p-3">
-            <p className="font-mono text-[10px] uppercase tracking-wider text-muted-foreground">
+            <p className="font-mono text-[11px] uppercase tracking-wider text-muted-foreground">
               Recommended Action
             </p>
 
