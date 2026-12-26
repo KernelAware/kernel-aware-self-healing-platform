@@ -15,7 +15,7 @@ export default function Step8({ form, setForm }) {
   return (
     <Panel className="p-6">
       <div className="mb-6">
-        <p className="font-mono text-[10px] uppercase tracking-widest text-primary font-bold">
+        <p className="font-mono text-xs uppercase tracking-widest text-primary font-bold">
           8. {disk ? "SAFETY" : "Safety (Approval & Permissions)"}
         </p>
 
@@ -27,11 +27,11 @@ export default function Step8({ form, setForm }) {
       <div className="space-y-6">
         <div className="flex items-center justify-between rounded-md border border-border bg-secondary/10 p-4">
           <div>
-            <p className="font-mono text-xs font-semibold text-foreground">
+            <p className="text-xs font-semibold text-foreground">
               Automatic Execution
             </p>
 
-            <p className="font-mono text-[11px] text-muted-foreground mt-0.5">
+            <p className="text-[11px] text-muted-foreground mt-0.5">
               Allow the system to execute this action automatically.
             </p>
           </div>
@@ -56,7 +56,7 @@ export default function Step8({ form, setForm }) {
           </div>
         </div>
         <div>
-          <p className="font-mono text-xs font-semibold text-foreground mb-3">
+          <p className="text-xs font-semibold text-foreground mb-3">
             Approval Required
           </p>
 
@@ -97,7 +97,7 @@ export default function Step8({ form, setForm }) {
                 )}
               >
                 <div className="flex items-center justify-between">
-                  <p className="font-mono text-xs font-semibold text-foreground">
+                  <p className="text-xs font-semibold text-foreground">
                     {opt.label}
                   </p>
 
@@ -105,7 +105,7 @@ export default function Step8({ form, setForm }) {
                     checked={safety.approvalRequired === opt.id}
                   />
                 </div>
-                <p className="font-mono text-[10px] text-muted-foreground">
+                <p className="text-[11px] text-muted-foreground">
                   {opt.desc}
                 </p>
               </label>
@@ -113,7 +113,7 @@ export default function Step8({ form, setForm }) {
           </div>
         </div>
         <div>
-          <p className="font-mono text-xs font-semibold text-foreground mb-3">
+          <p className="text-xs font-semibold text-foreground mb-3">
             Allowed During
           </p>
 
@@ -149,7 +149,7 @@ export default function Step8({ form, setForm }) {
                 )}
               >
                 <div className="flex items-center justify-between">
-                  <p className="font-mono text-xs font-semibold text-foreground">
+                  <p className="text-xs font-semibold text-foreground">
                     {opt.label}
                   </p>
 
@@ -158,7 +158,7 @@ export default function Step8({ form, setForm }) {
                   />
                 </div>
 
-                <p className="font-mono text-[10px] text-muted-foreground">
+                <p className="text-[11px] text-muted-foreground">
                   {opt.desc}
                 </p>
               </label>
@@ -166,9 +166,9 @@ export default function Step8({ form, setForm }) {
           </div>
         </div>
         {disk && <div className="grid grid-cols-2 gap-4 rounded-md border border-primary/20 bg-primary/5 p-4">
-          <label className="font-mono text-[11px] text-foreground">Maximum Cleanup Size<input value={safety.maxCleanupSize || ""} onChange={e => setForm(f => ({ ...f, safety: { ...f.safety, maxCleanupSize: e.target.value } }))} placeholder="5 GB" className="mt-1.5 w-full rounded-md border border-border bg-card px-3 py-2.5 font-mono text-xs" /></label>
-          <label className="font-mono text-[11px] text-foreground">Protected Paths<input value={safety.protectedPaths || ""} onChange={e => setForm(f => ({ ...f, safety: { ...f.safety, protectedPaths: e.target.value } }))} placeholder="/etc, /var/lib, /home" className="mt-1.5 w-full rounded-md border border-border bg-card px-3 py-2.5 font-mono text-xs" /></label>
-          <label className="col-span-2 flex items-center gap-2 font-mono text-xs"><input type="checkbox" checked={!!safety.dryRun} onChange={e => setForm(f => ({ ...f, safety: { ...f.safety, dryRun: e.target.checked } }))} /> Dry Run Before Execution</label>
+          <label className="text-[11px] text-foreground">Maximum Cleanup Size<input value={safety.maxCleanupSize || ""} onChange={e => setForm(f => ({ ...f, safety: { ...f.safety, maxCleanupSize: e.target.value } }))} placeholder="5 GB" className="mt-1.5 w-full rounded-md border border-border bg-card px-3 py-2.5 font-mono text-xs" /></label>
+          <label className="text-[11px] text-foreground">Protected Paths<input value={safety.protectedPaths || ""} onChange={e => setForm(f => ({ ...f, safety: { ...f.safety, protectedPaths: e.target.value } }))} placeholder="/etc, /var/lib, /home" className="mt-1.5 w-full rounded-md border border-border bg-card px-3 py-2.5 font-mono text-xs" /></label>
+          <label className="col-span-2 flex items-center gap-2 text-xs"><input type="checkbox" checked={!!safety.dryRun} onChange={e => setForm(f => ({ ...f, safety: { ...f.safety, dryRun: e.target.checked } }))} /> Dry Run Before Execution</label>
         </div>}
       </div>
     </Panel>

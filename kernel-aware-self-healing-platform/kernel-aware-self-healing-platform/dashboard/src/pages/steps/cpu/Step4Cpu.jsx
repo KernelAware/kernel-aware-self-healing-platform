@@ -27,17 +27,17 @@ export default function Step4Cpu({ form, setForm }) {
 
   return (
     <Panel className="p-6">
-      <div className="mb-6"><p className="font-mono text-[10px] uppercase tracking-widest text-primary font-bold">4. Target & Metric</p><p className="text-xs text-muted-foreground mt-0.5">Select the metric and target for this rule.</p></div>
+      <div className="mb-6"><p className="font-mono text-xs uppercase tracking-widest text-primary font-bold">4. Target & Metric</p><p className="text-xs text-muted-foreground mt-0.5">Select the metric and target for this rule.</p></div>
       <div className="grid grid-cols-3 gap-5">
         <div className="col-span-2 space-y-4">
-          <div><label className="block font-mono text-[11px] text-foreground mb-1.5">CPU Metric <span className="text-destructive">*</span></label><SelectBox value={form.metric} options={CPU_METRICS} onChange={v => setForm(f => ({ ...f, metric: v, condMetric: v }))} /></div>
-          <div><label className="block font-mono text-[11px] text-foreground mb-1.5">Target Type <span className="text-destructive">*</span></label><SelectBox value={form.targetType} options={TARGET_TYPES} onChange={v => setForm(f => ({ ...f, targetType: v }))} /></div>
-          <div><label className="block font-mono text-[11px] text-foreground mb-1.5">Host <span className="text-destructive">*</span></label><SelectBox value={form.host} options={["web-01.prod.local","web-02.prod.local","app-01.prod.local"]} onChange={v => setForm(f => ({ ...f, host: v }))} /></div>
+          <div><label className="block text-[11px] text-foreground mb-1.5">CPU Metric <span className="text-destructive">*</span></label><SelectBox value={form.metric} options={CPU_METRICS} onChange={v => setForm(f => ({ ...f, metric: v, condMetric: v }))} /></div>
+          <div><label className="block text-[11px] text-foreground mb-1.5">Target Type <span className="text-destructive">*</span></label><SelectBox value={form.targetType} options={TARGET_TYPES} onChange={v => setForm(f => ({ ...f, targetType: v }))} /></div>
+          <div><label className="block text-[11px] text-foreground mb-1.5">Host <span className="text-destructive">*</span></label><SelectBox value={form.host} options={["web-01.prod.local","web-02.prod.local","app-01.prod.local"]} onChange={v => setForm(f => ({ ...f, host: v }))} /></div>
         </div>
         <div className="col-span-1">
           <div className="rounded-md border border-primary/20 bg-primary/5 p-4 h-full">
-            <p className="font-mono text-[10px] font-bold uppercase tracking-wider text-primary mb-2">About {selectedMetric?.label || "CPU Metric"}</p>
-            <p className="font-mono text-[11px] text-muted-foreground leading-relaxed">
+            <p className="font-mono text-[11px] font-bold uppercase tracking-wider text-primary mb-2">About {selectedMetric?.label || "CPU Metric"}</p>
+            <p className="text-[11px] text-muted-foreground leading-relaxed">
               Select the CPU metric to evaluate on the selected target.
             </p>
           </div>

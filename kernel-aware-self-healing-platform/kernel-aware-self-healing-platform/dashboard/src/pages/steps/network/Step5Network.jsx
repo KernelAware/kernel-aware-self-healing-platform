@@ -170,7 +170,7 @@ export default function Step5Network({ form, setForm }) {
   return (
     <Panel className="p-6">
       <div className="mb-6">
-        <p className="font-mono text-[10px] uppercase tracking-widest text-primary font-bold">
+        <p className="font-mono text-xs uppercase tracking-widest text-primary font-bold">
           5. Conditions (When)
         </p>
         <p className="text-xs text-muted-foreground mt-0.5">
@@ -183,19 +183,19 @@ export default function Step5Network({ form, setForm }) {
         <div>
           <div className="flex items-center gap-4 mb-2">
             <div className="flex-1">
-              <label className="block font-mono text-[11px] text-foreground">
+              <label className="block text-[11px] text-foreground">
                 Metric
               </label>
             </div>
 
             <div className="w-44">
-              <label className="block font-mono text-[11px] text-foreground">
+              <label className="block text-[11px] text-foreground">
                 Operator
               </label>
             </div>
 
             <div className="w-32">
-              <label className="block font-mono text-[11px] text-foreground">
+              <label className="block text-[11px] text-foreground">
                 Threshold
               </label>
             </div>
@@ -223,7 +223,7 @@ export default function Step5Network({ form, setForm }) {
                 onChange={(e) =>
                   updateCondition("threshold", e.target.value)
                 }
-                className="w-20 rounded-md border border-border bg-card px-3 py-2.5 font-mono text-xs text-foreground text-center focus:border-ring focus:outline-none"
+                className="w-20 rounded-md border border-input bg-field px-3 py-2.5 font-mono text-xs text-foreground text-center focus:border-ring focus:outline-none"
               />
 
               <span className="font-mono text-xs text-muted-foreground">
@@ -235,7 +235,7 @@ export default function Step5Network({ form, setForm }) {
 
         {/* Duration and evaluation frequency */}
         <div>
-          <label className="block font-mono text-[11px] text-foreground mb-1.5">
+          <label className="block text-[11px] text-foreground mb-1.5">
             Duration (How long it must persist)
           </label>
 
@@ -247,7 +247,7 @@ export default function Step5Network({ form, setForm }) {
               onChange={(e) =>
                 updateCondition("duration", e.target.value)
               }
-              className="w-20 rounded-md border border-border bg-card px-3 py-2.5 font-mono text-xs text-foreground text-center focus:border-ring focus:outline-none"
+              className="w-20 rounded-md border border-input bg-field px-3 py-2.5 font-mono text-xs text-foreground text-center focus:border-ring focus:outline-none"
             />
 
             <SelectBox
@@ -286,7 +286,7 @@ export default function Step5Network({ form, setForm }) {
 
         {/* Required occurrences */}
         <div>
-          <label className="block font-mono text-[11px] text-foreground mb-1.5">
+          <label className="block text-[11px] text-foreground mb-1.5">
             Required Occurrences (within the window)
           </label>
 
@@ -301,7 +301,7 @@ export default function Step5Network({ form, setForm }) {
                   condOccurrences: e.target.value,
                 }))
               }
-              className="w-20 rounded-md border border-border bg-card px-3 py-2.5 font-mono text-xs text-foreground text-center focus:border-ring focus:outline-none"
+              className="w-20 rounded-md border border-input bg-field px-3 py-2.5 font-mono text-xs text-foreground text-center focus:border-ring focus:outline-none"
             />
 
             <span className="font-mono text-xs text-muted-foreground">
@@ -318,14 +318,14 @@ export default function Step5Network({ form, setForm }) {
                   condOutOf: e.target.value,
                 }))
               }
-              className="w-20 rounded-md border border-border bg-card px-3 py-2.5 font-mono text-xs text-foreground text-center focus:border-ring focus:outline-none"
+              className="w-20 rounded-md border border-input bg-field px-3 py-2.5 font-mono text-xs text-foreground text-center focus:border-ring focus:outline-none"
             />
           </div>
         </div>
 
         {/* Preview */}
         <div className="rounded-md border border-primary/20 bg-primary/5 p-3">
-          <p className="font-mono text-[10px] uppercase tracking-wider text-primary mb-1 font-bold">
+          <p className="font-mono text-[11px] uppercase tracking-wider text-primary mb-1 font-bold">
             Condition Preview
           </p>
 

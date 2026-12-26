@@ -47,7 +47,7 @@ export default function Step4Network({ form, setForm }) {
   return (
     <Panel className="p-6">
       <div className="mb-6">
-        <p className="font-mono text-[10px] uppercase tracking-widest text-primary font-bold">
+        <p className="font-mono text-xs uppercase tracking-widest text-primary font-bold">
           4. Target & Metric
         </p>
         <p className="text-xs text-muted-foreground mt-0.5">
@@ -58,7 +58,7 @@ export default function Step4Network({ form, setForm }) {
       <div className="grid grid-cols-3 gap-5">
         <div className="col-span-2 space-y-4">
           <div>
-            <label className="block font-mono text-[11px] text-foreground mb-1.5">
+            <label className="block text-[11px] text-foreground mb-1.5">
               Metric <span className="text-destructive">*</span>
             </label>
             <SelectBox
@@ -73,7 +73,7 @@ export default function Step4Network({ form, setForm }) {
           </div>
 
           <div>
-            <label className="block font-mono text-[11px] text-foreground mb-1.5">
+            <label className="block text-[11px] text-foreground mb-1.5">
               Target Type <span className="text-destructive">*</span>
             </label>
             <SelectBox
@@ -85,7 +85,7 @@ export default function Step4Network({ form, setForm }) {
 
           <div className="grid grid-cols-2 gap-4">
             <div>
-              <label className="block font-mono text-[11px] text-foreground mb-1.5">
+              <label className="block text-[11px] text-foreground mb-1.5">
                 Interface <span className="text-destructive">*</span>
               </label>
               <SelectBox
@@ -96,7 +96,7 @@ export default function Step4Network({ form, setForm }) {
             </div>
 
             <div>
-              <label className="block font-mono text-[11px] text-foreground mb-1.5">
+              <label className="block text-[11px] text-foreground mb-1.5">
                 Direction <span className="text-destructive">*</span>
               </label>
               <SelectBox
@@ -110,7 +110,7 @@ export default function Step4Network({ form, setForm }) {
           </div>
 
           <div>
-            <label className="block font-mono text-[11px] text-foreground mb-1.5">
+            <label className="block text-[11px] text-foreground mb-1.5">
               Aggregation <span className="text-destructive">*</span>
             </label>
             <SelectBox
@@ -124,7 +124,7 @@ export default function Step4Network({ form, setForm }) {
                 setForm((prev) => ({ ...prev, aggregation: v }))
               }
             />
-            <p className="mt-1 font-mono text-[10px] text-muted-foreground">
+            <p className="mt-1 text-[11px] text-muted-foreground">
               How values are aggregated for evaluation.
             </p>
           </div>
@@ -132,11 +132,11 @@ export default function Step4Network({ form, setForm }) {
 
         <div className="col-span-1">
           <div className="rounded-md border border-primary/20 bg-primary/5 p-4 h-full">
-            <p className="font-mono text-[10px] font-bold uppercase tracking-wider text-primary mb-2">
+            <p className="font-mono text-[11px] font-bold uppercase tracking-wider text-primary mb-2">
               About {form.metric || "Upload Bandwidth"}
             </p>
 
-            <p className="font-mono text-[11px] text-muted-foreground leading-relaxed">
+            <p className="text-[11px] text-muted-foreground leading-relaxed">
               {form.metric === "Incoming Packet Drop Rate"
                 ? "Percentage of received network packets reported as dropped on the selected interface."
                 : form.metric === "Download Bandwidth"
@@ -144,7 +144,7 @@ export default function Step4Network({ form, setForm }) {
                   : "Rate of bytes sent by the selected network interface."}
             </p>
 
-            <p className="mt-3 font-mono text-[10px] text-muted-foreground leading-relaxed">
+            <p className="mt-3 text-[11px] text-muted-foreground leading-relaxed">
               The actual measurement and aggregation must be supported by your monitoring pipeline.
             </p>
           </div>

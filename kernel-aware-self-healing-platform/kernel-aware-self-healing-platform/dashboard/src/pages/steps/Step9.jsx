@@ -15,7 +15,7 @@ export default function Step9({ form, setForm }) {
   return (
     <Panel className="p-6">
       <div className="mb-6">
-        <p className="font-mono text-[10px] uppercase tracking-widest text-primary font-bold">
+        <p className="font-mono text-xs uppercase tracking-widest text-primary font-bold">
           9. {disk ? "RETRY & COOLDOWN" : "Retry & Cooldown"}
         </p>
 
@@ -38,12 +38,12 @@ export default function Step9({ form, setForm }) {
           className="flex flex-row gap-[50px]"
         >
           <div className="flex-1">
-            <p className="font-mono text-xs font-semibold text-foreground mb-3">
+            <p className="text-xs font-semibold text-foreground mb-3">
               Retry Configuration
             </p>
 
             <div>
-              <label className="block font-mono text-[11px] text-foreground mb-1.5">
+              <label className="block text-[11px] text-foreground mb-1.5">
                 Maximum Retry Attempts
               </label>
 
@@ -61,7 +61,7 @@ export default function Step9({ form, setForm }) {
                       },
                     }))
                   }
-                  className="w-20 rounded-md border border-border bg-card px-3 py-2.5 font-mono text-xs text-foreground text-center focus:border-ring focus:outline-none"
+                  className="w-20 rounded-md border border-input bg-field px-3 py-2.5 font-mono text-xs text-foreground text-center focus:border-ring focus:outline-none"
                 />
 
                 <span className="font-mono text-xs text-muted-foreground">
@@ -69,7 +69,7 @@ export default function Step9({ form, setForm }) {
                 </span>
               </div>
 
-              <p className="mt-1 font-mono text-[10px] text-muted-foreground">
+              <p className="mt-1 text-[11px] text-muted-foreground">
                 Maximum number of times the recovery action can be retried
                 after a failed attempt.
               </p>
@@ -77,12 +77,12 @@ export default function Step9({ form, setForm }) {
           </div>
 
           <div className="flex-1">
-            <p className="font-mono text-xs font-semibold text-foreground mb-3">
+            <p className="text-xs font-semibold text-foreground mb-3">
               Cooldown
             </p>
 
             <div>
-              <label className="block font-mono text-[11px] text-foreground mb-1.5">
+              <label className="block text-[11px] text-foreground mb-1.5">
                 Cooldown Period
               </label>
 
@@ -100,7 +100,7 @@ export default function Step9({ form, setForm }) {
                       },
                     }))
                   }
-                  className="w-20 rounded-md border border-border bg-card px-3 py-2.5 font-mono text-xs text-foreground text-center focus:border-ring focus:outline-none"
+                  className="w-20 rounded-md border border-input bg-field px-3 py-2.5 font-mono text-xs text-foreground text-center focus:border-ring focus:outline-none"
                 />
 
                 <SelectBox
@@ -119,7 +119,7 @@ export default function Step9({ form, setForm }) {
                 />
               </div>
 
-              <p className="mt-1 font-mono text-[10px] text-muted-foreground">
+              <p className="mt-1 text-[11px] text-muted-foreground">
                 Prevent duplicate incidents and repeated recovery attempts
                 during this period.
               </p>

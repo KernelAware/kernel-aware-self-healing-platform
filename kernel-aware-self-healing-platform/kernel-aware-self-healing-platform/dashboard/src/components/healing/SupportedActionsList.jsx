@@ -25,7 +25,7 @@ export default function SupportedActionsList() {
             >
               <Icon className="size-4 text-primary" />
               <span className="text-sm text-foreground">{c.label}</span>
-              <span className="ml-auto font-mono text-[10px] text-muted-foreground">{c.tier}</span>
+              <span className="ml-auto font-mono text-[11px] text-muted-foreground">{c.tier}</span>
             </button>
           )
         })}
