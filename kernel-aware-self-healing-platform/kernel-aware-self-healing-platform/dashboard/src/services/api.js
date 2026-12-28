@@ -24,6 +24,28 @@ const getSystemId = () => getConfiguredSystemId()
 // Common response handler
 // --------------------------------------------------
 
+// FastAPI returns `detail` as a string for HTTP errors, but as a list of
+// { loc, msg } objects for validation errors (422).
+function getErrorMessage(json, fallbackMessage) {
+  const { detail, message } = json || {}
+
+  if (typeof detail === "string" && detail) return detail
+
+  if (Array.isArray(detail)) {
+    const messages = detail
+      .filter((item) => typeof item?.msg === "string")
+      .map((item) => {
+        const field = item.loc?.at(-1)
+        return typeof field === "string" && field !== "body"
+          ? `${field.replaceAll("_", " ")}: ${item.msg}`
+          : item.msg
+      })
+    if (messages.length > 0) return messages.join(". ")
+  }
+
+  return typeof message === "string" && message ? message : fallbackMessage
+}
+
 async function handleResponse(response, fallbackMessage) {
   const text = await response.text()
 
@@ -42,11 +64,7 @@ async function handleResponse(response, fallbackMessage) {
   }
 
   if (!response.ok) {
-    throw new Error(
-      json.detail ||
-      json.message ||
-      fallbackMessage
-    )
+    throw new Error(getErrorMessage(json, fallbackMessage))
   }
 
   return json
@@ -120,13 +138,26 @@ export async function registerUser(user) {
 }
 
 export async function loginUser(credentials) {
-  const response = await fetch(`${API_BASE_URL}/users/login`, {
-    method: "POST",
-    headers: {
-      "Content-Type": "application/json",
-    },
-    body: JSON.stringify(credentials),
-  })
+  let response
+  try {
+    response = await fetch(`${API_BASE_URL}/users/login`, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify(credentials),
+    })
+  } catch {
+    throw new Error("Unable to reach the server. Check your connection and try again.")
+  }
+
+  // 422 means the input could not be valid credentials (e.g. password too short).
+  if (response.status === 401 || response.status === 422) {
+    throw new Error("Incorrect email or password. Please try again.")
+  }
+  if (response.status >= 500) {
+    throw new Error("Something went wrong on our side. Please try again shortly.")
+  }
 
   return handleResponse(response, "Failed to authenticate operator")
 }
