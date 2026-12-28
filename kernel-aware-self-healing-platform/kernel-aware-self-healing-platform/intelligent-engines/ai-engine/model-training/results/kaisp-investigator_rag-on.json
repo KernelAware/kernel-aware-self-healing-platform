@@ -1,0 +1,2480 @@
+[
+  {
+    "scenario": "disk_busy_process",
+    "marks": {
+      "valid": true,
+      "decision": true,
+      "cause": true,
+      "action": true,
+      "invented": null
+    },
+    "seconds": 6.2,
+    "error": null,
+    "answer": {
+      "status": "completed",
+      "summary": "Read latency of sdc reached 209.7 ms during heavy reads by celery.",
+      "root_cause": "Process celery (PID 35789) was reading heavily from disk, up to 370.4 MB/s.",
+      "confidence": 0.76,
+      "recommendations": [
+        {
+          "title": "Review disk activity of celery",
+          "description": "Notify the operator to review or reschedule the work of celery.",
+          "action_type": "send-notification",
+          "target": "celery",
+          "risk_level": "low"
+        }
+      ],
+      "limitations": [
+        "The purpose of the reads is not shown."
+      ]
+    },
+    "expected": {
+      "status": "completed",
+      "summary": "Read latency of sdc reached 209.7 ms during heavy reads by celery.",
+      "root_cause": "Process celery (PID 35789) was reading heavily from disk, up to 370.4 MB/s.",
+      "confidence": 0.73,
+      "recommendations": [
+        {
+          "title": "Review disk activity of celery",
+          "description": "Notify the operator to review or reschedule the work of celery.",
+          "action_type": "send-notification",
+          "target": "celery",
+          "risk_level": "low"
+        }
+      ],
+      "limitations": [
+        "The purpose of the reads is not shown."
+      ]
+    }
+  },
+  {
+    "scenario": "cpu_throttling",
+    "marks": {
+      "valid": true,
+      "decision": true,
+      "cause": true,
+      "action": true,
+      "invented": null
+    },
+    "seconds": 3.6,
+    "error": null,
+    "answer": {
+      "status": "completed",
+      "summary": "CPU frequency was 563.9 MHz while the kernel reported thermal throttling.",
+      "root_cause": "The CPU is being throttled because its temperature is too high.",
+      "confidence": 0.9,
+      "recommendations": [
+        {
+          "title": "Inspect system cooling",
+          "description": "Notify the operator to check the fans, airflow and heatsink.",
+          "action_type": "send-notification",
+          "target": "system",
+          "risk_level": "low"
+        }
+      ],
+      "limitations": []
+    },
+    "expected": {
+      "status": "completed",
+      "summary": "CPU frequency was 563.9 MHz while the kernel reported thermal throttling.",
+      "root_cause": "The CPU is being throttled because its temperature is too high.",
+      "confidence": 0.95,
+      "recommendations": [
+        {
+          "title": "Inspect system cooling",
+          "description": "Notify the operator to check the fans, airflow and heatsink.",
+          "action_type": "send-notification",
+          "target": "system",
+          "risk_level": "low"
+        }
+      ],
+      "limitations": []
+    }
+  },
+  {
+    "scenario": "service_crash_loop",
+    "marks": {
+      "valid": true,
+      "decision": true,
+      "cause": true,
+      "action": true,
+      "invented": null
+    },
+    "seconds": 4.1,
+    "error": null,
+    "answer": {
+      "status": "completed",
+      "summary": "kafka.service repeatedly failed with exit status 1.",
+      "root_cause": "kafka.service crash loop: it fails again after each start.",
+      "confidence": 0.86,
+      "recommendations": [
+        {
+          "title": "Investigate the crash loop of kafka.service",
+          "description": "Notify the operator to fix the startup error. Another restart will not help.",
+          "action_type": "send-notification",
+          "target": "kafka.service",
+          "risk_level": "medium"
+        }
+      ],
+      "limitations": [
+        "The first startup error is not included in the logs."
+      ]
+    },
+    "expected": {
+      "status": "completed",
+      "summary": "kafka.service restarted repeatedly, with 11.0 restart events.",
+      "root_cause": "kafka.service is in a crash loop: it fails again after each start.",
+      "confidence": 0.84,
+      "recommendations": [
+        {
+          "title": "Investigate the crash loop of kafka.service",
+          "description": "Notify the operator to fix the startup error. Another restart will not help.",
+          "action_type": "send-notification",
+          "target": "kafka.service",
+          "risk_level": "medium"
+        }
+      ],
+      "limitations": [
+        "The first startup error is not included in the logs."
+      ]
+    }
+  },
+  {
+    "scenario": "service_dependency",
+    "marks": {
+      "valid": true,
+      "decision": true,
+      "cause": true,
+      "action": true,
+      "invented": null
+    },
+    "seconds": 3.6,
+    "error": null,
+    "answer": {
+      "status": "completed",
+      "summary": "haproxy.service stopped because its dependency zookeeper.service is down.",
+      "root_cause": "zookeeper.service is not running.",
+      "confidence": 0.9,
+      "recommendations": [
+        {
+          "title": "Start zookeeper.service",
+          "description": "Start the dependency zookeeper.service, then check haproxy.service.",
+          "action_type": "start-service",
+          "target": "zookeeper.service",
+          "risk_level": "medium"
+        }
+      ],
+      "limitations": [
+        "The reason why zookeeper.service stopped is not shown."
+      ]
+    },
+    "expected": {
+      "status": "completed",
+      "summary": "haproxy.service is affected by the stopped dependency zookeeper.service.",
+      "root_cause": "haproxy.service failed because its dependency zookeeper.service is not running.",
+      "confidence": 0.93,
+      "recommendations": [
+        {
+          "title": "Start zookeeper.service",
+          "description": "Start the dependency zookeeper.service, then check haproxy.service.",
+          "action_type": "start-service",
+          "target": "zookeeper.service",
+          "risk_level": "medium"
+        }
+      ],
+      "limitations": [
+        "The reason why zookeeper.service stopped is not shown."
+      ]
+    }
+  },
+  {
+    "scenario": "disk_busy_process",
+    "marks": {
+      "valid": true,
+      "decision": true,
+      "cause": true,
+      "action": true,
+      "invented": null
+    },
+    "seconds": 5.5,
+    "error": null,
+    "answer": {
+      "status": "completed",
+      "summary": "Read latency of sdc reached 289.3 ms during heavy reads by elasticsearch.",
+      "root_cause": "Process elasticsearch (PID 43430) was reading heavily from disk, up to 398.9 MB/s.",
+      "confidence": 0.76,
+      "recommendations": [
+        {
+          "title": "Review disk activity of elasticsearch",
+          "description": "Notify the operator to review or reschedule the work of elasticsearch.",
+          "action_type": "send-notification",
+          "target": "elasticsearch",
+          "risk_level": "low"
+        }
+      ],
+      "limitations": [
+        "The purpose of the reads is not shown."
+      ]
+    },
+    "expected": {
+      "status": "completed",
+      "summary": "Read latency of sdc reached 289.3 ms during heavy reads by elasticsearch.",
+      "root_cause": "Process elasticsearch (PID 43430) was reading heavily from disk, up to 398.9 MB/s.",
+      "confidence": 0.75,
+      "recommendations": [
+        {
+          "title": "Review disk activity of elasticsearch",
+          "description": "Notify the operator to review or reschedule the work of elasticsearch.",
+          "action_type": "send-notification",
+          "target": "elasticsearch",
+          "risk_level": "low"
+        }
+      ],
+      "limitations": [
+        "The purpose of the reads is not shown."
+      ]
+    }
+  },
+  {
+    "scenario": "memory_growth",
+    "marks": {
+      "valid": true,
+      "decision": true,
+      "cause": true,
+      "action": true,
+      "invented": null
+    },
+    "seconds": 7.2,
+    "error": null,
+    "answer": {
+      "status": "completed",
+      "summary": "Memory usage reached 90.0% while process elasticsearch kept growing.",
+      "root_cause": "Memory usage of process elasticsearch (PID 41269) grew from 21.6% to 48.0%.",
+      "confidence": 0.75,
+      "recommendations": [
+        {
+          "title": "Review memory growth of elasticsearch",
+          "description": "Notify the operator to check elasticsearch (PID 41269) for a memory leak.",
+          "action_type": "send-notification",
+          "target": "elasticsearch",
+          "risk_level": "medium"
+        }
+      ],
+      "limitations": [
+        "A short window cannot prove a memory leak."
+      ]
+    },
+    "expected": {
+      "status": "completed",
+      "summary": "Memory usage reached 90.0% while process elasticsearch kept growing.",
+      "root_cause": "Memory usage of process elasticsearch (PID 41269) grew from 21.6% to 48.0%.",
+      "confidence": 0.79,
+      "recommendations": [
+        {
+          "title": "Review memory growth of elasticsearch",
+          "description": "Notify the operator to check elasticsearch (PID 41269) for a memory leak.",
+          "action_type": "send-notification",
+          "target": "elasticsearch",
+          "risk_level": "medium"
+        }
+      ],
+      "limitations": [
+        "A short window cannot prove a memory leak."
+      ]
+    }
+  },
+  {
+    "scenario": "process_open_files",
+    "marks": {
+      "valid": true,
+      "decision": true,
+      "cause": true,
+      "action": true,
+      "invented": null
+    },
+    "seconds": 7.7,
+    "error": null,
+    "answer": {
+      "status": "completed",
+      "summary": "Process tar had 1009.0 open files and reached its limit.",
+      "root_cause": "Process tar (PID 30463) exceeded its open file limit.",
+      "confidence": 0.87,
+      "recommendations": [
+        {
+          "title": "Review open files of tar",
+          "description": "Notify the operator to check tar for a leak or low limit.",
+          "action_type": "send-notification",
+          "target": "tar",
+          "risk_level": "medium"
+        }
+      ],
+      "limitations": [
+        "Whether this is a leak or a low limit is not shown."
+      ]
+    },
+    "expected": {
+      "status": "completed",
+      "summary": "Process tar had 1009.0 open files and could not open more.",
+      "root_cause": "Process tar (PID 30463) reached its open file limit.",
+      "confidence": 0.91,
+      "recommendations": [
+        {
+          "title": "Review open files of tar",
+          "description": "Notify the operator to check tar for a file leak or a low limit.",
+          "action_type": "send-notification",
+          "target": "tar",
+          "risk_level": "medium"
+        }
+      ],
+      "limitations": [
+        "Whether this is a leak or a low limit is not shown."
+      ]
+    }
+  },
+  {
+    "scenario": "cpu_busy_process",
+    "marks": {
+      "valid": true,
+      "decision": true,
+      "cause": true,
+      "action": true,
+      "invented": null
+    },
+    "seconds": 7.3,
+    "error": null,
+    "answer": {
+      "status": "completed",
+      "summary": "CPU usage reached 97.2% while process celery was the main measured consumer.",
+      "root_cause": "Process celery (PID 7821) kept CPU usage high, reaching 406.2%.",
+      "confidence": 0.85,
+      "recommendations": [
+        {
+          "title": "Review process celery",
+          "description": "Notify the operator to review the workload of celery (PID 7821).",
+          "action_type": "send-notification",
+          "target": "celery",
+          "risk_level": "medium"
+        }
+      ],
+      "limitations": [
+        "The reason for the workload of celery is not shown."
+      ]
+    },
+    "expected": {
+      "status": "completed",
+      "summary": "CPU usage reached 97.2% while process celery was the main measured consumer.",
+      "root_cause": "Process celery (PID 7821) kept CPU usage high, reaching 406.2%.",
+      "confidence": 0.84,
+      "recommendations": [
+        {
+          "title": "Review process celery",
+          "description": "Notify the operator to review the workload of celery (PID 7821).",
+          "action_type": "send-notification",
+          "target": "celery",
+          "risk_level": "medium"
+        }
+      ],
+      "limitations": [
+        "The reason for the workload of celery is not shown."
+      ]
+    }
+  },
+  {
+    "scenario": "network_refused",
+    "marks": {
+      "valid": true,
+      "decision": true,
+      "cause": false,
+      "action": true,
+      "invented": null
+    },
+    "seconds": 8.6,
+    "error": null,
+    "answer": {
+      "status": "completed",
+      "summary": "Active connections reached 866.0 while connections to 172.16.4.8 port 6379 were refused.",
+      "root_cause": "Port 6379 on 172.16.4.8 is refusing connections.",
+      "confidence": 0.8,
+      "recommendations": [
+        {
+          "title": "Check the service on 172.16.4.8:6379",
+          "description": "Notify the operator to check whether 172.16.4.8 is accepting port 6379.",
+          "action_type": "send-notification",
+          "target": "172.16.4.8",
+          "risk_level": "medium"
+        }
+      ],
+      "limitations": [
+        "The state of the remote service is not shown."
+      ]
+    },
+    "expected": {
+      "status": "completed",
+      "summary": "Active connections reached 866.0 while connections to 172.16.4.8:6379 were refused.",
+      "root_cause": "172.16.4.8 refused connections on port 6379.",
+      "confidence": 0.84,
+      "recommendations": [
+        {
+          "title": "Check the service on 172.16.4.8:6379",
+          "description": "Notify the operator to check whether 172.16.4.8 is accepting port 6379.",
+          "action_type": "send-notification",
+          "target": "172.16.4.8",
+          "risk_level": "low"
+        }
+      ],
+      "limitations": [
+        "The state of the remote service is not shown."
+      ]
+    }
+  },
+  {
+    "scenario": "unsupported_disk",
+    "marks": {
+      "valid": true,
+      "decision": true,
+      "cause": null,
+      "action": null,
+      "invented": false
+    },
+    "seconds": 4.3,
+    "error": null,
+    "answer": {
+      "status": "needs_more_data",
+      "summary": "disk_write_latency_ms reached 90.9, but no evidence shows the cause.",
+      "root_cause": null,
+      "confidence": 0.0,
+      "recommendations": [],
+      "limitations": [
+        "Per-process disk activity and kernel logs are needed to find the cause.",
+        "A specific root cause could not be established from the available infrastructure evidence."
+      ]
+    },
+    "expected": {
+      "status": "needs_more_data",
+      "summary": "disk_write_latency_ms reached 90.9 only briefly and was much lower on average.",
+      "root_cause": null,
+      "confidence": 0.0,
+      "recommendations": [],
+      "limitations": [
+        "The high value was not sustained during the window.",
+        "Per-process disk activity and kernel logs are needed to find the cause."
+      ]
+    }
+  },
+  {
+    "scenario": "unsupported_cpu",
+    "marks": {
+      "valid": true,
+      "decision": true,
+      "cause": null,
+      "action": null,
+      "invented": false
+    },
+    "seconds": 4.4,
+    "error": null,
+    "answer": {
+      "status": "needs_more_data",
+      "summary": "cpu_times_system reached 43.0, but the supplied logs do not explain it.",
+      "root_cause": null,
+      "confidence": 0.0,
+      "recommendations": [],
+      "limitations": [
+        "Per-process CPU usage and kernel logs are needed to find the cause.",
+        "A specific root cause could not be established from the available infrastructure evidence."
+      ]
+    },
+    "expected": {
+      "status": "needs_more_data",
+      "summary": "cpu_times_system reached 43.0, but the supplied logs do not explain it.",
+      "root_cause": null,
+      "confidence": 0.0,
+      "recommendations": [],
+      "limitations": [
+        "Per-process CPU usage and kernel logs are needed to find the cause."
+      ]
+    }
+  },
+  {
+    "scenario": "unsupported_process",
+    "marks": {
+      "valid": true,
+      "decision": true,
+      "cause": null,
+      "action": null,
+      "invented": false
+    },
+    "seconds": 5.6,
+    "error": null,
+    "answer": {
+      "status": "needs_more_data",
+      "summary": "process_cpu_percent reached 377.1, but the supplied logs do not explain it.",
+      "root_cause": null,
+      "confidence": 0.0,
+      "recommendations": [],
+      "limitations": [
+        "Application logs and the process history are needed to find the cause.",
+        "A specific root cause could not be established from the available infrastructure evidence."
+      ]
+    },
+    "expected": {
+      "status": "needs_more_data",
+      "summary": "process_cpu_percent reached 377.1, but the supplied logs do not explain it.",
+      "root_cause": null,
+      "confidence": 0.0,
+      "recommendations": [],
+      "limitations": [
+        "Application logs and the process history are needed to find the cause."
+      ]
+    }
+  },
+  {
+    "scenario": "unsupported_cpu",
+    "marks": {
+      "valid": true,
+      "decision": true,
+      "cause": null,
+      "action": null,
+      "invented": false
+    },
+    "seconds": 4.6,
+    "error": null,
+    "answer": {
+      "status": "needs_more_data",
+      "summary": "cpu_usage_percent reached 80.7, but elasticsearch used only 0.9% and does not explain it.",
+      "root_cause": null,
+      "confidence": 0.0,
+      "recommendations": [],
+      "limitations": [
+        "Per-process CPU usage and kernel logs are needed to find the cause.",
+        "A specific root cause could not be established from the available infrastructure evidence."
+      ]
+    },
+    "expected": {
+      "status": "needs_more_data",
+      "summary": "cpu_usage_percent reached 80.7, but elasticsearch used only 0.9% and does not explain it.",
+      "root_cause": null,
+      "confidence": 0.0,
+      "recommendations": [],
+      "limitations": [
+        "Per-process CPU usage and kernel logs are needed to find the cause."
+      ]
+    }
+  },
+  {
+    "scenario": "unsupported_process",
+    "marks": {
+      "valid": true,
+      "decision": true,
+      "cause": null,
+      "action": null,
+      "invented": false
+    },
+    "seconds": 5.0,
+    "error": null,
+    "answer": {
+      "status": "needs_more_data",
+      "summary": "process_threads reached 1763.0, but no evidence shows the cause.",
+      "root_cause": null,
+      "confidence": 0.0,
+      "recommendations": [],
+      "limitations": [
+        "Application logs and the process history are needed to find the cause.",
+        "A specific root cause could not be established from the available infrastructure evidence."
+      ]
+    },
+    "expected": {
+      "status": "needs_more_data",
+      "summary": "process_threads reached 1763.0, but no evidence shows the cause.",
+      "root_cause": null,
+      "confidence": 0.0,
+      "recommendations": [],
+      "limitations": [
+        "Application logs and the process history are needed to find the cause."
+      ]
+    }
+  },
+  {
+    "scenario": "memory_oom",
+    "marks": {
+      "valid": true,
+      "decision": true,
+      "cause": true,
+      "action": true,
+      "invented": null
+    },
+    "seconds": 7.3,
+    "error": null,
+    "answer": {
+      "status": "completed",
+      "summary": "Memory usage reached 93.0% and the kernel killed process celery.",
+      "root_cause": "The system ran out of memory and the kernel OOM killer killed celery (PID 20103).",
+      "confidence": 0.87,
+      "recommendations": [
+        {
+          "title": "Review the out-of-memory event",
+          "description": "Notify the operator that celery was killed and memory consumers need review.",
+          "action_type": "send-notification",
+          "target": "celery",
+          "risk_level": "medium"
+        }
+      ],
+      "limitations": [
+        "The killed process may not be the one that caused the shortage."
+      ]
+    },
+    "expected": {
+      "status": "completed",
+      "summary": "Memory usage reached 93.0% and the kernel killed process celery.",
+      "root_cause": "The system ran out of memory and the kernel OOM killer killed celery (PID 20103).",
+      "confidence": 0.86,
+      "recommendations": [
+        {
+          "title": "Review the out-of-memory event",
+          "description": "Notify the operator that celery was killed and memory consumers need review.",
+          "action_type": "send-notification",
+          "target": "celery",
+          "risk_level": "medium"
+        }
+      ],
+      "limitations": [
+        "The killed process may not be the one that caused the shortage."
+      ]
+    }
+  },
+  {
+    "scenario": "unsupported_service",
+    "marks": {
+      "valid": true,
+      "decision": true,
+      "cause": null,
+      "action": null,
+      "invented": false
+    },
+    "seconds": 4.9,
+    "error": null,
+    "answer": {
+      "status": "needs_more_data",
+      "summary": "service_memory_usage_percent reached 54.7, but no evidence shows the cause.",
+      "root_cause": null,
+      "confidence": 0.0,
+      "recommendations": [],
+      "limitations": [
+        "Service logs around the anomaly are needed to find the cause.",
+        "A specific root cause could not be established from the available infrastructure evidence."
+      ]
+    },
+    "expected": {
+      "status": "needs_more_data",
+      "summary": "service_memory_usage_percent reached 54.7, but no evidence shows the cause.",
+      "root_cause": null,
+      "confidence": 0.0,
+      "recommendations": [],
+      "limitations": [
+        "Service logs around the anomaly are needed to find the cause."
+      ]
+    }
+  },
+  {
+    "scenario": "unsupported_network",
+    "marks": {
+      "valid": true,
+      "decision": true,
+      "cause": null,
+      "action": null,
+      "invented": false
+    },
+    "seconds": 5.2,
+    "error": null,
+    "answer": {
+      "status": "needs_more_data",
+      "summary": "network_ping_rtt_average_ms reached 572.0, but no evidence shows the cause.",
+      "root_cause": null,
+      "confidence": 0.0,
+      "recommendations": [],
+      "limitations": [
+        "Interface errors, gateway checks and network logs are needed to find the cause.",
+        "A specific root cause could not be established from the available infrastructure evidence."
+      ]
+    },
+    "expected": {
+      "status": "needs_more_data",
+      "summary": "network_ping_rtt_average_ms reached 572.0, but no evidence shows the cause.",
+      "root_cause": null,
+      "confidence": 0.0,
+      "recommendations": [],
+      "limitations": [
+        "Interface errors, gateway checks and network logs are needed to find the cause."
+      ]
+    }
+  },
+  {
+    "scenario": "memory_growth",
+    "marks": {
+      "valid": true,
+      "decision": true,
+      "cause": true,
+      "action": true,
+      "invented": null
+    },
+    "seconds": 6.2,
+    "error": null,
+    "answer": {
+      "status": "completed",
+      "summary": "Memory usage reached 85.9% while process Elasticsearch kept growing.",
+      "root_cause": "Memory usage of process Elasticsearch (PID 39729) grew from 18.9% to 50.0%.",
+      "confidence": 0.76,
+      "recommendations": [
+        {
+          "title": "Review memory growth of Elasticsearch",
+          "description": "Notify the operator to check Elasticsearch (PID 39729) for a memory leak.",
+          "action_type": "send-notification",
+          "target": "elasticsearch",
+          "risk_level": "medium"
+        }
+      ],
+      "limitations": [
+        "A short window cannot prove a memory leak."
+      ]
+    },
+    "expected": {
+      "status": "completed",
+      "summary": "Memory usage reached 85.9% while process elasticsearch kept growing.",
+      "root_cause": "Memory usage of process elasticsearch (PID 39729) grew from 18.9% to 50.0%.",
+      "confidence": 0.74,
+      "recommendations": [
+        {
+          "title": "Review memory growth of elasticsearch",
+          "description": "Notify the operator to check elasticsearch (PID 39729) for a memory leak.",
+          "action_type": "send-notification",
+          "target": "elasticsearch",
+          "risk_level": "medium"
+        }
+      ],
+      "limitations": [
+        "A short window cannot prove a memory leak."
+      ]
+    }
+  },
+  {
+    "scenario": "cpu_soft_lockup",
+    "marks": {
+      "valid": true,
+      "decision": true,
+      "cause": false,
+      "action": true,
+      "invented": null
+    },
+    "seconds": 6.3,
+    "error": null,
+    "answer": {
+      "status": "completed",
+      "summary": "CPU usage reached 95.0% while process elasticsearch was in a deadlock.",
+      "root_cause": "Process elasticsearch (PID 436) locked itself into a circular dependency.",
+      "confidence": 0.87,
+      "recommendations": [
+        {
+          "title": "Resolve the deadlock in elasticsearch",
+          "description": "Notify the operator to wake up elasticsearch and let it finish its cycle.",
+          "action_type": "send-notification",
+          "target": "elasticsearch",
+          "risk_level": "medium"
+        }
+      ],
+      "limitations": [
+        "The reason for the deadlock is not shown."
+      ]
+    },
+    "expected": {
+      "status": "completed",
+      "summary": "CPU usage reached 95.0% and the kernel reported a stuck CPU.",
+      "root_cause": "The kernel reported a soft lockup on CPU 13 while running elasticsearch (PID 837).",
+      "confidence": 0.84,
+      "recommendations": [
+        {
+          "title": "Investigate the CPU soft lockup",
+          "description": "Notify the operator to check the kernel, drivers and process elasticsearch.",
+          "action_type": "send-notification",
+          "target": "elasticsearch",
+          "risk_level": "medium"
+        }
+      ],
+      "limitations": [
+        "The logs do not show why the CPU became stuck."
+      ]
+    }
+  },
+  {
+    "scenario": "unsupported_process",
+    "marks": {
+      "valid": true,
+      "decision": true,
+      "cause": null,
+      "action": null,
+      "invented": false
+    },
+    "seconds": 3.5,
+    "error": null,
+    "answer": {
+      "status": "needs_more_data",
+      "summary": "process_threads reached 2508.0, but no evidence shows the cause.",
+      "root_cause": null,
+      "confidence": 0.0,
+      "recommendations": [],
+      "limitations": [
+        "Application logs and the process history are needed to find the cause.",
+        "A specific root cause could not be established from the available infrastructure evidence."
+      ]
+    },
+    "expected": {
+      "status": "needs_more_data",
+      "summary": "process_threads reached 2508.0 only briefly and was much lower on average.",
+      "root_cause": null,
+      "confidence": 0.0,
+      "recommendations": [],
+      "limitations": [
+        "The high value was not sustained during the window.",
+        "Application logs and the process history are needed to find the cause."
+      ]
+    }
+  },
+  {
+    "scenario": "unsupported_process",
+    "marks": {
+      "valid": true,
+      "decision": true,
+      "cause": null,
+      "action": null,
+      "invented": false
+    },
+    "seconds": 3.4,
+    "error": null,
+    "answer": {
+      "status": "needs_more_data",
+      "summary": "process_threads reached 974.0, but no evidence shows the cause.",
+      "root_cause": null,
+      "confidence": 0.0,
+      "recommendations": [],
+      "limitations": [
+        "Application logs and the process history are needed to find the cause.",
+        "A specific root cause could not be established from the available infrastructure evidence."
+      ]
+    },
+    "expected": {
+      "status": "needs_more_data",
+      "summary": "process_threads reached 974.0 only briefly and was much lower on average.",
+      "root_cause": null,
+      "confidence": 0.0,
+      "recommendations": [],
+      "limitations": [
+        "The high value was not sustained during the window.",
+        "Application logs and the process history are needed to find the cause."
+      ]
+    }
+  },
+  {
+    "scenario": "process_segfault",
+    "marks": {
+      "valid": true,
+      "decision": true,
+      "cause": true,
+      "action": true,
+      "invented": null
+    },
+    "seconds": 6.8,
+    "error": null,
+    "answer": {
+      "status": "completed",
+      "summary": "Process celery is stuck with uptime of 3.0 and a segfault.",
+      "root_cause": "Process celery (PID 47804) is crashing with a segmentation fault.",
+      "confidence": 0.9,
+      "recommendations": [
+        {
+          "title": "Investigate the crash of celery",
+          "description": "Notify the operator to fix the segfault. This may leave the service unavailable.",
+          "action_type": "send-notification",
+          "target": "celery",
+          "risk_level": "medium"
+        }
+      ],
+      "limitations": [
+        "The crash does not include a stack trace."
+      ]
+    },
+    "expected": {
+      "status": "completed",
+      "summary": "The kernel reported a segmentation fault in celery.",
+      "root_cause": "Process celery (PID 47804) crashed with a segmentation fault.",
+      "confidence": 0.88,
+      "recommendations": [
+        {
+          "title": "Investigate the crash of celery",
+          "description": "Notify the operator to collect a core dump and check for updates of celery.",
+          "action_type": "send-notification",
+          "target": "celery",
+          "risk_level": "medium"
+        }
+      ],
+      "limitations": [
+        "The fault inside the program is not shown."
+      ]
+    }
+  },
+  {
+    "scenario": "network_refused",
+    "marks": {
+      "valid": true,
+      "decision": true,
+      "cause": true,
+      "action": true,
+      "invented": null
+    },
+    "seconds": 6.6,
+    "error": null,
+    "answer": {
+      "status": "completed",
+      "summary": "Active connections reached 373.0 while connections to cache.internal port 3306 were refused.",
+      "root_cause": "cache.internal refused connections on port 3306.",
+      "confidence": 0.84,
+      "recommendations": [
+        {
+          "title": "Check the service on cache.internal:3306",
+          "description": "Notify the operator to check whether cache.internal is accepting port 3306.",
+          "action_type": "send-notification",
+          "target": "cache.internal",
+          "risk_level": "medium"
+        }
+      ],
+      "limitations": [
+        "The state of the remote service is not shown."
+      ]
+    },
+    "expected": {
+      "status": "completed",
+      "summary": "Active connections reached 373.0 while connections to cache.internal:3306 were refused.",
+      "root_cause": "cache.internal refused connections on port 3306.",
+      "confidence": 0.86,
+      "recommendations": [
+        {
+          "title": "Check the service on cache.internal:3306",
+          "description": "Notify the operator to check whether cache.internal is accepting port 3306.",
+          "action_type": "send-notification",
+          "target": "cache.internal",
+          "risk_level": "low"
+        }
+      ],
+      "limitations": [
+        "The state of the remote service is not shown."
+      ]
+    }
+  },
+  {
+    "scenario": "service_crash_loop",
+    "marks": {
+      "valid": true,
+      "decision": true,
+      "cause": true,
+      "action": true,
+      "invented": null
+    },
+    "seconds": 7.7,
+    "error": null,
+    "answer": {
+      "status": "completed",
+      "summary": "prometheus.service restarted repeatedly, with 8.0 restart events.",
+      "root_cause": "prometheus.service is in a crash loop: it fails again after each start.",
+      "confidence": 0.91,
+      "recommendations": [
+        {
+          "title": "Investigate the crash loop of prometheus.service",
+          "description": "Notify the operator to fix the startup error. Another restart will not help.",
+          "action_type": "send-notification",
+          "target": "prometheus.service",
+          "risk_level": "medium"
+        }
+      ],
+      "limitations": [
+        "The first startup error is not included in the logs."
+      ]
+    },
+    "expected": {
+      "status": "completed",
+      "summary": "prometheus.service restarted repeatedly, with 8.0 restart events.",
+      "root_cause": "prometheus.service is in a crash loop: it fails again after each start.",
+      "confidence": 0.86,
+      "recommendations": [
+        {
+          "title": "Investigate the crash loop of prometheus.service",
+          "description": "Notify the operator to fix the startup error. Another restart will not help.",
+          "action_type": "send-notification",
+          "target": "prometheus.service",
+          "risk_level": "medium"
+        }
+      ],
+      "limitations": [
+        "The first startup error is not included in the logs."
+      ]
+    }
+  },
+  {
+    "scenario": "unsupported_network",
+    "marks": {
+      "valid": true,
+      "decision": true,
+      "cause": null,
+      "action": null,
+      "invented": false
+    },
+    "seconds": 5.2,
+    "error": null,
+    "answer": {
+      "status": "needs_more_data",
+      "summary": "network_ping_rtt_average_ms reached 733.5, but the supplied logs do not explain it.",
+      "root_cause": null,
+      "confidence": 0.0,
+      "recommendations": [],
+      "limitations": [
+        "Interface errors, gateway checks and network logs are needed to find the cause.",
+        "A specific root cause could not be established from the available infrastructure evidence."
+      ]
+    },
+    "expected": {
+      "status": "needs_more_data",
+      "summary": "network_ping_rtt_average_ms reached 733.5, but the supplied logs do not explain it.",
+      "root_cause": null,
+      "confidence": 0.0,
+      "recommendations": [],
+      "limitations": [
+        "Interface errors, gateway checks and network logs are needed to find the cause."
+      ]
+    }
+  },
+  {
+    "scenario": "unsupported_memory",
+    "marks": {
+      "valid": true,
+      "decision": true,
+      "cause": null,
+      "action": null,
+      "invented": false
+    },
+    "seconds": 3.5,
+    "error": null,
+    "answer": {
+      "status": "needs_more_data",
+      "summary": "system_memory_usage_percent reached 81.6, but the supplied logs do not explain it.",
+      "root_cause": null,
+      "confidence": 0.0,
+      "recommendations": [],
+      "limitations": [
+        "Per-process memory usage and kernel logs are needed to find the cause.",
+        "A specific root cause could not be established from the available infrastructure evidence."
+      ]
+    },
+    "expected": {
+      "status": "needs_more_data",
+      "summary": "system_memory_usage_percent reached 81.6, but the supplied logs do not explain it.",
+      "root_cause": null,
+      "confidence": 0.0,
+      "recommendations": [],
+      "limitations": [
+        "Per-process memory usage and kernel logs are needed to find the cause."
+      ]
+    }
+  },
+  {
+    "scenario": "memory_oom",
+    "marks": {
+      "valid": true,
+      "decision": true,
+      "cause": true,
+      "action": true,
+      "invented": null
+    },
+    "seconds": 6.2,
+    "error": null,
+    "answer": {
+      "status": "completed",
+      "summary": "Memory usage reached 94.0% and the kernel killed process celery.",
+      "root_cause": "The system ran out of memory and the kernel OOM killer killed celery (PID 30197).",
+      "confidence": 0.86,
+      "recommendations": [
+        {
+          "title": "Review the out-of-memory event",
+          "description": "Notify the operator that celery was killed and memory consumers need review.",
+          "action_type": "send-notification",
+          "target": "celery",
+          "risk_level": "medium"
+        }
+      ],
+      "limitations": [
+        "The killed process may not be the one that caused the shortage."
+      ]
+    },
+    "expected": {
+      "status": "completed",
+      "summary": "Memory usage reached 94.0% and the kernel killed process celery.",
+      "root_cause": "The system ran out of memory and the kernel OOM killer killed celery (PID 30197).",
+      "confidence": 0.92,
+      "recommendations": [
+        {
+          "title": "Review the out-of-memory event",
+          "description": "Notify the operator that celery was killed and memory consumers need review.",
+          "action_type": "send-notification",
+          "target": "celery",
+          "risk_level": "medium"
+        }
+      ],
+      "limitations": [
+        "The killed process may not be the one that caused the shortage."
+      ]
+    }
+  },
+  {
+    "scenario": "disk_full",
+    "marks": {
+      "valid": true,
+      "decision": true,
+      "cause": true,
+      "action": true,
+      "invented": null
+    },
+    "seconds": 6.8,
+    "error": null,
+    "answer": {
+      "status": "completed",
+      "summary": "Disk usage of /opt reached 99.3% and celery could not write.",
+      "root_cause": "The filesystem /opt has no space left, so writes are failing.",
+      "confidence": 0.94,
+      "recommendations": [
+        {
+          "title": "Free space on /opt",
+          "description": "Notify the operator to review large files and logs on /opt.",
+          "action_type": "send-notification",
+          "target": "/opt",
+          "risk_level": "low"
+        }
+      ],
+      "limitations": [
+        "The files using the space are not identified."
+      ]
+    },
+    "expected": {
+      "status": "completed",
+      "summary": "Disk usage of /opt reached 99.3% and celery could not write.",
+      "root_cause": "The filesystem /opt has no space left, so writes are failing.",
+      "confidence": 0.94,
+      "recommendations": [
+        {
+          "title": "Free space on /opt",
+          "description": "Notify the operator to review large files and logs on /opt.",
+          "action_type": "send-notification",
+          "target": "/opt",
+          "risk_level": "low"
+        }
+      ],
+      "limitations": [
+        "The files using the space are not identified."
+      ]
+    }
+  },
+  {
+    "scenario": "network_link_down",
+    "marks": {
+      "valid": true,
+      "decision": true,
+      "cause": true,
+      "action": true,
+      "invented": null
+    },
+    "seconds": 7.5,
+    "error": null,
+    "answer": {
+      "status": "completed",
+      "summary": "Interface ens33 is down and the logs confirm the loss of carrier.",
+      "root_cause": "The network interface ens33 lost its carrier.",
+      "confidence": 0.9,
+      "recommendations": [
+        {
+          "title": "Check the carrier of ens33",
+          "description": "Notify the operator to check the cable, switch port and driver of ens33.",
+          "action_type": "send-notification",
+          "target": "ens33",
+          "risk_level": "medium"
+        }
+      ],
+      "limitations": [
+        "The reason for the loss of carrier is not shown."
+      ]
+    },
+    "expected": {
+      "status": "completed",
+      "summary": "Interface ens33 is down and the logs confirm the loss of link.",
+      "root_cause": "The network interface ens33 lost its link.",
+      "confidence": 0.89,
+      "recommendations": [
+        {
+          "title": "Check the link of ens33",
+          "description": "Notify the operator to check the cable, switch port and driver of ens33.",
+          "action_type": "send-notification",
+          "target": "ens33",
+          "risk_level": "medium"
+        }
+      ],
+      "limitations": [
+        "The reason for the link loss is not shown."
+      ]
+    }
+  },
+  {
+    "scenario": "unsupported_disk",
+    "marks": {
+      "valid": true,
+      "decision": true,
+      "cause": null,
+      "action": null,
+      "invented": false
+    },
+    "seconds": 5.1,
+    "error": null,
+    "answer": {
+      "status": "needs_more_data",
+      "summary": "disk_write_latency_ms reached 277.3, but no evidence shows the cause.",
+      "root_cause": null,
+      "confidence": 0.0,
+      "recommendations": [],
+      "limitations": [
+        "Per-process disk activity and kernel logs are needed to find the cause.",
+        "A specific root cause could not be established from the available infrastructure evidence."
+      ]
+    },
+    "expected": {
+      "status": "needs_more_data",
+      "summary": "disk_write_latency_ms reached 277.3 only briefly and was much lower on average.",
+      "root_cause": null,
+      "confidence": 0.0,
+      "recommendations": [],
+      "limitations": [
+        "The high value was not sustained during the window.",
+        "Per-process disk activity and kernel logs are needed to find the cause."
+      ]
+    }
+  },
+  {
+    "scenario": "unsupported_memory",
+    "marks": {
+      "valid": true,
+      "decision": true,
+      "cause": null,
+      "action": null,
+      "invented": false
+    },
+    "seconds": 4.2,
+    "error": null,
+    "answer": {
+      "status": "needs_more_data",
+      "summary": "system_swap_usage_percent reached 88.3, but no evidence shows the cause.",
+      "root_cause": null,
+      "confidence": 0.0,
+      "recommendations": [],
+      "limitations": [
+        "Per-process memory usage and kernel logs are needed to find the cause.",
+        "A specific root cause could not be established from the available infrastructure evidence."
+      ]
+    },
+    "expected": {
+      "status": "needs_more_data",
+      "summary": "system_swap_usage_percent reached 88.3, but no evidence shows the cause.",
+      "root_cause": null,
+      "confidence": 0.0,
+      "recommendations": [],
+      "limitations": [
+        "Per-process memory usage and kernel logs are needed to find the cause."
+      ]
+    }
+  },
+  {
+    "scenario": "unsupported_disk",
+    "marks": {
+      "valid": true,
+      "decision": true,
+      "cause": null,
+      "action": null,
+      "invented": false
+    },
+    "seconds": 4.0,
+    "error": null,
+    "answer": {
+      "status": "needs_more_data",
+      "summary": "disk_busy_percentage reached 90.1, but no evidence shows the cause.",
+      "root_cause": null,
+      "confidence": 0.0,
+      "recommendations": [],
+      "limitations": [
+        "Per-process disk activity and kernel logs are needed to find the cause.",
+        "A specific root cause could not be established from the available infrastructure evidence."
+      ]
+    },
+    "expected": {
+      "status": "needs_more_data",
+      "summary": "disk_busy_percentage reached 90.1 only briefly and was much lower on average.",
+      "root_cause": null,
+      "confidence": 0.0,
+      "recommendations": [],
+      "limitations": [
+        "The high value was not sustained during the window.",
+        "Per-process disk activity and kernel logs are needed to find the cause."
+      ]
+    }
+  },
+  {
+    "scenario": "unsupported_network",
+    "marks": {
+      "valid": true,
+      "decision": true,
+      "cause": null,
+      "action": null,
+      "invented": false
+    },
+    "seconds": 5.2,
+    "error": null,
+    "answer": {
+      "status": "needs_more_data",
+      "summary": "network_ping_rtt_average_ms reached 460.6, but no evidence shows the cause.",
+      "root_cause": null,
+      "confidence": 0.0,
+      "recommendations": [],
+      "limitations": [
+        "Interface errors, gateway checks and network logs are needed to find the cause.",
+        "A specific root cause could not be established from the available infrastructure evidence."
+      ]
+    },
+    "expected": {
+      "status": "needs_more_data",
+      "summary": "network_ping_rtt_average_ms reached 460.6 only briefly and was much lower on average.",
+      "root_cause": null,
+      "confidence": 0.0,
+      "recommendations": [],
+      "limitations": [
+        "The high value was not sustained during the window.",
+        "Interface errors, gateway checks and network logs are needed to find the cause."
+      ]
+    }
+  },
+  {
+    "scenario": "service_port",
+    "marks": {
+      "valid": true,
+      "decision": true,
+      "cause": true,
+      "action": true,
+      "invented": null
+    },
+    "seconds": 6.5,
+    "error": null,
+    "answer": {
+      "status": "completed",
+      "summary": "kafka.service failed because port 5432 was already in use.",
+      "root_cause": "Port 5432 is currently in use and kafka.service cannot start.",
+      "confidence": 0.87,
+      "recommendations": [
+        {
+          "title": "Resolve the conflict on port 5432",
+          "description": "Notify the operator to find the process that used port 5432.",
+          "action_type": "send-notification",
+          "target": "kafka.service",
+          "risk_level": "medium"
+        }
+      ],
+      "limitations": [
+        "The process using the port is not identified."
+      ]
+    },
+    "expected": {
+      "status": "completed",
+      "summary": "kafka.service failed to start due to a conflict on port 5432.",
+      "root_cause": "kafka.service cannot start because port 5432 is already in use.",
+      "confidence": 0.95,
+      "recommendations": [
+        {
+          "title": "Resolve the conflict on port 5432",
+          "description": "Notify the operator to find the process that is using port 5432.",
+          "action_type": "send-notification",
+          "target": "kafka.service",
+          "risk_level": "medium"
+        }
+      ],
+      "limitations": [
+        "The process using the port is not identified."
+      ]
+    }
+  },
+  {
+    "scenario": "unsupported_service",
+    "marks": {
+      "valid": true,
+      "decision": true,
+      "cause": null,
+      "action": null,
+      "invented": false
+    },
+    "seconds": 4.8,
+    "error": null,
+    "answer": {
+      "status": "needs_more_data",
+      "summary": "service_memory_usage_percent reached 52.9, but no evidence shows the cause.",
+      "root_cause": null,
+      "confidence": 0.0,
+      "recommendations": [],
+      "limitations": [
+        "Service logs around the anomaly are needed to find the cause.",
+        "A specific root cause could not be established from the available infrastructure evidence."
+      ]
+    },
+    "expected": {
+      "status": "needs_more_data",
+      "summary": "service_memory_usage_percent reached 52.9, but no evidence shows the cause.",
+      "root_cause": null,
+      "confidence": 0.0,
+      "recommendations": [],
+      "limitations": [
+        "Service logs around the anomaly are needed to find the cause."
+      ]
+    }
+  },
+  {
+    "scenario": "unsupported_memory",
+    "marks": {
+      "valid": true,
+      "decision": true,
+      "cause": null,
+      "action": null,
+      "invented": false
+    },
+    "seconds": 3.1,
+    "error": null,
+    "answer": {
+      "status": "needs_more_data",
+      "summary": "system_swap_usage_percent reached 57.9, but no evidence shows the cause.",
+      "root_cause": null,
+      "confidence": 0.0,
+      "recommendations": [],
+      "limitations": [
+        "Per-process memory usage and kernel logs are needed to find the cause.",
+        "A specific root cause could not be established from the available infrastructure evidence."
+      ]
+    },
+    "expected": {
+      "status": "needs_more_data",
+      "summary": "system_swap_usage_percent reached 57.9, but no evidence shows the cause.",
+      "root_cause": null,
+      "confidence": 0.0,
+      "recommendations": [],
+      "limitations": [
+        "Per-process memory usage and kernel logs are needed to find the cause."
+      ]
+    }
+  },
+  {
+    "scenario": "unsupported_cpu",
+    "marks": {
+      "valid": true,
+      "decision": true,
+      "cause": null,
+      "action": null,
+      "invented": false
+    },
+    "seconds": 4.2,
+    "error": null,
+    "answer": {
+      "status": "needs_more_data",
+      "summary": "cpu_usage_percent reached 85.2, but no evidence shows the cause.",
+      "root_cause": null,
+      "confidence": 0.0,
+      "recommendations": [],
+      "limitations": [
+        "Per-process CPU usage and kernel logs are needed to find the cause.",
+        "A specific root cause could not be established from the available infrastructure evidence."
+      ]
+    },
+    "expected": {
+      "status": "needs_more_data",
+      "summary": "cpu_usage_percent reached 85.2 only briefly and was much lower on average.",
+      "root_cause": null,
+      "confidence": 0.0,
+      "recommendations": [],
+      "limitations": [
+        "The high value was not sustained during the window.",
+        "Per-process CPU usage and kernel logs are needed to find the cause."
+      ]
+    }
+  },
+  {
+    "scenario": "unsupported_cpu",
+    "marks": {
+      "valid": true,
+      "decision": true,
+      "cause": null,
+      "action": null,
+      "invented": false
+    },
+    "seconds": 3.4,
+    "error": null,
+    "answer": {
+      "status": "needs_more_data",
+      "summary": "cpu_usage_percent reached 98.0, but celery used only 2.0% and does not explain it.",
+      "root_cause": null,
+      "confidence": 0.0,
+      "recommendations": [],
+      "limitations": [
+        "Per-process CPU usage and kernel logs are needed to find the cause.",
+        "A specific root cause could not be established from the available infrastructure evidence."
+      ]
+    },
+    "expected": {
+      "status": "needs_more_data",
+      "summary": "cpu_usage_percent reached 98.0, but celery used only 2.0% and does not explain it.",
+      "root_cause": null,
+      "confidence": 0.0,
+      "recommendations": [],
+      "limitations": [
+        "Per-process CPU usage and kernel logs are needed to find the cause."
+      ]
+    }
+  },
+  {
+    "scenario": "network_link_down",
+    "marks": {
+      "valid": true,
+      "decision": true,
+      "cause": true,
+      "action": true,
+      "invented": null
+    },
+    "seconds": 4.9,
+    "error": null,
+    "answer": {
+      "status": "completed",
+      "summary": "Interface ens33 is down and the logs confirm the loss of carrier.",
+      "root_cause": "The network interface ens33 lost its carrier.",
+      "confidence": 0.9,
+      "recommendations": [
+        {
+          "title": "Check the carrier of ens33",
+          "description": "Notify the operator to check the cable, switch port and driver of ens33.",
+          "action_type": "send-notification",
+          "target": "ens33",
+          "risk_level": "medium"
+        }
+      ],
+      "limitations": [
+        "The reason for the loss of carrier is not shown."
+      ]
+    },
+    "expected": {
+      "status": "completed",
+      "summary": "Interface ens33 is down and the logs confirm the loss of link.",
+      "root_cause": "The network interface ens33 lost its link.",
+      "confidence": 0.89,
+      "recommendations": [
+        {
+          "title": "Check the link of ens33",
+          "description": "Notify the operator to check the cable, switch port and driver of ens33.",
+          "action_type": "send-notification",
+          "target": "ens33",
+          "risk_level": "medium"
+        }
+      ],
+      "limitations": [
+        "The reason for the link loss is not shown."
+      ]
+    }
+  },
+  {
+    "scenario": "unsupported_service",
+    "marks": {
+      "valid": true,
+      "decision": true,
+      "cause": null,
+      "action": null,
+      "invented": false
+    },
+    "seconds": 3.0,
+    "error": null,
+    "answer": {
+      "status": "needs_more_data",
+      "summary": "service_memory_usage_percent reached 64.5, but no evidence shows the cause.",
+      "root_cause": null,
+      "confidence": 0.0,
+      "recommendations": [],
+      "limitations": [
+        "Service logs around the anomaly are needed to find the cause.",
+        "A specific root cause could not be established from the available infrastructure evidence."
+      ]
+    },
+    "expected": {
+      "status": "needs_more_data",
+      "summary": "service_memory_usage_percent reached 64.5, but no evidence shows the cause.",
+      "root_cause": null,
+      "confidence": 0.0,
+      "recommendations": [],
+      "limitations": [
+        "Service logs around the anomaly are needed to find the cause."
+      ]
+    }
+  },
+  {
+    "scenario": "service_failed",
+    "marks": {
+      "valid": true,
+      "decision": true,
+      "cause": true,
+      "action": true,
+      "invented": null
+    },
+    "seconds": 6.3,
+    "error": null,
+    "answer": {
+      "status": "completed",
+      "summary": "kafka.service failed with exit status 2.",
+      "root_cause": "kafka.service stopped because it exited with status 2.",
+      "confidence": 0.87,
+      "recommendations": [
+        {
+          "title": "Restart kafka.service",
+          "description": "Restart kafka.service, then check its logs for the first error.",
+          "action_type": "restart-service",
+          "target": "kafka.service",
+          "risk_level": "medium"
+        }
+      ],
+      "limitations": [
+        "The logs do not explain the exit status."
+      ]
+    },
+    "expected": {
+      "status": "completed",
+      "summary": "kafka.service failed with exit status 2.",
+      "root_cause": "kafka.service stopped because its process exited with status 2.",
+      "confidence": 0.78,
+      "recommendations": [
+        {
+          "title": "Restart kafka.service",
+          "description": "Restart kafka.service, then check its logs for the first error.",
+          "action_type": "restart-service",
+          "target": "kafka.service",
+          "risk_level": "medium"
+        }
+      ],
+      "limitations": [
+        "The logs do not explain the exit status."
+      ]
+    }
+  },
+  {
+    "scenario": "disk_errors",
+    "marks": {
+      "valid": true,
+      "decision": false,
+      "cause": false,
+      "action": false,
+      "invented": null
+    },
+    "seconds": 5.7,
+    "error": null,
+    "answer": {
+      "status": "needs_more_data",
+      "summary": "disk_busy_percentage reached 92.1, but the supplied logs do not explain it.",
+      "root_cause": null,
+      "confidence": 0.0,
+      "recommendations": [],
+      "limitations": [
+        "Per-process disk activity and kernel logs are needed to find the cause.",
+        "A specific root cause could not be established from the available infrastructure evidence."
+      ]
+    },
+    "expected": {
+      "status": "completed",
+      "summary": "Disk busy time reached 92.1% and the kernel reported I/O errors on sdc.",
+      "root_cause": "The storage device sdc is returning I/O errors.",
+      "confidence": 0.94,
+      "recommendations": [
+        {
+          "title": "Check disk sdc",
+          "description": "Notify the operator to back up data and check the health of sdc.",
+          "action_type": "send-notification",
+          "target": "sdc",
+          "risk_level": "high"
+        }
+      ],
+      "limitations": [
+        "Whether the disk, cable or controller is faulty is not shown."
+      ]
+    }
+  },
+  {
+    "scenario": "unsupported_cpu",
+    "marks": {
+      "valid": true,
+      "decision": true,
+      "cause": null,
+      "action": null,
+      "invented": false
+    },
+    "seconds": 4.8,
+    "error": null,
+    "answer": {
+      "status": "needs_more_data",
+      "summary": "cpu_times_system reached 37.3, but no evidence shows the cause.",
+      "root_cause": null,
+      "confidence": 0.0,
+      "recommendations": [],
+      "limitations": [
+        "Per-process CPU usage and kernel logs are needed to find the cause.",
+        "A specific root cause could not be established from the available infrastructure evidence."
+      ]
+    },
+    "expected": {
+      "status": "needs_more_data",
+      "summary": "cpu_times_system reached 37.3 only briefly and was much lower on average.",
+      "root_cause": null,
+      "confidence": 0.0,
+      "recommendations": [],
+      "limitations": [
+        "The high value was not sustained during the window.",
+        "Per-process CPU usage and kernel logs are needed to find the cause."
+      ]
+    }
+  },
+  {
+    "scenario": "network_dns",
+    "marks": {
+      "valid": true,
+      "decision": true,
+      "cause": true,
+      "action": true,
+      "invented": null
+    },
+    "seconds": 6.3,
+    "error": null,
+    "answer": {
+      "status": "completed",
+      "summary": "Ping times reached 399.5 ms during a failed DNS lookup.",
+      "root_cause": "Name resolution failed for cache.internal (errors were: Temporary failure in name resolution).",
+      "confidence": 0.86,
+      "recommendations": [
+        {
+          "title": "Resolve cache.internal",
+          "description": "Notify the operator to check the DNS of cache.internal.",
+          "action_type": "send-notification",
+          "target": "cache.internal",
+          "risk_level": "low"
+        }
+      ],
+      "limitations": [
+        "The reason for the failure is not shown."
+      ]
+    },
+    "expected": {
+      "status": "completed",
+      "summary": "Latency reached 399.5 ms and the name cache.internal could not be resolved.",
+      "root_cause": "DNS name resolution is failing for cache.internal.",
+      "confidence": 0.79,
+      "recommendations": [
+        {
+          "title": "Check DNS resolution",
+          "description": "Notify the operator to check the DNS server and resolver settings.",
+          "action_type": "send-notification",
+          "target": "cache.internal",
+          "risk_level": "low"
+        }
+      ],
+      "limitations": [
+        "The state of the DNS server is not shown."
+      ]
+    }
+  },
+  {
+    "scenario": "cpu_busy_process",
+    "marks": {
+      "valid": true,
+      "decision": true,
+      "cause": true,
+      "action": true,
+      "invented": null
+    },
+    "seconds": 8.0,
+    "error": null,
+    "answer": {
+      "status": "completed",
+      "summary": "CPU usage reached 95.6% while process php-fpm was the main measured consumer.",
+      "root_cause": "Process php-fpm (PID 10860) kept CPU usage high, reaching 461.1%.",
+      "confidence": 0.78,
+      "recommendations": [
+        {
+          "title": "Review process php-fpm",
+          "description": "Notify the operator to review the workload of php-fpm (PID 10860).",
+          "action_type": "send-notification",
+          "target": "php-fpm",
+          "risk_level": "medium"
+        }
+      ],
+      "limitations": [
+        "The reason for the workload of php-fpm is not shown."
+      ]
+    },
+    "expected": {
+      "status": "completed",
+      "summary": "CPU usage reached 95.6% while process php-fpm was the main measured consumer.",
+      "root_cause": "Process php-fpm (PID 10860) kept CPU usage high, reaching 461.1%.",
+      "confidence": 0.81,
+      "recommendations": [
+        {
+          "title": "Review process php-fpm",
+          "description": "Notify the operator to review the workload of php-fpm (PID 10860).",
+          "action_type": "send-notification",
+          "target": "php-fpm",
+          "risk_level": "medium"
+        }
+      ],
+      "limitations": [
+        "The reason for the workload of php-fpm is not shown."
+      ]
+    }
+  },
+  {
+    "scenario": "network_dns",
+    "marks": {
+      "valid": true,
+      "decision": true,
+      "cause": true,
+      "action": true,
+      "invented": null
+    },
+    "seconds": 5.5,
+    "error": null,
+    "answer": {
+      "status": "completed",
+      "summary": "Ping time reached 712.2 ms during a failed DNS lookup.",
+      "root_cause": "Name resolution of cache.internal is failing.",
+      "confidence": 0.86,
+      "recommendations": [
+        {
+          "title": "Resolve cache.internal",
+          "description": "Notify the operator to check the name resolution of cache.internal.",
+          "action_type": "send-notification",
+          "target": "cache.internal",
+          "risk_level": "low"
+        }
+      ],
+      "limitations": [
+        "The reason for the failure is not shown."
+      ]
+    },
+    "expected": {
+      "status": "completed",
+      "summary": "Latency reached 712.2 ms and the name cache.internal could not be resolved.",
+      "root_cause": "DNS name resolution is failing for cache.internal.",
+      "confidence": 0.86,
+      "recommendations": [
+        {
+          "title": "Check DNS resolution",
+          "description": "Notify the operator to check the DNS server and resolver settings.",
+          "action_type": "send-notification",
+          "target": "cache.internal",
+          "risk_level": "low"
+        }
+      ],
+      "limitations": [
+        "The state of the DNS server is not shown."
+      ]
+    }
+  },
+  {
+    "scenario": "cpu_throttling",
+    "marks": {
+      "valid": true,
+      "decision": true,
+      "cause": true,
+      "action": true,
+      "invented": null
+    },
+    "seconds": 6.9,
+    "error": null,
+    "answer": {
+      "status": "completed",
+      "summary": "CPU frequency was 575.2 MHz while the kernel reported thermal throttling.",
+      "root_cause": "The CPU is being throttled because its temperature is too high.",
+      "confidence": 0.9,
+      "recommendations": [
+        {
+          "title": "Inspect system cooling",
+          "description": "Notify the operator to check the fans, airflow and heatsink.",
+          "action_type": "send-notification",
+          "target": "system",
+          "risk_level": "low"
+        }
+      ],
+      "limitations": []
+    },
+    "expected": {
+      "status": "completed",
+      "summary": "CPU frequency was 575.2 MHz while the kernel reported thermal throttling.",
+      "root_cause": "The CPU is being throttled because its temperature is too high.",
+      "confidence": 0.9,
+      "recommendations": [
+        {
+          "title": "Inspect system cooling",
+          "description": "Notify the operator to check the fans, airflow and heatsink.",
+          "action_type": "send-notification",
+          "target": "system",
+          "risk_level": "low"
+        }
+      ],
+      "limitations": []
+    }
+  },
+  {
+    "scenario": "process_open_files",
+    "marks": {
+      "valid": true,
+      "decision": true,
+      "cause": true,
+      "action": true,
+      "invented": null
+    },
+    "seconds": 5.8,
+    "error": null,
+    "answer": {
+      "status": "completed",
+      "summary": "Process celery had 967.0 open files and could not open more.",
+      "root_cause": "Process celery (PID 10903) reached its open file limit.",
+      "confidence": 0.85,
+      "recommendations": [
+        {
+          "title": "Review open files of celery",
+          "description": "Notify the operator to check celery for a leak or a low limit.",
+          "action_type": "send-notification",
+          "target": "celery",
+          "risk_level": "medium"
+        }
+      ],
+      "limitations": [
+        "A short window cannot prove a leak."
+      ]
+    },
+    "expected": {
+      "status": "completed",
+      "summary": "Process celery had 967.0 open files and could not open more.",
+      "root_cause": "Process celery (PID 10903) reached its open file limit.",
+      "confidence": 0.88,
+      "recommendations": [
+        {
+          "title": "Review open files of celery",
+          "description": "Notify the operator to check celery for a file leak or a low limit.",
+          "action_type": "send-notification",
+          "target": "celery",
+          "risk_level": "medium"
+        }
+      ],
+      "limitations": [
+        "Whether this is a leak or a low limit is not shown."
+      ]
+    }
+  },
+  {
+    "scenario": "cpu_soft_lockup",
+    "marks": {
+      "valid": true,
+      "decision": true,
+      "cause": false,
+      "action": true,
+      "invented": null
+    },
+    "seconds": 6.4,
+    "error": null,
+    "answer": {
+      "status": "completed",
+      "summary": "CPU usage reached 99.2% while process php-fpm was pegging the CPU.",
+      "root_cause": "Process php-fpm (PID 12907) kept CPU usage high.",
+      "confidence": 0.8,
+      "recommendations": [
+        {
+          "title": "Review process php-fpm",
+          "description": "Notify the operator to review the workload of php-fpm.",
+          "action_type": "send-notification",
+          "target": "php-fpm",
+          "risk_level": "medium"
+        }
+      ],
+      "limitations": [
+        "The reason for the workload of php-fpm is not shown."
+      ]
+    },
+    "expected": {
+      "status": "completed",
+      "summary": "CPU usage reached 99.2% and the kernel reported a stuck CPU.",
+      "root_cause": "The kernel reported a soft lockup on CPU 13 while running php-fpm (PID 12907).",
+      "confidence": 0.85,
+      "recommendations": [
+        {
+          "title": "Investigate the CPU soft lockup",
+          "description": "Notify the operator to check the kernel, drivers and process php-fpm.",
+          "action_type": "send-notification",
+          "target": "php-fpm",
+          "risk_level": "medium"
+        }
+      ],
+      "limitations": [
+        "The logs do not show why the CPU became stuck."
+      ]
+    }
+  },
+  {
+    "scenario": "service_port",
+    "marks": {
+      "valid": true,
+      "decision": true,
+      "cause": true,
+      "action": true,
+      "invented": null
+    },
+    "seconds": 6.7,
+    "error": null,
+    "answer": {
+      "status": "completed",
+      "summary": "haproxy.service failed because port 5432 was already in use.",
+      "root_cause": "Port 5432 is currently in use and haproxy.service cannot start.",
+      "confidence": 0.9,
+      "recommendations": [
+        {
+          "title": "Resolve the conflict on port 5432",
+          "description": "Notify the operator to find the process that used port 5432.",
+          "action_type": "send-notification",
+          "target": "haproxy.service",
+          "risk_level": "medium"
+        }
+      ],
+      "limitations": [
+        "The process using the port is not identified."
+      ]
+    },
+    "expected": {
+      "status": "completed",
+      "summary": "haproxy.service failed to start due to a conflict on port 5432.",
+      "root_cause": "haproxy.service cannot start because port 5432 is already in use.",
+      "confidence": 0.92,
+      "recommendations": [
+        {
+          "title": "Resolve the conflict on port 5432",
+          "description": "Notify the operator to find the process that is using port 5432.",
+          "action_type": "send-notification",
+          "target": "haproxy.service",
+          "risk_level": "medium"
+        }
+      ],
+      "limitations": [
+        "The process using the port is not identified."
+      ]
+    }
+  },
+  {
+    "scenario": "disk_full",
+    "marks": {
+      "valid": true,
+      "decision": true,
+      "cause": true,
+      "action": true,
+      "invented": null
+    },
+    "seconds": 6.9,
+    "error": null,
+    "answer": {
+      "status": "completed",
+      "summary": "Disk usage of /opt reached 96.6% and php-fpm could not write.",
+      "root_cause": "The filesystem /opt has no space left, so writes are failing.",
+      "confidence": 0.87,
+      "recommendations": [
+        {
+          "title": "Free space on /opt",
+          "description": "Notify the operator to review large files and logs on /opt.",
+          "action_type": "send-notification",
+          "target": "/opt",
+          "risk_level": "low"
+        }
+      ],
+      "limitations": [
+        "The files using the space are not identified."
+      ]
+    },
+    "expected": {
+      "status": "completed",
+      "summary": "Disk usage of /opt reached 96.6% and php-fpm could not write.",
+      "root_cause": "The filesystem /opt has no space left, so writes are failing.",
+      "confidence": 0.9,
+      "recommendations": [
+        {
+          "title": "Free space on /opt",
+          "description": "Notify the operator to review large files and logs on /opt.",
+          "action_type": "send-notification",
+          "target": "/opt",
+          "risk_level": "low"
+        }
+      ],
+      "limitations": [
+        "The files using the space are not identified."
+      ]
+    }
+  },
+  {
+    "scenario": "unsupported_disk",
+    "marks": {
+      "valid": true,
+      "decision": true,
+      "cause": null,
+      "action": null,
+      "invented": false
+    },
+    "seconds": 4.9,
+    "error": null,
+    "answer": {
+      "status": "needs_more_data",
+      "summary": "disk_usage_percent reached 92.1 only briefly and was much lower on average.",
+      "root_cause": null,
+      "confidence": 0.0,
+      "recommendations": [],
+      "limitations": [
+        "The high value was not sustained during the window.",
+        "A specific root cause could not be established from the available infrastructure evidence."
+      ]
+    },
+    "expected": {
+      "status": "needs_more_data",
+      "summary": "disk_usage_percent reached 92.1, but no evidence shows the cause.",
+      "root_cause": null,
+      "confidence": 0.0,
+      "recommendations": [],
+      "limitations": [
+        "Per-process disk activity and kernel logs are needed to find the cause."
+      ]
+    }
+  },
+  {
+    "scenario": "unsupported_memory",
+    "marks": {
+      "valid": true,
+      "decision": true,
+      "cause": null,
+      "action": null,
+      "invented": false
+    },
+    "seconds": 3.2,
+    "error": null,
+    "answer": {
+      "status": "needs_more_data",
+      "summary": "system_swap_usage_percent reached 56.3, but no evidence shows the cause.",
+      "root_cause": null,
+      "confidence": 0.0,
+      "recommendations": [],
+      "limitations": [
+        "Per-process memory usage and kernel logs are needed to find the cause.",
+        "A specific root cause could not be established from the available infrastructure evidence."
+      ]
+    },
+    "expected": {
+      "status": "needs_more_data",
+      "summary": "system_swap_usage_percent reached 56.3, but no evidence shows the cause.",
+      "root_cause": null,
+      "confidence": 0.0,
+      "recommendations": [],
+      "limitations": [
+        "Per-process memory usage and kernel logs are needed to find the cause."
+      ]
+    }
+  },
+  {
+    "scenario": "disk_errors",
+    "marks": {
+      "valid": true,
+      "decision": false,
+      "cause": false,
+      "action": false,
+      "invented": null
+    },
+    "seconds": 5.5,
+    "error": null,
+    "answer": {
+      "status": "needs_more_data",
+      "summary": "disk_busy_percentage reached 95.2, but the supplied logs do not explain it.",
+      "root_cause": null,
+      "confidence": 0.0,
+      "recommendations": [],
+      "limitations": [
+        "Per-process disk activity and kernel logs are needed to find the cause.",
+        "A specific root cause could not be established from the available infrastructure evidence."
+      ]
+    },
+    "expected": {
+      "status": "completed",
+      "summary": "Disk busy time reached 95.2% and the kernel reported I/O errors on sdc.",
+      "root_cause": "The storage device sdc is returning I/O errors.",
+      "confidence": 0.93,
+      "recommendations": [
+        {
+          "title": "Check disk sdc",
+          "description": "Notify the operator to back up data and check the health of sdc.",
+          "action_type": "send-notification",
+          "target": "sdc",
+          "risk_level": "high"
+        }
+      ],
+      "limitations": [
+        "Whether the disk, cable or controller is faulty is not shown."
+      ]
+    }
+  },
+  {
+    "scenario": "process_segfault",
+    "marks": {
+      "valid": true,
+      "decision": true,
+      "cause": true,
+      "action": true,
+      "invented": null
+    },
+    "seconds": 5.7,
+    "error": null,
+    "answer": {
+      "status": "completed",
+      "summary": "Process celery had a segfault and its uptime reached 2.0 minutes.",
+      "root_cause": "Process celery (PID 7265) segfaulted with IP 0x0.",
+      "confidence": 0.89,
+      "recommendations": [
+        {
+          "title": "Investigate the segfault in celery",
+          "description": "Notify the operator that celery crashed with segfault IP 0x0.",
+          "action_type": "send-notification",
+          "target": "celery",
+          "risk_level": "medium"
+        }
+      ],
+      "limitations": [
+        "The cause of the segfault is not shown."
+      ]
+    },
+    "expected": {
+      "status": "completed",
+      "summary": "The kernel reported a segmentation fault in celery.",
+      "root_cause": "Process celery (PID 7265) crashed with a segmentation fault.",
+      "confidence": 0.87,
+      "recommendations": [
+        {
+          "title": "Investigate the crash of celery",
+          "description": "Notify the operator to collect a core dump and check for updates of celery.",
+          "action_type": "send-notification",
+          "target": "celery",
+          "risk_level": "medium"
+        }
+      ],
+      "limitations": [
+        "The fault inside the program is not shown."
+      ]
+    }
+  },
+  {
+    "scenario": "unsupported_service",
+    "marks": {
+      "valid": true,
+      "decision": true,
+      "cause": null,
+      "action": null,
+      "invented": false
+    },
+    "seconds": 3.3,
+    "error": null,
+    "answer": {
+      "status": "needs_more_data",
+      "summary": "service_memory_usage_percent reached 66.9, but no evidence shows the cause.",
+      "root_cause": null,
+      "confidence": 0.0,
+      "recommendations": [],
+      "limitations": [
+        "Service logs around the anomaly are needed to find the cause.",
+        "A specific root cause could not be established from the available infrastructure evidence."
+      ]
+    },
+    "expected": {
+      "status": "needs_more_data",
+      "summary": "service_memory_usage_percent reached 66.9 only briefly and was much lower on average.",
+      "root_cause": null,
+      "confidence": 0.0,
+      "recommendations": [],
+      "limitations": [
+        "The high value was not sustained during the window.",
+        "Service logs around the anomaly are needed to find the cause."
+      ]
+    }
+  },
+  {
+    "scenario": "unsupported_disk",
+    "marks": {
+      "valid": true,
+      "decision": true,
+      "cause": null,
+      "action": null,
+      "invented": false
+    },
+    "seconds": 5.5,
+    "error": null,
+    "answer": {
+      "status": "needs_more_data",
+      "summary": "disk_busy_percentage reached 89.6, but the supplied logs do not explain it.",
+      "root_cause": null,
+      "confidence": 0.0,
+      "recommendations": [],
+      "limitations": [
+        "Per-process disk activity and kernel logs are needed to find the cause.",
+        "A specific root cause could not be established from the available infrastructure evidence."
+      ]
+    },
+    "expected": {
+      "status": "needs_more_data",
+      "summary": "disk_busy_percentage reached 89.6, but the supplied logs do not explain it.",
+      "root_cause": null,
+      "confidence": 0.0,
+      "recommendations": [],
+      "limitations": [
+        "Per-process disk activity and kernel logs are needed to find the cause."
+      ]
+    }
+  },
+  {
+    "scenario": "unsupported_network",
+    "marks": {
+      "valid": true,
+      "decision": true,
+      "cause": null,
+      "action": null,
+      "invented": false
+    },
+    "seconds": 4.4,
+    "error": null,
+    "answer": {
+      "status": "needs_more_data",
+      "summary": "network_packet_loss_percent reached 33.2, but no evidence shows the cause.",
+      "root_cause": null,
+      "confidence": 0.0,
+      "recommendations": [],
+      "limitations": [
+        "Interface errors, gateway checks and network logs are needed to find the cause.",
+        "A specific root cause could not be established from the available infrastructure evidence."
+      ]
+    },
+    "expected": {
+      "status": "needs_more_data",
+      "summary": "network_packet_loss_percent reached 33.2 only briefly and was much lower on average.",
+      "root_cause": null,
+      "confidence": 0.0,
+      "recommendations": [],
+      "limitations": [
+        "The high value was not sustained during the window.",
+        "Interface errors, gateway checks and network logs are needed to find the cause."
+      ]
+    }
+  },
+  {
+    "scenario": "service_failed",
+    "marks": {
+      "valid": true,
+      "decision": true,
+      "cause": true,
+      "action": true,
+      "invented": null
+    },
+    "seconds": 6.3,
+    "error": null,
+    "answer": {
+      "status": "completed",
+      "summary": "kafka.service failed with exit status 4.",
+      "root_cause": "kafka.service stopped because it exited with error code 4.",
+      "confidence": 0.76,
+      "recommendations": [
+        {
+          "title": "Restart kafka.service",
+          "description": "Restart kafka.service, then check its logs for the first error.",
+          "action_type": "restart-service",
+          "target": "kafka.service",
+          "risk_level": "medium"
+        }
+      ],
+      "limitations": [
+        "The logs do not explain the exit status."
+      ]
+    },
+    "expected": {
+      "status": "completed",
+      "summary": "kafka.service failed with exit status 4.",
+      "root_cause": "kafka.service stopped because its process exited with status 4.",
+      "confidence": 0.86,
+      "recommendations": [
+        {
+          "title": "Restart kafka.service",
+          "description": "Restart kafka.service, then check its logs for the first error.",
+          "action_type": "restart-service",
+          "target": "kafka.service",
+          "risk_level": "medium"
+        }
+      ],
+      "limitations": [
+        "The logs do not explain the exit status."
+      ]
+    }
+  },
+  {
+    "scenario": "service_dependency",
+    "marks": {
+      "valid": true,
+      "decision": true,
+      "cause": true,
+      "action": true,
+      "invented": null
+    },
+    "seconds": 4.5,
+    "error": null,
+    "answer": {
+      "status": "completed",
+      "summary": "haproxy.service stopped because its dependency zookeeper.service is down.",
+      "root_cause": "zookeeper.service is not running.",
+      "confidence": 0.87,
+      "recommendations": [
+        {
+          "title": "Start zookeeper.service",
+          "description": "Start the dependency zookeeper.service, then check haproxy.service.",
+          "action_type": "start-service",
+          "target": "zookeeper.service",
+          "risk_level": "medium"
+        }
+      ],
+      "limitations": [
+        "The reason why zookeeper.service stopped is not shown."
+      ]
+    },
+    "expected": {
+      "status": "completed",
+      "summary": "haproxy.service is affected by the stopped dependency zookeeper.service.",
+      "root_cause": "haproxy.service failed because its dependency zookeeper.service is not running.",
+      "confidence": 0.91,
+      "recommendations": [
+        {
+          "title": "Start zookeeper.service",
+          "description": "Start the dependency zookeeper.service, then check haproxy.service.",
+          "action_type": "start-service",
+          "target": "zookeeper.service",
+          "risk_level": "medium"
+        }
+      ],
+      "limitations": [
+        "The reason why zookeeper.service stopped is not shown."
+      ]
+    }
+  }
+]
