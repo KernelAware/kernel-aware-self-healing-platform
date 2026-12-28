@@ -90,14 +90,34 @@ Never reproduce supplied logs or metrics.
 """
 
 
+KNOWLEDGE_INSTRUCTIONS = """
+RUNBOOK KNOWLEDGE (general guidance, NOT evidence):
+- It describes possible causes. It does not describe this system.
+- Report a cause only if infrastructure_evidence supports it.
+- Never present a runbook symptom as something that was observed.
+- Use the action names from the runbook as action_type.
+
+"""
+
+
 def build_investigation_prompt(
     event: dict[str, Any],
     evidence: list[dict[str, Any]],
+    knowledge: list[dict[str, Any]] | None = None,
 ) -> str:
     """
-    Build the investigation prompt from the anomaly event
-    and collected infrastructure evidence.
+    Build the investigation prompt from the anomaly event,
+    collected infrastructure evidence and optional runbook knowledge.
     """
+
+    knowledge_section = ""
+
+    if knowledge:
+        knowledge_section = (
+            KNOWLEDGE_INSTRUCTIONS
+            + "\n\n".join(item["text"] for item in knowledge)
+            + "\n\nEND OF RUNBOOK KNOWLEDGE\n\n"
+        )
 
     investigation_data = {
         "anomaly_event": event,
@@ -105,6 +125,7 @@ def build_investigation_prompt(
     }
 
     return (
+        f"{knowledge_section}"
         "Investigate the following infrastructure anomaly.\n"
         "Use the event and evidence according to the system instructions.\n"
         "Return the required JSON investigation result.\n\n"

@@ -66,9 +66,13 @@ class Investigator:
             self,
             event: AnomalyEvent | dict[str, Any],
             evidence: list[dict[str, Any]],
+            knowledge: list[dict[str, Any]] | None = None,
     ) -> InvestigationResult:
         """
         Investigate an anomaly and return a validated investigation result.
+
+        Knowledge is general runbook text from RAG. It is sent to the LLM
+        but never becomes part of the evidence in the result.
         """
 
         try:
@@ -96,6 +100,7 @@ class Investigator:
         prompt = build_investigation_prompt(
             event=event_data,
             evidence=validated_evidence,
+            knowledge=knowledge,
         )
 
         messages = [
