@@ -7,6 +7,9 @@ the prompts used at runtime, including evidence selection and RAG.
 
 Needs Ollama (for RAG) and an up-to-date vector database. From model-training:
     python scripts/build_dataset.py
+
+The test set is kept as it is, so results stay comparable with the baseline.
+Use --rebuild-test to replace it, then run every evaluation again.
 """
 
 import json
@@ -30,8 +33,11 @@ from scenarios import (  # noqa: E402
 SEED = 42
 OUTPUT_DIR = ROOT / "data" / "processed"
 
-TRAIN_PER_SCENARIO = 14
-TRAIN_UNSUPPORTED = 130
+TRAIN_PER_SCENARIO = 40
+# The same incident types and metrics, but without the proof. The model must
+# read the evidence, because the metric name does not reveal the answer.
+TRAIN_CONTRAST_PER_SCENARIO = 28
+TRAIN_UNSUPPORTED = 168
 TEST_PER_SCENARIO = 2
 TEST_UNSUPPORTED = 26
 VALIDATION_SHARE = 0.1
@@ -210,17 +216,27 @@ def supported_case(rng, scenario, split, number):
     return event, make_series(rng, value, scenario.metric), logs, evidence, answer, decisive
 
 
-def unsupported_case(rng, category, split, number):
-    """An incident where the honest answer is needs_more_data."""
+def unsupported_case(rng, category, split, number, scenario=None):
+    """
+    An incident where the honest answer is needs_more_data.
+
+    With a scenario, use its metric and target but leave out its proof.
+    """
 
     fields = pick_fields(rng, split)
-    metric, values, target = rng.choice(METRICS[category])
+    if scenario:
+        metric, values, target = scenario.metric, scenario.values, scenario.target
+    else:
+        metric, values, target = rng.choice(METRICS[category])
     value = pick_value(rng, metric, values)
     event = make_event(
         rng, number, category, metric, target.format(**fields), value,
     )
 
-    kinds = ["metric_only", "harmless_log", "brief_spike"]
+    if scenario:
+        kinds = ["metric_only", "harmless_log", "harmless_log"]
+    else:
+        kinds = ["metric_only", "harmless_log", "brief_spike"]
     if category in IDLE_PROCESS:
         kinds.append("idle_process")
     kind = rng.choice(kinds)
@@ -228,8 +244,14 @@ def unsupported_case(rng, category, split, number):
     limitations = [MISSING_EVIDENCE[category]]
 
     if kind == "harmless_log":
-        message = pick_variant(rng, HARMLESS_LOGS[category], split).format(**fields)
-        logs.append(make_log(rng, event, message, rng.choice(SEVERITIES)))
+        # Often two logs, so the number of logs does not reveal the answer.
+        if split == "train" and rng.random() < 0.6:
+            messages = rng.sample(HARMLESS_LOGS[category][:-1], 2)
+        else:
+            messages = [pick_variant(rng, HARMLESS_LOGS[category], split)]
+        for message in messages:
+            logs.append(make_log(
+                rng, event, message.format(**fields), rng.choice(SEVERITIES)))
         summary = f"{metric} reached {value}, but the supplied logs do not explain it."
     elif kind == "idle_process":
         usage, process_metric = IDLE_PROCESS[category]
@@ -284,12 +306,19 @@ def build_example(case, scenario_name, retriever):
     }
 
 
-def build_split(rng, split, per_scenario, unsupported, retriever, dropped):
+def build_split(rng, split, per_scenario, contrast, unsupported, retriever, dropped):
     jobs = [
         (scenario.name, lambda n, s=scenario: supported_case(rng, s, split, n))
         for scenario in SUPPORTED
         if split == "test" or not scenario.test_only
         for _ in range(per_scenario)
+    ]
+    jobs += [
+        (f"contrast_{scenario.name}",
+         lambda n, s=scenario: unsupported_case(rng, s.category, split, n, s))
+        for scenario in SUPPORTED
+        if split == "test" or not scenario.test_only
+        for _ in range(contrast)
     ]
     categories = sorted(METRICS)
     jobs += [
@@ -328,14 +357,17 @@ def main():
     OUTPUT_DIR.mkdir(parents=True, exist_ok=True)
 
     train = build_split(
-        rng, "train", TRAIN_PER_SCENARIO, TRAIN_UNSUPPORTED, retriever, dropped)
-    test = build_split(
-        rng, "test", TEST_PER_SCENARIO, TEST_UNSUPPORTED, retriever, dropped)
+        rng, "train", TRAIN_PER_SCENARIO, TRAIN_CONTRAST_PER_SCENARIO,
+        TRAIN_UNSUPPORTED, retriever, dropped)
 
     validation_size = round(len(train) * VALIDATION_SHARE)
     write("val", train[:validation_size])
     write("train", train[validation_size:])
-    write("test", test)
+
+    if "--rebuild-test" in sys.argv or not (OUTPUT_DIR / "test.jsonl").exists():
+        write("test", build_split(
+            rng, "test", TEST_PER_SCENARIO, 0, TEST_UNSUPPORTED,
+            retriever, dropped))
 
     if dropped:
         print("Skipped, evidence selector removed the proof:", dict(dropped))

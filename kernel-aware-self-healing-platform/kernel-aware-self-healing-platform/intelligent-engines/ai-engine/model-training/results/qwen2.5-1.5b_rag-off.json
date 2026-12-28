@@ -1,0 +1,2260 @@
+[
+  {
+    "scenario": "disk_busy_process",
+    "marks": {
+      "valid": true,
+      "decision": false,
+      "cause": false,
+      "action": false,
+      "invented": null
+    },
+    "seconds": 17.6,
+    "error": null,
+    "answer": {
+      "status": "needs_more_data",
+      "summary": "Historical disk_read_latency_ms data shows a critical anomaly in system 6, with an observed value of 209.7 ms.",
+      "root_cause": null,
+      "confidence": 0.0,
+      "recommendations": [],
+      "limitations": [
+        "The historical data indicates a critical anomaly in the disk read latency, but no specific cause has been identified.",
+        "A specific root cause could not be established from the available infrastructure evidence."
+      ]
+    },
+    "expected": {
+      "status": "completed",
+      "summary": "Read latency of sdc reached 209.7 ms during heavy reads by celery.",
+      "root_cause": "Process celery (PID 35789) was reading heavily from disk, up to 370.4 MB/s.",
+      "confidence": 0.73,
+      "recommendations": [
+        {
+          "title": "Review disk activity of celery",
+          "description": "Notify the operator to review or reschedule the work of celery.",
+          "action_type": "send-notification",
+          "target": "celery",
+          "risk_level": "low"
+        }
+      ],
+      "limitations": [
+        "The purpose of the reads is not shown."
+      ]
+    }
+  },
+  {
+    "scenario": "cpu_throttling",
+    "marks": {
+      "valid": true,
+      "decision": false,
+      "cause": false,
+      "action": false,
+      "invented": null
+    },
+    "seconds": 15.7,
+    "error": null,
+    "answer": {
+      "status": "needs_more_data",
+      "summary": "Historical CPU frequency data shows a high value, and a log indicates thermal zone temperature is too high, leading to CPU throttling.",
+      "root_cause": null,
+      "confidence": 0.0,
+      "recommendations": [],
+      "limitations": [
+        "The high CPU frequency observed may be due to a temporary system load or hardware issue, but the thermal zone temperature being too high indicates a potential overheating problem.",
+        "A specific root cause could not be established from the available infrastructure evidence."
+      ]
+    },
+    "expected": {
+      "status": "completed",
+      "summary": "CPU frequency was 563.9 MHz while the kernel reported thermal throttling.",
+      "root_cause": "The CPU is being throttled because its temperature is too high.",
+      "confidence": 0.95,
+      "recommendations": [
+        {
+          "title": "Inspect system cooling",
+          "description": "Notify the operator to check the fans, airflow and heatsink.",
+          "action_type": "send-notification",
+          "target": "system",
+          "risk_level": "low"
+        }
+      ],
+      "limitations": []
+    }
+  },
+  {
+    "scenario": "service_crash_loop",
+    "marks": {
+      "valid": true,
+      "decision": false,
+      "cause": false,
+      "action": false,
+      "invented": null
+    },
+    "seconds": 14.1,
+    "error": null,
+    "answer": {
+      "status": "needs_more_data",
+      "summary": "Service restart events increased significantly, indicating potential issues with the Kafka service.",
+      "root_cause": null,
+      "confidence": 0.0,
+      "recommendations": [],
+      "limitations": [
+        "The increase in service restart events suggests a potential issue with the Kafka service, but further investigation is needed to determine the root cause.",
+        "A specific root cause could not be established from the available infrastructure evidence."
+      ]
+    },
+    "expected": {
+      "status": "completed",
+      "summary": "kafka.service restarted repeatedly, with 11.0 restart events.",
+      "root_cause": "kafka.service is in a crash loop: it fails again after each start.",
+      "confidence": 0.84,
+      "recommendations": [
+        {
+          "title": "Investigate the crash loop of kafka.service",
+          "description": "Notify the operator to fix the startup error. Another restart will not help.",
+          "action_type": "send-notification",
+          "target": "kafka.service",
+          "risk_level": "medium"
+        }
+      ],
+      "limitations": [
+        "The first startup error is not included in the logs."
+      ]
+    }
+  },
+  {
+    "scenario": "service_dependency",
+    "marks": {
+      "valid": true,
+      "decision": false,
+      "cause": false,
+      "action": false,
+      "invented": null
+    },
+    "seconds": 13.7,
+    "error": null,
+    "answer": {
+      "status": "needs_more_data",
+      "summary": "Service failures increased to 3.0, possibly due to a stopped haproxy service.",
+      "root_cause": null,
+      "confidence": 0.0,
+      "recommendations": [],
+      "limitations": [
+        "The anomaly event indicates a service failure, but the evidence suggests a potential root cause related to a stopped haproxy service.",
+        "A specific root cause could not be established from the available infrastructure evidence."
+      ]
+    },
+    "expected": {
+      "status": "completed",
+      "summary": "haproxy.service is affected by the stopped dependency zookeeper.service.",
+      "root_cause": "haproxy.service failed because its dependency zookeeper.service is not running.",
+      "confidence": 0.93,
+      "recommendations": [
+        {
+          "title": "Start zookeeper.service",
+          "description": "Start the dependency zookeeper.service, then check haproxy.service.",
+          "action_type": "start-service",
+          "target": "zookeeper.service",
+          "risk_level": "medium"
+        }
+      ],
+      "limitations": [
+        "The reason why zookeeper.service stopped is not shown."
+      ]
+    }
+  },
+  {
+    "scenario": "disk_busy_process",
+    "marks": {
+      "valid": true,
+      "decision": false,
+      "cause": false,
+      "action": false,
+      "invented": null
+    },
+    "seconds": 16.1,
+    "error": null,
+    "answer": {
+      "status": "needs_more_data",
+      "summary": "High disk read latency observed for sdc target.",
+      "root_cause": null,
+      "confidence": 0.0,
+      "recommendations": [],
+      "limitations": [
+        "Historical disk_read_latency data shows a high latency of 289.3 ms, which is above the average of 275.05 ms. This suggests a potential bottleneck or issue with the disk performance.",
+        "A specific root cause could not be established from the available infrastructure evidence."
+      ]
+    },
+    "expected": {
+      "status": "completed",
+      "summary": "Read latency of sdc reached 289.3 ms during heavy reads by elasticsearch.",
+      "root_cause": "Process elasticsearch (PID 43430) was reading heavily from disk, up to 398.9 MB/s.",
+      "confidence": 0.75,
+      "recommendations": [
+        {
+          "title": "Review disk activity of elasticsearch",
+          "description": "Notify the operator to review or reschedule the work of elasticsearch.",
+          "action_type": "send-notification",
+          "target": "elasticsearch",
+          "risk_level": "low"
+        }
+      ],
+      "limitations": [
+        "The purpose of the reads is not shown."
+      ]
+    }
+  },
+  {
+    "scenario": "memory_growth",
+    "marks": {
+      "valid": true,
+      "decision": false,
+      "cause": false,
+      "action": false,
+      "invented": null
+    },
+    "seconds": 13.3,
+    "error": null,
+    "answer": {
+      "status": "needs_more_data",
+      "summary": "System memory usage exceeds the threshold, potentially indicating a resource contention issue.",
+      "root_cause": null,
+      "confidence": 0.0,
+      "recommendations": [],
+      "limitations": [
+        "The observed system memory usage is within the historical range, suggesting a potential anomaly in the current usage pattern.",
+        "A specific root cause could not be established from the available infrastructure evidence."
+      ]
+    },
+    "expected": {
+      "status": "completed",
+      "summary": "Memory usage reached 90.0% while process elasticsearch kept growing.",
+      "root_cause": "Memory usage of process elasticsearch (PID 41269) grew from 21.6% to 48.0%.",
+      "confidence": 0.79,
+      "recommendations": [
+        {
+          "title": "Review memory growth of elasticsearch",
+          "description": "Notify the operator to check elasticsearch (PID 41269) for a memory leak.",
+          "action_type": "send-notification",
+          "target": "elasticsearch",
+          "risk_level": "medium"
+        }
+      ],
+      "limitations": [
+        "A short window cannot prove a memory leak."
+      ]
+    }
+  },
+  {
+    "scenario": "process_open_files",
+    "marks": {
+      "valid": true,
+      "decision": false,
+      "cause": false,
+      "action": false,
+      "invented": null
+    },
+    "seconds": 20.5,
+    "error": null,
+    "answer": {
+      "status": "needs_more_data",
+      "summary": "Process tar reached its open file limit.",
+      "root_cause": null,
+      "confidence": 0.0,
+      "recommendations": [],
+      "limitations": [
+        "The anomaly event indicates that the process tar has exceeded its open file limit, which is a critical issue. The historical data shows that the process has reached this limit before, and the recent log entries indicate that the process is currently reaching its limit. This suggests that the anomaly is related to the process's resource usage, but further investigation is needed to determine the root cause and potential remediation steps.",
+        "A specific root cause could not be established from the available infrastructure evidence."
+      ]
+    },
+    "expected": {
+      "status": "completed",
+      "summary": "Process tar had 1009.0 open files and could not open more.",
+      "root_cause": "Process tar (PID 30463) reached its open file limit.",
+      "confidence": 0.91,
+      "recommendations": [
+        {
+          "title": "Review open files of tar",
+          "description": "Notify the operator to check tar for a file leak or a low limit.",
+          "action_type": "send-notification",
+          "target": "tar",
+          "risk_level": "medium"
+        }
+      ],
+      "limitations": [
+        "Whether this is a leak or a low limit is not shown."
+      ]
+    }
+  },
+  {
+    "scenario": "cpu_busy_process",
+    "marks": {
+      "valid": true,
+      "decision": false,
+      "cause": false,
+      "action": false,
+      "invented": null
+    },
+    "seconds": 14.9,
+    "error": null,
+    "answer": {
+      "status": "needs_more_data",
+      "summary": "Historical CPU usage data shows a sudden spike in system 5, with celery process reaching 406.2% CPU usage.",
+      "root_cause": null,
+      "confidence": 0.0,
+      "recommendations": [],
+      "limitations": [
+        "The sudden spike in celery process CPU usage suggests potential resource contention or misconfiguration.",
+        "A specific root cause could not be established from the available infrastructure evidence."
+      ]
+    },
+    "expected": {
+      "status": "completed",
+      "summary": "CPU usage reached 97.2% while process celery was the main measured consumer.",
+      "root_cause": "Process celery (PID 7821) kept CPU usage high, reaching 406.2%.",
+      "confidence": 0.84,
+      "recommendations": [
+        {
+          "title": "Review process celery",
+          "description": "Notify the operator to review the workload of celery (PID 7821).",
+          "action_type": "send-notification",
+          "target": "celery",
+          "risk_level": "medium"
+        }
+      ],
+      "limitations": [
+        "The reason for the workload of celery is not shown."
+      ]
+    }
+  },
+  {
+    "scenario": "network_refused",
+    "marks": {
+      "valid": true,
+      "decision": false,
+      "cause": false,
+      "action": false,
+      "invented": null
+    },
+    "seconds": 12.6,
+    "error": null,
+    "answer": {
+      "status": "needs_more_data",
+      "summary": "Network active connections exceed the historical average.",
+      "root_cause": null,
+      "confidence": 0.0,
+      "recommendations": [],
+      "limitations": [
+        "The historical data shows a significant increase in network connections, but the specific cause is unknown.",
+        "A specific root cause could not be established from the available infrastructure evidence."
+      ]
+    },
+    "expected": {
+      "status": "completed",
+      "summary": "Active connections reached 866.0 while connections to 172.16.4.8:6379 were refused.",
+      "root_cause": "172.16.4.8 refused connections on port 6379.",
+      "confidence": 0.84,
+      "recommendations": [
+        {
+          "title": "Check the service on 172.16.4.8:6379",
+          "description": "Notify the operator to check whether 172.16.4.8 is accepting port 6379.",
+          "action_type": "send-notification",
+          "target": "172.16.4.8",
+          "risk_level": "low"
+        }
+      ],
+      "limitations": [
+        "The state of the remote service is not shown."
+      ]
+    }
+  },
+  {
+    "scenario": "unsupported_disk",
+    "marks": {
+      "valid": true,
+      "decision": true,
+      "cause": null,
+      "action": null,
+      "invented": false
+    },
+    "seconds": 13.1,
+    "error": null,
+    "answer": {
+      "status": "needs_more_data",
+      "summary": "High disk write latency observed on nvme1n1 target.",
+      "root_cause": null,
+      "confidence": 0.0,
+      "recommendations": [],
+      "limitations": [
+        "The historical data shows a high disk write latency of 90.9 ms, indicating potential issues with the storage subsystem.",
+        "A specific root cause could not be established from the available infrastructure evidence."
+      ]
+    },
+    "expected": {
+      "status": "needs_more_data",
+      "summary": "disk_write_latency_ms reached 90.9 only briefly and was much lower on average.",
+      "root_cause": null,
+      "confidence": 0.0,
+      "recommendations": [],
+      "limitations": [
+        "The high value was not sustained during the window.",
+        "Per-process disk activity and kernel logs are needed to find the cause."
+      ]
+    }
+  },
+  {
+    "scenario": "unsupported_cpu",
+    "marks": {
+      "valid": true,
+      "decision": true,
+      "cause": null,
+      "action": null,
+      "invented": false
+    },
+    "seconds": 12.0,
+    "error": null,
+    "answer": {
+      "status": "needs_more_data",
+      "summary": "The CPU usage on system 10 has increased significantly.",
+      "root_cause": null,
+      "confidence": 0.0,
+      "recommendations": [],
+      "limitations": [
+        "The increase in CPU usage is not directly related to the error message in the Loki log.",
+        "A specific root cause could not be established from the available infrastructure evidence."
+      ]
+    },
+    "expected": {
+      "status": "needs_more_data",
+      "summary": "cpu_times_system reached 43.0, but the supplied logs do not explain it.",
+      "root_cause": null,
+      "confidence": 0.0,
+      "recommendations": [],
+      "limitations": [
+        "Per-process CPU usage and kernel logs are needed to find the cause."
+      ]
+    }
+  },
+  {
+    "scenario": "unsupported_process",
+    "marks": {
+      "valid": true,
+      "decision": true,
+      "cause": null,
+      "action": null,
+      "invented": false
+    },
+    "seconds": 14.2,
+    "error": null,
+    "answer": {
+      "status": "needs_more_data",
+      "summary": "Process CPU utilization exceeds the historical average.",
+      "root_cause": null,
+      "confidence": 0.0,
+      "recommendations": [],
+      "limitations": [
+        "The historical data shows that the process CPU utilization is within the normal range, but the current value is significantly higher. This suggests that the process might be experiencing an anomaly or a temporary issue.",
+        "A specific root cause could not be established from the available infrastructure evidence."
+      ]
+    },
+    "expected": {
+      "status": "needs_more_data",
+      "summary": "process_cpu_percent reached 377.1, but the supplied logs do not explain it.",
+      "root_cause": null,
+      "confidence": 0.0,
+      "recommendations": [],
+      "limitations": [
+        "Application logs and the process history are needed to find the cause."
+      ]
+    }
+  },
+  {
+    "scenario": "unsupported_cpu",
+    "marks": {
+      "valid": true,
+      "decision": true,
+      "cause": null,
+      "action": null,
+      "invented": false
+    },
+    "seconds": 15.7,
+    "error": null,
+    "answer": {
+      "status": "needs_more_data",
+      "summary": "The system's CPU usage has increased to 80.7% from 76.97% in the last 40 samples, indicating a potential anomaly.",
+      "root_cause": null,
+      "confidence": 0.0,
+      "recommendations": [],
+      "limitations": [
+        "The historical data shows a slight increase in CPU usage, but the anomaly score is high, suggesting a potential issue.",
+        "A specific root cause could not be established from the available infrastructure evidence."
+      ]
+    },
+    "expected": {
+      "status": "needs_more_data",
+      "summary": "cpu_usage_percent reached 80.7, but elasticsearch used only 0.9% and does not explain it.",
+      "root_cause": null,
+      "confidence": 0.0,
+      "recommendations": [],
+      "limitations": [
+        "Per-process CPU usage and kernel logs are needed to find the cause."
+      ]
+    }
+  },
+  {
+    "scenario": "unsupported_process",
+    "marks": {
+      "valid": true,
+      "decision": true,
+      "cause": null,
+      "action": null,
+      "invented": false
+    },
+    "seconds": 12.1,
+    "error": null,
+    "answer": {
+      "status": "needs_more_data",
+      "summary": "Process threads count increased significantly.",
+      "root_cause": null,
+      "confidence": 0.0,
+      "recommendations": [],
+      "limitations": [
+        "The increase in process threads count is concerning and may indicate a potential issue with the system's resource management or a misconfiguration.",
+        "A specific root cause could not be established from the available infrastructure evidence."
+      ]
+    },
+    "expected": {
+      "status": "needs_more_data",
+      "summary": "process_threads reached 1763.0, but no evidence shows the cause.",
+      "root_cause": null,
+      "confidence": 0.0,
+      "recommendations": [],
+      "limitations": [
+        "Application logs and the process history are needed to find the cause."
+      ]
+    }
+  },
+  {
+    "scenario": "memory_oom",
+    "marks": {
+      "valid": true,
+      "decision": false,
+      "cause": false,
+      "action": false,
+      "invented": null
+    },
+    "seconds": 15.1,
+    "error": null,
+    "answer": {
+      "status": "needs_more_data",
+      "summary": "System memory usage exceeds the threshold, leading to potential OOM killer selection.",
+      "root_cause": null,
+      "confidence": 0.0,
+      "recommendations": [],
+      "limitations": [
+        "The observed system_memory_usage_percent is at the critical threshold, indicating a potential OOM killer selection. Additional evidence is needed to confirm the root cause and severity.",
+        "A specific root cause could not be established from the available infrastructure evidence."
+      ]
+    },
+    "expected": {
+      "status": "completed",
+      "summary": "Memory usage reached 93.0% and the kernel killed process celery.",
+      "root_cause": "The system ran out of memory and the kernel OOM killer killed celery (PID 20103).",
+      "confidence": 0.86,
+      "recommendations": [
+        {
+          "title": "Review the out-of-memory event",
+          "description": "Notify the operator that celery was killed and memory consumers need review.",
+          "action_type": "send-notification",
+          "target": "celery",
+          "risk_level": "medium"
+        }
+      ],
+      "limitations": [
+        "The killed process may not be the one that caused the shortage."
+      ]
+    }
+  },
+  {
+    "scenario": "unsupported_service",
+    "marks": {
+      "valid": true,
+      "decision": true,
+      "cause": null,
+      "action": null,
+      "invented": false
+    },
+    "seconds": 18.1,
+    "error": null,
+    "answer": {
+      "status": "needs_more_data",
+      "summary": "Service memory usage exceeds the historical average.",
+      "root_cause": null,
+      "confidence": 0.0,
+      "recommendations": [],
+      "limitations": [
+        "The historical data shows that the service_memory_usage_percent is currently at 54.7%, which is slightly above the historical average of 51.78%. This suggests that the service might be experiencing increased memory usage, possibly due to resource contention or unexpected workload. However, without more detailed information, it is difficult to determine the exact cause.",
+        "A specific root cause could not be established from the available infrastructure evidence."
+      ]
+    },
+    "expected": {
+      "status": "needs_more_data",
+      "summary": "service_memory_usage_percent reached 54.7, but no evidence shows the cause.",
+      "root_cause": null,
+      "confidence": 0.0,
+      "recommendations": [],
+      "limitations": [
+        "Service logs around the anomaly are needed to find the cause."
+      ]
+    }
+  },
+  {
+    "scenario": "unsupported_network",
+    "marks": {
+      "valid": true,
+      "decision": true,
+      "cause": null,
+      "action": null,
+      "invented": false
+    },
+    "seconds": 16.8,
+    "error": null,
+    "answer": {
+      "status": "needs_more_data",
+      "summary": "Network ping RTT average exceeds threshold.",
+      "root_cause": null,
+      "confidence": 0.0,
+      "recommendations": [],
+      "limitations": [
+        "The historical data shows that the network ping RTT average for system 9 is currently at 572.0 ms, which is above the threshold of 543.68 ms. This suggests that the network latency is consistently high, indicating potential issues with the network infrastructure.",
+        "A specific root cause could not be established from the available infrastructure evidence."
+      ]
+    },
+    "expected": {
+      "status": "needs_more_data",
+      "summary": "network_ping_rtt_average_ms reached 572.0, but no evidence shows the cause.",
+      "root_cause": null,
+      "confidence": 0.0,
+      "recommendations": [],
+      "limitations": [
+        "Interface errors, gateway checks and network logs are needed to find the cause."
+      ]
+    }
+  },
+  {
+    "scenario": "memory_growth",
+    "marks": {
+      "valid": true,
+      "decision": false,
+      "cause": false,
+      "action": false,
+      "invented": null
+    },
+    "seconds": 13.2,
+    "error": null,
+    "answer": {
+      "status": "needs_more_data",
+      "summary": "System memory usage exceeds the historical average, with a high anomaly score.",
+      "root_cause": null,
+      "confidence": 0.0,
+      "recommendations": [],
+      "limitations": [
+        "The historical data shows a high memory usage, but the anomaly score indicates a potential issue.",
+        "A specific root cause could not be established from the available infrastructure evidence."
+      ]
+    },
+    "expected": {
+      "status": "completed",
+      "summary": "Memory usage reached 85.9% while process elasticsearch kept growing.",
+      "root_cause": "Memory usage of process elasticsearch (PID 39729) grew from 18.9% to 50.0%.",
+      "confidence": 0.74,
+      "recommendations": [
+        {
+          "title": "Review memory growth of elasticsearch",
+          "description": "Notify the operator to check elasticsearch (PID 39729) for a memory leak.",
+          "action_type": "send-notification",
+          "target": "elasticsearch",
+          "risk_level": "medium"
+        }
+      ],
+      "limitations": [
+        "A short window cannot prove a memory leak."
+      ]
+    }
+  },
+  {
+    "scenario": "cpu_soft_lockup",
+    "marks": {
+      "valid": true,
+      "decision": false,
+      "cause": false,
+      "action": false,
+      "invented": null
+    },
+    "seconds": 17.0,
+    "error": null,
+    "answer": {
+      "status": "needs_more_data",
+      "summary": "The CPU usage of system 25 has reached 95.0%, which is above the normal range of 85.80 to 90.25%.",
+      "root_cause": null,
+      "confidence": 0.0,
+      "recommendations": [],
+      "limitations": [
+        "The historical data shows that the system's CPU usage has been consistently high, indicating potential resource contention or overutilization.",
+        "A specific root cause could not be established from the available infrastructure evidence."
+      ]
+    },
+    "expected": {
+      "status": "completed",
+      "summary": "CPU usage reached 95.0% and the kernel reported a stuck CPU.",
+      "root_cause": "The kernel reported a soft lockup on CPU 13 while running elasticsearch (PID 837).",
+      "confidence": 0.84,
+      "recommendations": [
+        {
+          "title": "Investigate the CPU soft lockup",
+          "description": "Notify the operator to check the kernel, drivers and process elasticsearch.",
+          "action_type": "send-notification",
+          "target": "elasticsearch",
+          "risk_level": "medium"
+        }
+      ],
+      "limitations": [
+        "The logs do not show why the CPU became stuck."
+      ]
+    }
+  },
+  {
+    "scenario": "unsupported_process",
+    "marks": {
+      "valid": true,
+      "decision": true,
+      "cause": null,
+      "action": null,
+      "invented": false
+    },
+    "seconds": 12.1,
+    "error": null,
+    "answer": {
+      "status": "needs_more_data",
+      "summary": "Process threads count exceeds historical maximum.",
+      "root_cause": null,
+      "confidence": 0.0,
+      "recommendations": [],
+      "limitations": [
+        "The historical data shows a significant increase in process_threads, which may indicate a potential issue with the system's resource management or configuration.",
+        "A specific root cause could not be established from the available infrastructure evidence."
+      ]
+    },
+    "expected": {
+      "status": "needs_more_data",
+      "summary": "process_threads reached 2508.0 only briefly and was much lower on average.",
+      "root_cause": null,
+      "confidence": 0.0,
+      "recommendations": [],
+      "limitations": [
+        "The high value was not sustained during the window.",
+        "Application logs and the process history are needed to find the cause."
+      ]
+    }
+  },
+  {
+    "scenario": "unsupported_process",
+    "marks": {
+      "valid": true,
+      "decision": true,
+      "cause": null,
+      "action": null,
+      "invented": false
+    },
+    "seconds": 15.1,
+    "error": null,
+    "answer": {
+      "status": "needs_more_data",
+      "summary": "Historical process_threads data shows a high value of 974.0 for system 30, indicating potential overutilization.",
+      "root_cause": null,
+      "confidence": 0.0,
+      "recommendations": [],
+      "limitations": [
+        "The high observed value of process_threads suggests potential overutilization of system resources, which could lead to performance degradation or resource exhaustion.",
+        "A specific root cause could not be established from the available infrastructure evidence."
+      ]
+    },
+    "expected": {
+      "status": "needs_more_data",
+      "summary": "process_threads reached 974.0 only briefly and was much lower on average.",
+      "root_cause": null,
+      "confidence": 0.0,
+      "recommendations": [],
+      "limitations": [
+        "The high value was not sustained during the window.",
+        "Application logs and the process history are needed to find the cause."
+      ]
+    }
+  },
+  {
+    "scenario": "process_segfault",
+    "marks": {
+      "valid": true,
+      "decision": false,
+      "cause": false,
+      "action": false,
+      "invented": null
+    },
+    "seconds": 14.3,
+    "error": null,
+    "answer": {
+      "status": "needs_more_data",
+      "summary": "Process celery observed a critical anomaly with a high anomaly score, indicating potential memory corruption.",
+      "root_cause": null,
+      "confidence": 0.0,
+      "recommendations": [],
+      "limitations": [
+        "The observed anomaly in process_uptime_seconds suggests a potential issue with the process itself, possibly related to memory usage or resource allocation.",
+        "A specific root cause could not be established from the available infrastructure evidence."
+      ]
+    },
+    "expected": {
+      "status": "completed",
+      "summary": "The kernel reported a segmentation fault in celery.",
+      "root_cause": "Process celery (PID 47804) crashed with a segmentation fault.",
+      "confidence": 0.88,
+      "recommendations": [
+        {
+          "title": "Investigate the crash of celery",
+          "description": "Notify the operator to collect a core dump and check for updates of celery.",
+          "action_type": "send-notification",
+          "target": "celery",
+          "risk_level": "medium"
+        }
+      ],
+      "limitations": [
+        "The fault inside the program is not shown."
+      ]
+    }
+  },
+  {
+    "scenario": "network_refused",
+    "marks": {
+      "valid": true,
+      "decision": false,
+      "cause": false,
+      "action": false,
+      "invented": null
+    },
+    "seconds": 13.4,
+    "error": null,
+    "answer": {
+      "status": "needs_more_data",
+      "summary": "Network active connections exceed the historical average, possibly indicating a network issue.",
+      "root_cause": null,
+      "confidence": 0.0,
+      "recommendations": [],
+      "limitations": [
+        "The historical data shows a slight increase, but the anomaly score is low, suggesting a potential issue rather than a critical problem.",
+        "A specific root cause could not be established from the available infrastructure evidence."
+      ]
+    },
+    "expected": {
+      "status": "completed",
+      "summary": "Active connections reached 373.0 while connections to cache.internal:3306 were refused.",
+      "root_cause": "cache.internal refused connections on port 3306.",
+      "confidence": 0.86,
+      "recommendations": [
+        {
+          "title": "Check the service on cache.internal:3306",
+          "description": "Notify the operator to check whether cache.internal is accepting port 3306.",
+          "action_type": "send-notification",
+          "target": "cache.internal",
+          "risk_level": "low"
+        }
+      ],
+      "limitations": [
+        "The state of the remote service is not shown."
+      ]
+    }
+  },
+  {
+    "scenario": "service_crash_loop",
+    "marks": {
+      "valid": true,
+      "decision": false,
+      "cause": false,
+      "action": false,
+      "invented": null
+    },
+    "seconds": 12.8,
+    "error": null,
+    "answer": {
+      "status": "needs_more_data",
+      "summary": "Service Prometheus is experiencing frequent restarts, leading to high anomaly scores.",
+      "root_cause": null,
+      "confidence": 0.0,
+      "recommendations": [],
+      "limitations": [
+        "The high anomaly score indicates a potential issue with the service's health checks or restarts.",
+        "A specific root cause could not be established from the available infrastructure evidence."
+      ]
+    },
+    "expected": {
+      "status": "completed",
+      "summary": "prometheus.service restarted repeatedly, with 8.0 restart events.",
+      "root_cause": "prometheus.service is in a crash loop: it fails again after each start.",
+      "confidence": 0.86,
+      "recommendations": [
+        {
+          "title": "Investigate the crash loop of prometheus.service",
+          "description": "Notify the operator to fix the startup error. Another restart will not help.",
+          "action_type": "send-notification",
+          "target": "prometheus.service",
+          "risk_level": "medium"
+        }
+      ],
+      "limitations": [
+        "The first startup error is not included in the logs."
+      ]
+    }
+  },
+  {
+    "scenario": "unsupported_network",
+    "marks": {
+      "valid": true,
+      "decision": true,
+      "cause": null,
+      "action": null,
+      "invented": false
+    },
+    "seconds": 12.1,
+    "error": null,
+    "answer": {
+      "status": "needs_more_data",
+      "summary": "Network ping RTT average exceeds threshold.",
+      "root_cause": null,
+      "confidence": 0.0,
+      "recommendations": [],
+      "limitations": [
+        "The observed network ping RTT average is within the historical range, indicating no immediate cause for concern.",
+        "A specific root cause could not be established from the available infrastructure evidence."
+      ]
+    },
+    "expected": {
+      "status": "needs_more_data",
+      "summary": "network_ping_rtt_average_ms reached 733.5, but the supplied logs do not explain it.",
+      "root_cause": null,
+      "confidence": 0.0,
+      "recommendations": [],
+      "limitations": [
+        "Interface errors, gateway checks and network logs are needed to find the cause."
+      ]
+    }
+  },
+  {
+    "scenario": "unsupported_memory",
+    "marks": {
+      "valid": true,
+      "decision": true,
+      "cause": null,
+      "action": null,
+      "invented": false
+    },
+    "seconds": 12.9,
+    "error": null,
+    "answer": {
+      "status": "needs_more_data",
+      "summary": "System memory usage exceeds the historical average.",
+      "root_cause": null,
+      "confidence": 0.0,
+      "recommendations": [],
+      "limitations": [
+        "The historical data shows that the system memory usage is within the normal range, but it has recently exceeded the average. This suggests an anomaly that may require further investigation.",
+        "A specific root cause could not be established from the available infrastructure evidence."
+      ]
+    },
+    "expected": {
+      "status": "needs_more_data",
+      "summary": "system_memory_usage_percent reached 81.6, but the supplied logs do not explain it.",
+      "root_cause": null,
+      "confidence": 0.0,
+      "recommendations": [],
+      "limitations": [
+        "Per-process memory usage and kernel logs are needed to find the cause."
+      ]
+    }
+  },
+  {
+    "scenario": "memory_oom",
+    "marks": {
+      "valid": true,
+      "decision": false,
+      "cause": false,
+      "action": false,
+      "invented": null
+    },
+    "seconds": 24.5,
+    "error": null,
+    "answer": {
+      "status": "needs_more_data",
+      "summary": "System memory usage exceeds the threshold, leading to potential OOM killer selection.",
+      "root_cause": null,
+      "confidence": 0.0,
+      "recommendations": [],
+      "limitations": [
+        "The historical system_memory_usage_percent data indicates that the system is currently at 94.0%, which is above the normal range of 85.20% to 94.00%. This suggests that the system is running out of memory, which could lead to OOM killer selection. The warning log indicates that the OOM killer is selecting celery pid 30197, and the critical log indicates that the memory report was written successfully. This suggests that the system is experiencing memory pressure and may be at risk of OOM killer selection.",
+        "A specific root cause could not be established from the available infrastructure evidence."
+      ]
+    },
+    "expected": {
+      "status": "completed",
+      "summary": "Memory usage reached 94.0% and the kernel killed process celery.",
+      "root_cause": "The system ran out of memory and the kernel OOM killer killed celery (PID 30197).",
+      "confidence": 0.92,
+      "recommendations": [
+        {
+          "title": "Review the out-of-memory event",
+          "description": "Notify the operator that celery was killed and memory consumers need review.",
+          "action_type": "send-notification",
+          "target": "celery",
+          "risk_level": "medium"
+        }
+      ],
+      "limitations": [
+        "The killed process may not be the one that caused the shortage."
+      ]
+    }
+  },
+  {
+    "scenario": "disk_full",
+    "marks": {
+      "valid": true,
+      "decision": false,
+      "cause": false,
+      "action": false,
+      "invented": null
+    },
+    "seconds": 12.6,
+    "error": null,
+    "answer": {
+      "status": "needs_more_data",
+      "summary": "Disk usage exceeds the threshold, accompanied by a critical error.",
+      "root_cause": null,
+      "confidence": 0.0,
+      "recommendations": [],
+      "limitations": [
+        "The anomaly event indicates a disk usage issue, but the critical error log suggests a hardware failure or insufficient space, which may require immediate attention.",
+        "A specific root cause could not be established from the available infrastructure evidence."
+      ]
+    },
+    "expected": {
+      "status": "completed",
+      "summary": "Disk usage of /opt reached 99.3% and celery could not write.",
+      "root_cause": "The filesystem /opt has no space left, so writes are failing.",
+      "confidence": 0.94,
+      "recommendations": [
+        {
+          "title": "Free space on /opt",
+          "description": "Notify the operator to review large files and logs on /opt.",
+          "action_type": "send-notification",
+          "target": "/opt",
+          "risk_level": "low"
+        }
+      ],
+      "limitations": [
+        "The files using the space are not identified."
+      ]
+    }
+  },
+  {
+    "scenario": "network_link_down",
+    "marks": {
+      "valid": true,
+      "decision": false,
+      "cause": false,
+      "action": false,
+      "invented": null
+    },
+    "seconds": 15.8,
+    "error": null,
+    "answer": {
+      "status": "needs_more_data",
+      "summary": "Network interface 'ens33' is down, but network metrics are normal.",
+      "root_cause": null,
+      "confidence": 0.0,
+      "recommendations": [],
+      "limitations": [
+        "The network interface 'ens33' is down, but the network metrics are normal. This suggests that the issue is not related to the network interface itself but rather to the network traffic or the underlying infrastructure.",
+        "A specific root cause could not be established from the available infrastructure evidence."
+      ]
+    },
+    "expected": {
+      "status": "completed",
+      "summary": "Interface ens33 is down and the logs confirm the loss of link.",
+      "root_cause": "The network interface ens33 lost its link.",
+      "confidence": 0.89,
+      "recommendations": [
+        {
+          "title": "Check the link of ens33",
+          "description": "Notify the operator to check the cable, switch port and driver of ens33.",
+          "action_type": "send-notification",
+          "target": "ens33",
+          "risk_level": "medium"
+        }
+      ],
+      "limitations": [
+        "The reason for the link loss is not shown."
+      ]
+    }
+  },
+  {
+    "scenario": "unsupported_disk",
+    "marks": {
+      "valid": true,
+      "decision": true,
+      "cause": null,
+      "action": null,
+      "invented": false
+    },
+    "seconds": 12.5,
+    "error": null,
+    "answer": {
+      "status": "needs_more_data",
+      "summary": "Historical disk_write_latency_ms data shows a high anomaly score, indicating potential disk performance issues.",
+      "root_cause": null,
+      "confidence": 0.0,
+      "recommendations": [],
+      "limitations": [
+        "The high anomaly score suggests a need for further investigation into disk performance and potential bottlenecks.",
+        "A specific root cause could not be established from the available infrastructure evidence."
+      ]
+    },
+    "expected": {
+      "status": "needs_more_data",
+      "summary": "disk_write_latency_ms reached 277.3 only briefly and was much lower on average.",
+      "root_cause": null,
+      "confidence": 0.0,
+      "recommendations": [],
+      "limitations": [
+        "The high value was not sustained during the window.",
+        "Per-process disk activity and kernel logs are needed to find the cause."
+      ]
+    }
+  },
+  {
+    "scenario": "unsupported_memory",
+    "marks": {
+      "valid": true,
+      "decision": true,
+      "cause": null,
+      "action": null,
+      "invented": false
+    },
+    "seconds": 11.7,
+    "error": null,
+    "answer": {
+      "status": "needs_more_data",
+      "summary": "System swap usage percentage has increased significantly.",
+      "root_cause": null,
+      "confidence": 0.0,
+      "recommendations": [],
+      "limitations": [
+        "The observed increase in system_swap_usage_percent is concerning and may indicate a potential issue with system resources or configuration.",
+        "A specific root cause could not be established from the available infrastructure evidence."
+      ]
+    },
+    "expected": {
+      "status": "needs_more_data",
+      "summary": "system_swap_usage_percent reached 88.3, but no evidence shows the cause.",
+      "root_cause": null,
+      "confidence": 0.0,
+      "recommendations": [],
+      "limitations": [
+        "Per-process memory usage and kernel logs are needed to find the cause."
+      ]
+    }
+  },
+  {
+    "scenario": "unsupported_disk",
+    "marks": {
+      "valid": true,
+      "decision": true,
+      "cause": null,
+      "action": null,
+      "invented": false
+    },
+    "seconds": 15.8,
+    "error": null,
+    "answer": {
+      "status": "needs_more_data",
+      "summary": "Historical disk_busy_percentage data shows a significant increase on system 7, reaching 90.1%.",
+      "root_cause": null,
+      "confidence": 0.0,
+      "recommendations": [],
+      "limitations": [
+        "The anomaly event indicates a high disk usage on system 7, which could be due to various factors such as application performance, resource allocation, or hardware issues. Further investigation is required to identify the root cause.",
+        "A specific root cause could not be established from the available infrastructure evidence."
+      ]
+    },
+    "expected": {
+      "status": "needs_more_data",
+      "summary": "disk_busy_percentage reached 90.1 only briefly and was much lower on average.",
+      "root_cause": null,
+      "confidence": 0.0,
+      "recommendations": [],
+      "limitations": [
+        "The high value was not sustained during the window.",
+        "Per-process disk activity and kernel logs are needed to find the cause."
+      ]
+    }
+  },
+  {
+    "scenario": "unsupported_network",
+    "marks": {
+      "valid": true,
+      "decision": true,
+      "cause": null,
+      "action": null,
+      "invented": false
+    },
+    "seconds": 12.4,
+    "error": null,
+    "answer": {
+      "status": "needs_more_data",
+      "summary": "Network ping RTT average is consistently high, indicating potential network latency issues.",
+      "root_cause": null,
+      "confidence": 0.0,
+      "recommendations": [],
+      "limitations": [
+        "The high observed value suggests network latency issues, but further investigation is needed to identify the root cause.",
+        "A specific root cause could not be established from the available infrastructure evidence."
+      ]
+    },
+    "expected": {
+      "status": "needs_more_data",
+      "summary": "network_ping_rtt_average_ms reached 460.6 only briefly and was much lower on average.",
+      "root_cause": null,
+      "confidence": 0.0,
+      "recommendations": [],
+      "limitations": [
+        "The high value was not sustained during the window.",
+        "Interface errors, gateway checks and network logs are needed to find the cause."
+      ]
+    }
+  },
+  {
+    "scenario": "service_port",
+    "marks": {
+      "valid": true,
+      "decision": false,
+      "cause": false,
+      "action": false,
+      "invented": null
+    },
+    "seconds": 14.2,
+    "error": null,
+    "answer": {
+      "status": "needs_more_data",
+      "summary": "Kafka service experienced a critical failure due to a high number of failed service instances.",
+      "root_cause": null,
+      "confidence": 0.0,
+      "recommendations": [],
+      "limitations": [
+        "The anomaly event indicates a critical failure, but the infrastructure evidence does not provide specific details or timestamps that could help in identifying the root cause.",
+        "A specific root cause could not be established from the available infrastructure evidence."
+      ]
+    },
+    "expected": {
+      "status": "completed",
+      "summary": "kafka.service failed to start due to a conflict on port 5432.",
+      "root_cause": "kafka.service cannot start because port 5432 is already in use.",
+      "confidence": 0.95,
+      "recommendations": [
+        {
+          "title": "Resolve the conflict on port 5432",
+          "description": "Notify the operator to find the process that is using port 5432.",
+          "action_type": "send-notification",
+          "target": "kafka.service",
+          "risk_level": "medium"
+        }
+      ],
+      "limitations": [
+        "The process using the port is not identified."
+      ]
+    }
+  },
+  {
+    "scenario": "unsupported_service",
+    "marks": {
+      "valid": true,
+      "decision": true,
+      "cause": null,
+      "action": null,
+      "invented": false
+    },
+    "seconds": 17.9,
+    "error": null,
+    "answer": {
+      "status": "needs_more_data",
+      "summary": "Service memory usage exceeds the historical average.",
+      "root_cause": null,
+      "confidence": 0.0,
+      "recommendations": [],
+      "limitations": [
+        "The historical data shows that the service_memory_usage_percent is currently at 52.9%, which is slightly above the historical average of 50.17%. This suggests that the service might be experiencing increased memory usage, possibly due to resource contention or unexpected workload. However, without more detailed information, it is difficult to determine the exact cause or recommend specific actions.",
+        "A specific root cause could not be established from the available infrastructure evidence."
+      ]
+    },
+    "expected": {
+      "status": "needs_more_data",
+      "summary": "service_memory_usage_percent reached 52.9, but no evidence shows the cause.",
+      "root_cause": null,
+      "confidence": 0.0,
+      "recommendations": [],
+      "limitations": [
+        "Service logs around the anomaly are needed to find the cause."
+      ]
+    }
+  },
+  {
+    "scenario": "unsupported_memory",
+    "marks": {
+      "valid": true,
+      "decision": true,
+      "cause": null,
+      "action": null,
+      "invented": false
+    },
+    "seconds": 13.5,
+    "error": null,
+    "answer": {
+      "status": "needs_more_data",
+      "summary": "System swap usage percentage increased from 52.30% to 57.90%.",
+      "root_cause": null,
+      "confidence": 0.0,
+      "recommendations": [],
+      "limitations": [
+        "The historical data shows a consistent increase in system swap usage, suggesting a potential issue with memory management or resource allocation.",
+        "A specific root cause could not be established from the available infrastructure evidence."
+      ]
+    },
+    "expected": {
+      "status": "needs_more_data",
+      "summary": "system_swap_usage_percent reached 57.9, but no evidence shows the cause.",
+      "root_cause": null,
+      "confidence": 0.0,
+      "recommendations": [],
+      "limitations": [
+        "Per-process memory usage and kernel logs are needed to find the cause."
+      ]
+    }
+  },
+  {
+    "scenario": "unsupported_cpu",
+    "marks": {
+      "valid": true,
+      "decision": true,
+      "cause": null,
+      "action": null,
+      "invented": false
+    },
+    "seconds": 12.7,
+    "error": null,
+    "answer": {
+      "status": "needs_more_data",
+      "summary": "The CPU usage of system 23 has increased to 85.2%.",
+      "root_cause": null,
+      "confidence": 0.0,
+      "recommendations": [],
+      "limitations": [
+        "The historical data shows that the CPU usage has been consistently high, indicating potential resource contention or workload imbalance.",
+        "A specific root cause could not be established from the available infrastructure evidence."
+      ]
+    },
+    "expected": {
+      "status": "needs_more_data",
+      "summary": "cpu_usage_percent reached 85.2 only briefly and was much lower on average.",
+      "root_cause": null,
+      "confidence": 0.0,
+      "recommendations": [],
+      "limitations": [
+        "The high value was not sustained during the window.",
+        "Per-process CPU usage and kernel logs are needed to find the cause."
+      ]
+    }
+  },
+  {
+    "scenario": "unsupported_cpu",
+    "marks": {
+      "valid": true,
+      "decision": true,
+      "cause": null,
+      "action": null,
+      "invented": false
+    },
+    "seconds": 17.8,
+    "error": null,
+    "answer": {
+      "status": "needs_more_data",
+      "summary": "System CPU usage exceeds 98% for system 6, with celery process showing high CPU usage.",
+      "root_cause": null,
+      "confidence": 0.0,
+      "recommendations": [],
+      "limitations": [
+        "The anomaly event indicates that the system CPU usage is consistently high, suggesting potential resource contention or inefficiency. The celery process is also showing high CPU usage, which could be contributing to the overall high usage. However, the evidence provided does not conclusively establish a specific cause or recommend a remediation target.",
+        "A specific root cause could not be established from the available infrastructure evidence."
+      ]
+    },
+    "expected": {
+      "status": "needs_more_data",
+      "summary": "cpu_usage_percent reached 98.0, but celery used only 2.0% and does not explain it.",
+      "root_cause": null,
+      "confidence": 0.0,
+      "recommendations": [],
+      "limitations": [
+        "Per-process CPU usage and kernel logs are needed to find the cause."
+      ]
+    }
+  },
+  {
+    "scenario": "network_link_down",
+    "marks": {
+      "valid": true,
+      "decision": false,
+      "cause": false,
+      "action": false,
+      "invented": null
+    },
+    "seconds": 14.3,
+    "error": null,
+    "answer": {
+      "status": "needs_more_data",
+      "summary": "Network interface 'ens33' is down but network interface up metric is zero.",
+      "root_cause": null,
+      "confidence": 0.0,
+      "recommendations": [],
+      "limitations": [
+        "The network interface 'ens33' is down, but the network interface up metric is zero. This indicates a potential issue with the network configuration or the network interface itself.",
+        "A specific root cause could not be established from the available infrastructure evidence."
+      ]
+    },
+    "expected": {
+      "status": "completed",
+      "summary": "Interface ens33 is down and the logs confirm the loss of link.",
+      "root_cause": "The network interface ens33 lost its link.",
+      "confidence": 0.89,
+      "recommendations": [
+        {
+          "title": "Check the link of ens33",
+          "description": "Notify the operator to check the cable, switch port and driver of ens33.",
+          "action_type": "send-notification",
+          "target": "ens33",
+          "risk_level": "medium"
+        }
+      ],
+      "limitations": [
+        "The reason for the link loss is not shown."
+      ]
+    }
+  },
+  {
+    "scenario": "unsupported_service",
+    "marks": {
+      "valid": true,
+      "decision": true,
+      "cause": null,
+      "action": null,
+      "invented": false
+    },
+    "seconds": 11.3,
+    "error": null,
+    "answer": {
+      "status": "needs_more_data",
+      "summary": "Service memory usage exceeds the historical average.",
+      "root_cause": null,
+      "confidence": 0.0,
+      "recommendations": [],
+      "limitations": [
+        "The historical data shows a slight increase in service_memory_usage_percent, which may indicate a potential issue.",
+        "A specific root cause could not be established from the available infrastructure evidence."
+      ]
+    },
+    "expected": {
+      "status": "needs_more_data",
+      "summary": "service_memory_usage_percent reached 64.5, but no evidence shows the cause.",
+      "root_cause": null,
+      "confidence": 0.0,
+      "recommendations": [],
+      "limitations": [
+        "Service logs around the anomaly are needed to find the cause."
+      ]
+    }
+  },
+  {
+    "scenario": "service_failed",
+    "marks": {
+      "valid": true,
+      "decision": false,
+      "cause": false,
+      "action": false,
+      "invented": null
+    },
+    "seconds": 13.6,
+    "error": null,
+    "answer": {
+      "status": "needs_more_data",
+      "summary": "Kafka service experienced a high number of failed service entries, indicating potential issues.",
+      "root_cause": null,
+      "confidence": 0.0,
+      "recommendations": [],
+      "limitations": [
+        "The high anomaly score suggests a potential issue with the Kafka service, but the specific root cause is not established.",
+        "A specific root cause could not be established from the available infrastructure evidence."
+      ]
+    },
+    "expected": {
+      "status": "completed",
+      "summary": "kafka.service failed with exit status 2.",
+      "root_cause": "kafka.service stopped because its process exited with status 2.",
+      "confidence": 0.78,
+      "recommendations": [
+        {
+          "title": "Restart kafka.service",
+          "description": "Restart kafka.service, then check its logs for the first error.",
+          "action_type": "restart-service",
+          "target": "kafka.service",
+          "risk_level": "medium"
+        }
+      ],
+      "limitations": [
+        "The logs do not explain the exit status."
+      ]
+    }
+  },
+  {
+    "scenario": "disk_errors",
+    "marks": {
+      "valid": true,
+      "decision": false,
+      "cause": false,
+      "action": false,
+      "invented": null
+    },
+    "seconds": 12.0,
+    "error": null,
+    "answer": {
+      "status": "needs_more_data",
+      "summary": "Disk usage exceeds the threshold, indicating potential issues with the storage system.",
+      "root_cause": null,
+      "confidence": 0.0,
+      "recommendations": [],
+      "limitations": [
+        "The observed disk usage is high, but the exact cause is not clear from the evidence provided.",
+        "A specific root cause could not be established from the available infrastructure evidence."
+      ]
+    },
+    "expected": {
+      "status": "completed",
+      "summary": "Disk busy time reached 92.1% and the kernel reported I/O errors on sdc.",
+      "root_cause": "The storage device sdc is returning I/O errors.",
+      "confidence": 0.94,
+      "recommendations": [
+        {
+          "title": "Check disk sdc",
+          "description": "Notify the operator to back up data and check the health of sdc.",
+          "action_type": "send-notification",
+          "target": "sdc",
+          "risk_level": "high"
+        }
+      ],
+      "limitations": [
+        "Whether the disk, cable or controller is faulty is not shown."
+      ]
+    }
+  },
+  {
+    "scenario": "unsupported_cpu",
+    "marks": {
+      "valid": true,
+      "decision": true,
+      "cause": null,
+      "action": null,
+      "invented": false
+    },
+    "seconds": 12.3,
+    "error": null,
+    "answer": {
+      "status": "needs_more_data",
+      "summary": "Historical CPU usage for system 20 has increased significantly.",
+      "root_cause": null,
+      "confidence": 0.0,
+      "recommendations": [],
+      "limitations": [
+        "The historical data shows a significant increase in CPU usage, but no specific cause can be determined from the evidence provided.",
+        "A specific root cause could not be established from the available infrastructure evidence."
+      ]
+    },
+    "expected": {
+      "status": "needs_more_data",
+      "summary": "cpu_times_system reached 37.3 only briefly and was much lower on average.",
+      "root_cause": null,
+      "confidence": 0.0,
+      "recommendations": [],
+      "limitations": [
+        "The high value was not sustained during the window.",
+        "Per-process CPU usage and kernel logs are needed to find the cause."
+      ]
+    }
+  },
+  {
+    "scenario": "network_dns",
+    "marks": {
+      "valid": true,
+      "decision": false,
+      "cause": false,
+      "action": false,
+      "invented": null
+    },
+    "seconds": 11.6,
+    "error": null,
+    "answer": {
+      "status": "needs_more_data",
+      "summary": "Network ping RTT average is consistently high, possibly due to DNS resolution issues.",
+      "root_cause": null,
+      "confidence": 0.0,
+      "recommendations": [],
+      "limitations": [
+        "DNS resolution issues may be causing the high network ping RTT.",
+        "A specific root cause could not be established from the available infrastructure evidence."
+      ]
+    },
+    "expected": {
+      "status": "completed",
+      "summary": "Latency reached 399.5 ms and the name cache.internal could not be resolved.",
+      "root_cause": "DNS name resolution is failing for cache.internal.",
+      "confidence": 0.79,
+      "recommendations": [
+        {
+          "title": "Check DNS resolution",
+          "description": "Notify the operator to check the DNS server and resolver settings.",
+          "action_type": "send-notification",
+          "target": "cache.internal",
+          "risk_level": "low"
+        }
+      ],
+      "limitations": [
+        "The state of the DNS server is not shown."
+      ]
+    }
+  },
+  {
+    "scenario": "cpu_busy_process",
+    "marks": {
+      "valid": true,
+      "decision": false,
+      "cause": false,
+      "action": false,
+      "invented": null
+    },
+    "seconds": 13.4,
+    "error": null,
+    "answer": {
+      "status": "needs_more_data",
+      "summary": "High CPU usage observed for system 25 with an anomaly score of 0.71.",
+      "root_cause": null,
+      "confidence": 0.0,
+      "recommendations": [],
+      "limitations": [
+        "The observed high CPU usage is due to a process with a high CPU usage rate.",
+        "A specific root cause could not be established from the available infrastructure evidence."
+      ]
+    },
+    "expected": {
+      "status": "completed",
+      "summary": "CPU usage reached 95.6% while process php-fpm was the main measured consumer.",
+      "root_cause": "Process php-fpm (PID 10860) kept CPU usage high, reaching 461.1%.",
+      "confidence": 0.81,
+      "recommendations": [
+        {
+          "title": "Review process php-fpm",
+          "description": "Notify the operator to review the workload of php-fpm (PID 10860).",
+          "action_type": "send-notification",
+          "target": "php-fpm",
+          "risk_level": "medium"
+        }
+      ],
+      "limitations": [
+        "The reason for the workload of php-fpm is not shown."
+      ]
+    }
+  },
+  {
+    "scenario": "network_dns",
+    "marks": {
+      "valid": true,
+      "decision": false,
+      "cause": false,
+      "action": false,
+      "invented": null
+    },
+    "seconds": 12.8,
+    "error": null,
+    "answer": {
+      "status": "needs_more_data",
+      "summary": "Network ping RTT average exceeds threshold, with DNS resolution issues.",
+      "root_cause": null,
+      "confidence": 0.0,
+      "recommendations": [],
+      "limitations": [
+        "The high anomaly score indicates a potential network issue, but DNS resolution failures suggest underlying infrastructure problems.",
+        "A specific root cause could not be established from the available infrastructure evidence."
+      ]
+    },
+    "expected": {
+      "status": "completed",
+      "summary": "Latency reached 712.2 ms and the name cache.internal could not be resolved.",
+      "root_cause": "DNS name resolution is failing for cache.internal.",
+      "confidence": 0.86,
+      "recommendations": [
+        {
+          "title": "Check DNS resolution",
+          "description": "Notify the operator to check the DNS server and resolver settings.",
+          "action_type": "send-notification",
+          "target": "cache.internal",
+          "risk_level": "low"
+        }
+      ],
+      "limitations": [
+        "The state of the DNS server is not shown."
+      ]
+    }
+  },
+  {
+    "scenario": "cpu_throttling",
+    "marks": {
+      "valid": true,
+      "decision": false,
+      "cause": false,
+      "action": false,
+      "invented": null
+    },
+    "seconds": 18.8,
+    "error": null,
+    "answer": {
+      "status": "needs_more_data",
+      "summary": "The CPU frequency is currently at 575.2 MHz, which is above the historical minimum of 518.00 MHz. This is a high anomaly score, indicating a potential issue with the system's CPU performance.",
+      "root_cause": null,
+      "confidence": 0.0,
+      "recommendations": [],
+      "limitations": [
+        "The historical data shows that the CPU frequency has been consistently above the minimum value, suggesting a potential issue with the system's thermal management or power distribution.",
+        "A specific root cause could not be established from the available infrastructure evidence."
+      ]
+    },
+    "expected": {
+      "status": "completed",
+      "summary": "CPU frequency was 575.2 MHz while the kernel reported thermal throttling.",
+      "root_cause": "The CPU is being throttled because its temperature is too high.",
+      "confidence": 0.9,
+      "recommendations": [
+        {
+          "title": "Inspect system cooling",
+          "description": "Notify the operator to check the fans, airflow and heatsink.",
+          "action_type": "send-notification",
+          "target": "system",
+          "risk_level": "low"
+        }
+      ],
+      "limitations": []
+    }
+  },
+  {
+    "scenario": "process_open_files",
+    "marks": {
+      "valid": true,
+      "decision": false,
+      "cause": false,
+      "action": false,
+      "invented": null
+    },
+    "seconds": 14.4,
+    "error": null,
+    "answer": {
+      "status": "needs_more_data",
+      "summary": "Process celery observed high process_open_files count, possibly due to reaching file limit.",
+      "root_cause": null,
+      "confidence": 0.0,
+      "recommendations": [],
+      "limitations": [
+        "The anomaly event indicates a potential issue with the process_open_files metric, but the evidence is insufficient to determine the root cause.",
+        "A specific root cause could not be established from the available infrastructure evidence."
+      ]
+    },
+    "expected": {
+      "status": "completed",
+      "summary": "Process celery had 967.0 open files and could not open more.",
+      "root_cause": "Process celery (PID 10903) reached its open file limit.",
+      "confidence": 0.88,
+      "recommendations": [
+        {
+          "title": "Review open files of celery",
+          "description": "Notify the operator to check celery for a file leak or a low limit.",
+          "action_type": "send-notification",
+          "target": "celery",
+          "risk_level": "medium"
+        }
+      ],
+      "limitations": [
+        "Whether this is a leak or a low limit is not shown."
+      ]
+    }
+  },
+  {
+    "scenario": "cpu_soft_lockup",
+    "marks": {
+      "valid": true,
+      "decision": false,
+      "cause": false,
+      "action": false,
+      "invented": null
+    },
+    "seconds": 15.4,
+    "error": null,
+    "answer": {
+      "status": "needs_more_data",
+      "summary": "System CPU usage exceeds the threshold, accompanied by a soft lockup warning.",
+      "root_cause": null,
+      "confidence": 0.0,
+      "recommendations": [],
+      "limitations": [
+        "The anomaly event indicates a high CPU usage, which could be due to a soft lockup warning. Further investigation is needed to determine the root cause and appropriate remediation.",
+        "A specific root cause could not be established from the available infrastructure evidence."
+      ]
+    },
+    "expected": {
+      "status": "completed",
+      "summary": "CPU usage reached 99.2% and the kernel reported a stuck CPU.",
+      "root_cause": "The kernel reported a soft lockup on CPU 13 while running php-fpm (PID 12907).",
+      "confidence": 0.85,
+      "recommendations": [
+        {
+          "title": "Investigate the CPU soft lockup",
+          "description": "Notify the operator to check the kernel, drivers and process php-fpm.",
+          "action_type": "send-notification",
+          "target": "php-fpm",
+          "risk_level": "medium"
+        }
+      ],
+      "limitations": [
+        "The logs do not show why the CPU became stuck."
+      ]
+    }
+  },
+  {
+    "scenario": "service_port",
+    "marks": {
+      "valid": true,
+      "decision": false,
+      "cause": false,
+      "action": false,
+      "invented": null
+    },
+    "seconds": 24.6,
+    "error": null,
+    "answer": {
+      "status": "needs_more_data",
+      "summary": "Failed service count exceeds threshold, health check passed, and port conflict detected.",
+      "root_cause": null,
+      "confidence": 0.0,
+      "recommendations": [],
+      "limitations": [
+        "The anomaly event indicates a high number of failed service checks, suggesting a potential issue with the service's health checks or configuration. The observed value of 2.0 for the failed services total is consistent with the historical data, indicating a medium severity. The critical log entry suggests a health check passed, which is unexpected and could indicate a misconfiguration or other issue. The port conflict log entry suggests that the service is unable to start due to a port conflict, which is also unexpected and could indicate a configuration issue or resource limitation.",
+        "A specific root cause could not be established from the available infrastructure evidence."
+      ]
+    },
+    "expected": {
+      "status": "completed",
+      "summary": "haproxy.service failed to start due to a conflict on port 5432.",
+      "root_cause": "haproxy.service cannot start because port 5432 is already in use.",
+      "confidence": 0.92,
+      "recommendations": [
+        {
+          "title": "Resolve the conflict on port 5432",
+          "description": "Notify the operator to find the process that is using port 5432.",
+          "action_type": "send-notification",
+          "target": "haproxy.service",
+          "risk_level": "medium"
+        }
+      ],
+      "limitations": [
+        "The process using the port is not identified."
+      ]
+    }
+  },
+  {
+    "scenario": "disk_full",
+    "marks": {
+      "valid": true,
+      "decision": false,
+      "cause": false,
+      "action": false,
+      "invented": null
+    },
+    "seconds": 15.9,
+    "error": null,
+    "answer": {
+      "status": "needs_more_data",
+      "summary": "Disk usage exceeds the threshold, and there is no space left on the device.",
+      "root_cause": null,
+      "confidence": 0.0,
+      "recommendations": [],
+      "limitations": [
+        "The observed disk usage is above the threshold, indicating a potential issue with disk space. However, the lack of space left on the device is not explicitly supported by the evidence provided.",
+        "A specific root cause could not be established from the available infrastructure evidence."
+      ]
+    },
+    "expected": {
+      "status": "completed",
+      "summary": "Disk usage of /opt reached 96.6% and php-fpm could not write.",
+      "root_cause": "The filesystem /opt has no space left, so writes are failing.",
+      "confidence": 0.9,
+      "recommendations": [
+        {
+          "title": "Free space on /opt",
+          "description": "Notify the operator to review large files and logs on /opt.",
+          "action_type": "send-notification",
+          "target": "/opt",
+          "risk_level": "low"
+        }
+      ],
+      "limitations": [
+        "The files using the space are not identified."
+      ]
+    }
+  },
+  {
+    "scenario": "unsupported_disk",
+    "marks": {
+      "valid": true,
+      "decision": true,
+      "cause": null,
+      "action": null,
+      "invented": false
+    },
+    "seconds": 13.0,
+    "error": null,
+    "answer": {
+      "status": "needs_more_data",
+      "summary": "Historical disk_usage_percent data shows a sudden increase to 92.1%.",
+      "root_cause": null,
+      "confidence": 0.0,
+      "recommendations": [],
+      "limitations": [
+        "The sudden increase in disk_usage_percent suggests a potential issue with the disk usage on the system.",
+        "A specific root cause could not be established from the available infrastructure evidence."
+      ]
+    },
+    "expected": {
+      "status": "needs_more_data",
+      "summary": "disk_usage_percent reached 92.1, but no evidence shows the cause.",
+      "root_cause": null,
+      "confidence": 0.0,
+      "recommendations": [],
+      "limitations": [
+        "Per-process disk activity and kernel logs are needed to find the cause."
+      ]
+    }
+  },
+  {
+    "scenario": "unsupported_memory",
+    "marks": {
+      "valid": true,
+      "decision": true,
+      "cause": null,
+      "action": null,
+      "invented": false
+    },
+    "seconds": 12.2,
+    "error": null,
+    "answer": {
+      "status": "needs_more_data",
+      "summary": "System swap usage exceeds critical threshold.",
+      "root_cause": null,
+      "confidence": 0.0,
+      "recommendations": [],
+      "limitations": [
+        "The observed system_swap_usage_percent is within the historical range, indicating that the anomaly is not due to a historical trend.",
+        "A specific root cause could not be established from the available infrastructure evidence."
+      ]
+    },
+    "expected": {
+      "status": "needs_more_data",
+      "summary": "system_swap_usage_percent reached 56.3, but no evidence shows the cause.",
+      "root_cause": null,
+      "confidence": 0.0,
+      "recommendations": [],
+      "limitations": [
+        "Per-process memory usage and kernel logs are needed to find the cause."
+      ]
+    }
+  },
+  {
+    "scenario": "disk_errors",
+    "marks": {
+      "valid": true,
+      "decision": false,
+      "cause": false,
+      "action": false,
+      "invented": null
+    },
+    "seconds": 12.7,
+    "error": null,
+    "answer": {
+      "status": "needs_more_data",
+      "summary": "Disk usage exceeds critical threshold.",
+      "root_cause": null,
+      "confidence": 0.0,
+      "recommendations": [],
+      "limitations": [
+        "The observed disk usage is at the critical threshold, indicating a potential hardware failure or a significant workload that is causing the disk to be heavily utilized.",
+        "A specific root cause could not be established from the available infrastructure evidence."
+      ]
+    },
+    "expected": {
+      "status": "completed",
+      "summary": "Disk busy time reached 95.2% and the kernel reported I/O errors on sdc.",
+      "root_cause": "The storage device sdc is returning I/O errors.",
+      "confidence": 0.93,
+      "recommendations": [
+        {
+          "title": "Check disk sdc",
+          "description": "Notify the operator to back up data and check the health of sdc.",
+          "action_type": "send-notification",
+          "target": "sdc",
+          "risk_level": "high"
+        }
+      ],
+      "limitations": [
+        "Whether the disk, cable or controller is faulty is not shown."
+      ]
+    }
+  },
+  {
+    "scenario": "process_segfault",
+    "marks": {
+      "valid": true,
+      "decision": false,
+      "cause": false,
+      "action": false,
+      "invented": null
+    },
+    "seconds": 17.4,
+    "error": null,
+    "answer": {
+      "status": "needs_more_data",
+      "summary": "Historical process_uptime_seconds data shows a consistent value of 2.00, while the observed value is 2.00. The anomaly event indicates a critical issue with the process_uptime_seconds metric.",
+      "root_cause": null,
+      "confidence": 0.0,
+      "recommendations": [],
+      "limitations": [
+        "The historical data and log entries do not provide clear evidence of a specific cause or action to take.",
+        "A specific root cause could not be established from the available infrastructure evidence."
+      ]
+    },
+    "expected": {
+      "status": "completed",
+      "summary": "The kernel reported a segmentation fault in celery.",
+      "root_cause": "Process celery (PID 7265) crashed with a segmentation fault.",
+      "confidence": 0.87,
+      "recommendations": [
+        {
+          "title": "Investigate the crash of celery",
+          "description": "Notify the operator to collect a core dump and check for updates of celery.",
+          "action_type": "send-notification",
+          "target": "celery",
+          "risk_level": "medium"
+        }
+      ],
+      "limitations": [
+        "The fault inside the program is not shown."
+      ]
+    }
+  },
+  {
+    "scenario": "unsupported_service",
+    "marks": {
+      "valid": true,
+      "decision": true,
+      "cause": null,
+      "action": null,
+      "invented": false
+    },
+    "seconds": 12.5,
+    "error": null,
+    "answer": {
+      "status": "needs_more_data",
+      "summary": "Service memory usage exceeds the historical average.",
+      "root_cause": null,
+      "confidence": 0.0,
+      "recommendations": [],
+      "limitations": [
+        "The historical data shows a significant increase in service memory usage, which may indicate a potential issue with the system's resource management.",
+        "A specific root cause could not be established from the available infrastructure evidence."
+      ]
+    },
+    "expected": {
+      "status": "needs_more_data",
+      "summary": "service_memory_usage_percent reached 66.9 only briefly and was much lower on average.",
+      "root_cause": null,
+      "confidence": 0.0,
+      "recommendations": [],
+      "limitations": [
+        "The high value was not sustained during the window.",
+        "Service logs around the anomaly are needed to find the cause."
+      ]
+    }
+  },
+  {
+    "scenario": "unsupported_disk",
+    "marks": {
+      "valid": true,
+      "decision": true,
+      "cause": null,
+      "action": null,
+      "invented": false
+    },
+    "seconds": 11.1,
+    "error": null,
+    "answer": {
+      "status": "needs_more_data",
+      "summary": "Historical disk_busy_percentage data shows a high value, but no specific cause is established.",
+      "root_cause": null,
+      "confidence": 0.0,
+      "recommendations": [],
+      "limitations": [
+        "Additional evidence required.",
+        "A specific root cause could not be established from the available infrastructure evidence."
+      ]
+    },
+    "expected": {
+      "status": "needs_more_data",
+      "summary": "disk_busy_percentage reached 89.6, but the supplied logs do not explain it.",
+      "root_cause": null,
+      "confidence": 0.0,
+      "recommendations": [],
+      "limitations": [
+        "Per-process disk activity and kernel logs are needed to find the cause."
+      ]
+    }
+  },
+  {
+    "scenario": "unsupported_network",
+    "marks": {
+      "valid": true,
+      "decision": true,
+      "cause": null,
+      "action": null,
+      "invented": false
+    },
+    "seconds": 12.4,
+    "error": null,
+    "answer": {
+      "status": "needs_more_data",
+      "summary": "Network packet loss percentage increased to 33.2%.",
+      "root_cause": null,
+      "confidence": 0.0,
+      "recommendations": [],
+      "limitations": [
+        "The historical data shows a significant increase in network packet loss, indicating potential issues with the network infrastructure.",
+        "A specific root cause could not be established from the available infrastructure evidence."
+      ]
+    },
+    "expected": {
+      "status": "needs_more_data",
+      "summary": "network_packet_loss_percent reached 33.2 only briefly and was much lower on average.",
+      "root_cause": null,
+      "confidence": 0.0,
+      "recommendations": [],
+      "limitations": [
+        "The high value was not sustained during the window.",
+        "Interface errors, gateway checks and network logs are needed to find the cause."
+      ]
+    }
+  },
+  {
+    "scenario": "service_failed",
+    "marks": {
+      "valid": true,
+      "decision": false,
+      "cause": false,
+      "action": false,
+      "invented": null
+    },
+    "seconds": 13.1,
+    "error": null,
+    "answer": {
+      "status": "needs_more_data",
+      "summary": "Kafka service experienced a critical failure with a high anomaly score.",
+      "root_cause": null,
+      "confidence": 0.0,
+      "recommendations": [],
+      "limitations": [
+        "The historical data shows a consistent high number of failed services, indicating a potential underlying issue.",
+        "A specific root cause could not be established from the available infrastructure evidence."
+      ]
+    },
+    "expected": {
+      "status": "completed",
+      "summary": "kafka.service failed with exit status 4.",
+      "root_cause": "kafka.service stopped because its process exited with status 4.",
+      "confidence": 0.86,
+      "recommendations": [
+        {
+          "title": "Restart kafka.service",
+          "description": "Restart kafka.service, then check its logs for the first error.",
+          "action_type": "restart-service",
+          "target": "kafka.service",
+          "risk_level": "medium"
+        }
+      ],
+      "limitations": [
+        "The logs do not explain the exit status."
+      ]
+    }
+  },
+  {
+    "scenario": "service_dependency",
+    "marks": {
+      "valid": true,
+      "decision": false,
+      "cause": false,
+      "action": false,
+      "invented": null
+    },
+    "seconds": 12.8,
+    "error": null,
+    "answer": {
+      "status": "needs_more_data",
+      "summary": "Service failures increased to 5.0, potentially due to a unit dependency issue.",
+      "root_cause": null,
+      "confidence": 0.0,
+      "recommendations": [],
+      "limitations": [
+        "The anomaly event indicates a critical issue with service failures, but the root cause is not clear.",
+        "A specific root cause could not be established from the available infrastructure evidence."
+      ]
+    },
+    "expected": {
+      "status": "completed",
+      "summary": "haproxy.service is affected by the stopped dependency zookeeper.service.",
+      "root_cause": "haproxy.service failed because its dependency zookeeper.service is not running.",
+      "confidence": 0.91,
+      "recommendations": [
+        {
+          "title": "Start zookeeper.service",
+          "description": "Start the dependency zookeeper.service, then check haproxy.service.",
+          "action_type": "start-service",
+          "target": "zookeeper.service",
+          "risk_level": "medium"
+        }
+      ],
+      "limitations": [
+        "The reason why zookeeper.service stopped is not shown."
+      ]
+    }
+  }
+]
