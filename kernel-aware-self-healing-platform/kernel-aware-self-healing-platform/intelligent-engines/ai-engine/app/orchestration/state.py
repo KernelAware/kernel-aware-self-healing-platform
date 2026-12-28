@@ -52,3 +52,6 @@ class InvestigationState(TypedDict, total=False):
     # Evidence selection
     selected_evidence: list[dict[str, Any]]
     evidence_selection_summary: dict[str, Any]
+
+    # Runbook sections retrieved by RAG. General knowledge, not evidence.
+    retrieved_knowledge: list[dict[str, Any]]
