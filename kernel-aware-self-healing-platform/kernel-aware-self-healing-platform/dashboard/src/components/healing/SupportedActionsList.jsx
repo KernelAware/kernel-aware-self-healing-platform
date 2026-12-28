@@ -1,36 +1,56 @@
 import React from 'react'
-import { RotateCw, CircleX, Trash2, HardDrive, Scaling, Ban } from 'lucide-react'
-import { Panel, PanelHeader, ActionButton } from '@/components/kit'
+import { Link } from 'react-router-dom'
+import { Bell, CircleX, FileCode, Play, RotateCw, ShieldCheck, Square, SquareTerminal, Workflow } from 'lucide-react'
+import { Panel, PanelHeader, StatusBadge } from '@/components/kit'
+import { ACTION_LABELS, normalizeAction } from '@/services/healing'
+import { cn } from '@/utils/cn'
 
-const catalog = [
-  { icon: RotateCw, label: 'Restart Service', tier: 'L1' },
-  { icon: CircleX, label: 'Kill Process', tier: 'L1' },
-  { icon: Trash2, label: 'Clear Cache/Logs', tier: 'L2' },
-  { icon: HardDrive, label: 'Free Disk Space', tier: 'L2' },
-  { icon: Scaling, label: 'Scale Resources', tier: 'L3' },
-  { icon: Ban, label: 'Isolate Node', tier: 'L4' },
-]
+const ICONS = {
+  'restart-service': RotateCw,
+  'start-service': Play,
+  'stop-service': Square,
+  'kill-process': CircleX,
+  'run-script': FileCode,
+  'run-command': SquareTerminal,
+  'run-automation': Workflow,
+  'send-notification': Bell,
+}
 
-export default function SupportedActionsList() {
+const usage = count => (count ? `In ${count} ${count === 1 ? 'rule' : 'rules'}` : 'Not in any rule')
+
+/** Which actions the platform allows, and how many enabled rules use each one. */
+export default function SupportedActionsList({ settings, rules }) {
+  const healing = settings.data
+  const enabledRules = rules.data?.filter(({ rule }) => rule.status === 'ENABLED')
+  const cooldown = healing && (healing.cooldown_minutes ? `${healing.cooldown_minutes} min cooldown per target` : 'No cooldown between runs')
+
   return (
     <Panel>
-      <PanelHeader title="Action Catalog" icon={RotateCw} />
-      <div className="flex flex-col gap-2 p-4 pt-0">
-        {catalog.map((c) => {
-          const Icon = c.icon
+      <PanelHeader
+        title="Action Guardrails"
+        icon={ShieldCheck}
+        action={<Link to="/settings" className="font-mono text-xs text-accent hover:underline">Change in settings</Link>}
+      />
+      <p className="px-4 pb-3 text-sm text-muted-foreground">
+        {cooldown || (settings.error ? `Settings unavailable. ${settings.error}` : 'Loading settings…')}
+      </p>
+      <ul className="grid grid-cols-1 gap-2 p-4 pt-0 sm:grid-cols-2 xl:grid-cols-4">
+        {Object.entries(ACTION_LABELS).map(([id, label]) => {
+          const Icon = ICONS[id]
+          const allowed = healing && healing.enabled && healing.allowed_actions.includes(id)
+          const count = enabledRules?.filter(({ actions }) => actions.some(action => normalizeAction(action.action_type) === id)).length
           return (
-            <button 
-              key={c.label} 
-              className="flex items-center gap-3 rounded-md border border-border bg-secondary/30 px-3 py-2.5 text-left transition-colors hover:border-primary/40 hover:bg-secondary cursor-pointer"
-            >
-              <Icon className="size-4 text-primary" />
-              <span className="text-sm text-foreground">{c.label}</span>
-              <span className="ml-auto font-mono text-[11px] text-muted-foreground">{c.tier}</span>
-            </button>
+            <li key={id} className="flex items-center gap-3 rounded-md border border-border bg-secondary/30 px-3 py-2.5">
+              <Icon className={cn('size-4 shrink-0', allowed ? 'text-primary' : 'text-muted-foreground')} />
+              <span className="min-w-0">
+                <span className="block text-sm text-foreground">{label}</span>
+                <span className="block text-xs text-muted-foreground">{enabledRules ? usage(count) : '—'}</span>
+              </span>
+              {healing && <StatusBadge tone={allowed ? 'success' : 'muted'} className="ml-auto">{allowed ? 'On' : 'Off'}</StatusBadge>}
+            </li>
           )
         })}
-        <ActionButton className="mt-1 w-full justify-center cursor-pointer">Configure Policies</ActionButton>
-      </div>
+      </ul>
     </Panel>
   )
 }

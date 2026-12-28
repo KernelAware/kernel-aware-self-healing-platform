@@ -21,7 +21,7 @@ const NOTABLE_EVENTS = [
 const EVENTS_PER_TYPE = 5
 
 /** Load now and after every interval. A failed refresh keeps the last data. */
-function usePolled(load, intervalMs) {
+export function usePolled(load, intervalMs) {
   const [state, setState] = useState({ data: null, error: null })
   const loadRef = useRef(load)
   const latest = useRef(0)
@@ -54,6 +54,30 @@ function usePolled(load, intervalMs) {
   }, [refresh, intervalMs])
 
   return { ...state, refresh }
+}
+
+/** Refresh soon after an incident changes; a burst causes one refresh. */
+export function useIncidentUpdates(refreshOpen, refreshResolved) {
+  useEffect(() => {
+    let timer = null
+    let resolved = false
+    wsBroker.connect(getConfiguredSystemId())
+    const unsubscribe = wsBroker.subscribe(message => {
+      if (message?.type !== 'incident_update') return
+      resolved = resolved || message.event === 'resolved'
+      if (timer) return
+      timer = setTimeout(() => {
+        timer = null
+        refreshOpen()
+        if (resolved) refreshResolved()
+        resolved = false
+      }, 1000)
+    })
+    return () => {
+      unsubscribe()
+      clearTimeout(timer)
+    }
+  }, [refreshOpen, refreshResolved])
 }
 
 async function loadMetrics() {
@@ -102,30 +126,7 @@ export function useOverview() {
   const engines = usePolled(fetchEngineHealth, 15000)
   const kernel = usePolled(loadKernelEvents, 15000)
 
-  const refreshOpen = openIncidents.refresh
-  const refreshResolved = resolvedIncidents.refresh
-
-  // Refresh soon after an incident changes; a burst causes one refresh.
-  useEffect(() => {
-    let timer = null
-    let resolved = false
-    wsBroker.connect(getConfiguredSystemId())
-    const unsubscribe = wsBroker.subscribe(message => {
-      if (message?.type !== 'incident_update') return
-      resolved = resolved || message.event === 'resolved'
-      if (timer) return
-      timer = setTimeout(() => {
-        timer = null
-        refreshOpen()
-        if (resolved) refreshResolved()
-        resolved = false
-      }, 1000)
-    })
-    return () => {
-      unsubscribe()
-      clearTimeout(timer)
-    }
-  }, [refreshOpen, refreshResolved])
+  useIncidentUpdates(openIncidents.refresh, resolvedIncidents.refresh)
 
   const sources = { metrics, system, openIncidents, resolvedIncidents, rules, readiness, engines, kernel }
   return {
