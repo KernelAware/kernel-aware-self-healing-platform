@@ -47,6 +47,7 @@ def initialize_investigation(
         "logs": [],
         "selected_evidence": [],
         "evidence_selection_summary": {},
+        "retrieved_knowledge": [],
         "errors": [],
         "limitations": [],
         "status": "investigating",
@@ -57,9 +58,13 @@ def create_investigation_graph(
     investigator: Investigator | None = None,
     prometheus_client: PrometheusClient | None = None,
     log_collector=None,
+    knowledge_retriever=None,
 ):
     """
     Create and compile the LangGraph investigation workflow.
+
+    Pass app.rag.retriever.Retriever() as knowledge_retriever to enable
+    RAG. Without it, the investigation runs without runbook knowledge.
     """
 
     ai_investigator = investigator or Investigator()
@@ -271,6 +276,39 @@ def create_investigation_graph(
             "limitations": limitations,
         }
 
+    def retrieve_knowledge(
+        state: InvestigationState,
+    ) -> dict[str, Any]:
+        """Find runbook sections relevant to this anomaly."""
+
+        if knowledge_retriever is None:
+            return {"retrieved_knowledge": []}
+
+        try:
+            selection = select_evidence(
+                event=state["event"],
+                evidence=state.get("evidence", []),
+            )
+
+            return {
+                "retrieved_knowledge": knowledge_retriever.retrieve(
+                    event=state["event"],
+                    evidence=selection["selected_evidence"],
+                ),
+            }
+
+        # RAG is optional help, so no failure may stop the investigation.
+        except Exception as exc:
+            return {
+                "retrieved_knowledge": [],
+                "errors": state.get("errors", []) + [
+                    f"Knowledge retrieval failed: {exc}"
+                ],
+                "limitations": state.get("limitations", []) + [
+                    "Runbook knowledge was not available."
+                ],
+            }
+
     def investigate_anomaly(
             state: InvestigationState,
     ) -> dict[str, Any]:
@@ -288,10 +326,15 @@ def create_investigation_graph(
         selected_evidence = selection["selected_evidence"]
         selection_summary = selection["selection_summary"]
 
+        # Investigators without RAG support keep working when it is off.
+        knowledge = state.get("retrieved_knowledge", [])
+        rag_arguments = {"knowledge": knowledge} if knowledge else {}
+
         try:
             result = ai_investigator.investigate(
                 event=state["event"],
                 evidence=selected_evidence,
+                **rag_arguments,
             )
 
             result_data = result.model_dump(mode="json")
@@ -342,6 +385,11 @@ def create_investigation_graph(
     )
 
     workflow.add_node(
+        "retrieve_knowledge",
+        retrieve_knowledge,
+    )
+
+    workflow.add_node(
         "investigate_anomaly",
         investigate_anomaly,
     )
@@ -360,6 +408,11 @@ def create_investigation_graph(
 
     workflow.add_edge(
         "collect_logs",
+        "retrieve_knowledge",
+    )
+
+    workflow.add_edge(
+        "retrieve_knowledge",
         "investigate_anomaly",
     )
 

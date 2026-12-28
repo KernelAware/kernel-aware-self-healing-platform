@@ -2,3 +2,4 @@ requests>=2.32,<3.0
 python-dotenv>=1.0,<2.0
 langgraph==0.2.76
 grandalf>=0.8,<1.0
+chromadb>=1.0,<2.0
