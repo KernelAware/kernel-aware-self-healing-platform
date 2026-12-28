@@ -62,3 +62,5 @@ infrastructure/postman/
 
 # AI Engine environment variables
 intelligent-engines/ai-engine/.env
+intelligent-engines/ai-engine/vector_db/
+monitoring-agent/data/
