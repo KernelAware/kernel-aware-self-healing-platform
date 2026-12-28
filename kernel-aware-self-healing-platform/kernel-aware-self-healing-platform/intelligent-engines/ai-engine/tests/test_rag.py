@@ -2,6 +2,8 @@
 
 import pytest
 
+from app.agents.investigator import Investigator
+from app.orchestration.graph import create_investigation_graph
 from app.rag.chunker import chunk_markdown, load_runbooks
 from app.rag.ingest import RUNBOOK_DIR
 from app.rag.retriever import Retriever, build_query
@@ -116,3 +118,83 @@ def test_query_uses_logs_but_not_metric_evidence():
 
     assert "No space left" in query
     assert "minimum=1" not in query
+
+
+KNOWLEDGE = [{"title": "Disk: full", "text": "Disk: full\nSymptoms: no space."}]
+
+GRAPH_EVENT = {
+    "event_id": "rag-test-001",
+    "event_type": "infrastructure_anomaly",
+    "system_id": 3,
+    "detected_at": "2026-12-25T10:00:00+00:00",
+    "category": "disk",
+    "target": "system",
+    "metric": "disk_usage_percent",
+    "observed_value": 97.0,
+    "anomaly_score": 0.9,
+    "severity": "high",
+}
+
+LLM_ANSWER = (
+    '{"status": "needs_more_data", "summary": "Disk is high.", '
+    '"root_cause": null, "confidence": 0.0, '
+    '"recommendations": [], "limitations": []}'
+)
+
+
+class FakeOllama:
+    def chat(self, messages):
+        self.prompt = messages[-1]["content"]
+        return {"message": {"content": LLM_ANSWER}}
+
+
+class FakePrometheus:
+    def query_metric_range(self, **kwargs):
+        return []
+
+
+class FakeRetriever:
+    def retrieve(self, event, evidence):
+        return KNOWLEDGE
+
+
+class BrokenRetriever:
+    def retrieve(self, event, evidence):
+        raise VectorStoreError("Ollama is down")
+
+
+def run_graph(retriever):
+    ollama = FakeOllama()
+
+    graph = create_investigation_graph(
+        investigator=Investigator(ollama_client=ollama),
+        prometheus_client=FakePrometheus(),
+        log_collector=lambda **kwargs: {"status": "success", "logs": []},
+        knowledge_retriever=retriever,
+    )
+
+    return graph.invoke({"event": GRAPH_EVENT, "evidence": []}), ollama.prompt
+
+
+def test_graph_sends_knowledge_to_llm_but_not_into_evidence():
+    result, prompt = run_graph(FakeRetriever())
+
+    assert "Symptoms: no space." in prompt
+    assert result["retrieved_knowledge"] == KNOWLEDGE
+    assert result["result"]["evidence"] == []
+
+
+def test_graph_without_retriever_has_no_knowledge_in_prompt():
+    result, prompt = run_graph(None)
+
+    assert "RUNBOOK" not in prompt
+    assert result["retrieved_knowledge"] == []
+
+
+def test_graph_continues_when_retrieval_fails():
+    result, prompt = run_graph(BrokenRetriever())
+
+    assert result["status"] == "needs_more_data"
+    assert "RUNBOOK" not in prompt
+    assert "Runbook knowledge was not available." in result["limitations"]
+    assert any("Ollama is down" in error for error in result["errors"])
