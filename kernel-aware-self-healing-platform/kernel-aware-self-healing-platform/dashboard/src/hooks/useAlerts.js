@@ -428,8 +428,8 @@ function ageFor(value) {
 const toneForSeverity = severity => ({
   critical: 'danger',
   high: 'warning',
-  medium: 'muted',
-  warning: 'muted',
+  medium: 'info',
+  warning: 'warning',
   low: 'muted'
 }[String(severity || '').toLowerCase()] || 'muted')
 

@@ -95,7 +95,7 @@ const EVALUATION_FREQUENCIES = [
 const DEFAULT_EVALUATION_FREQUENCY = "Every 30 seconds"
 
 const inputClass =
-  "rounded-md border border-border bg-card px-3 py-2.5 font-mono text-xs text-foreground focus:border-ring focus:outline-none"
+  "rounded-md border border-input bg-field px-3 py-2.5 font-mono text-xs text-foreground focus:border-ring focus:outline-none"
 
 // --------------------------------------------------
 // COMPONENT
@@ -171,7 +171,7 @@ export default function Step5Hardware({ form, setForm }) {
     return (
       <Panel className="p-6">
         <div className="mb-6">
-          <p className="font-mono text-[10px] uppercase tracking-widest text-primary font-bold">
+          <p className="font-mono text-xs uppercase tracking-widest text-primary font-bold">
             5. Conditions (When)
           </p>
           <p className="text-xs text-muted-foreground mt-0.5">
@@ -199,7 +199,7 @@ export default function Step5Hardware({ form, setForm }) {
 
       {/* Header */}
       <div className="mb-6">
-        <p className="font-mono text-[10px] uppercase tracking-widest text-primary font-bold">
+        <p className="font-mono text-xs uppercase tracking-widest text-primary font-bold">
           5. Conditions (When)
         </p>
         <p className="text-xs text-muted-foreground mt-0.5">
@@ -211,7 +211,7 @@ export default function Step5Hardware({ form, setForm }) {
 
         {/* Selected Metric - Read Only (from Step 4) */}
         <div>
-          <label className="block font-mono text-[11px] text-foreground mb-1.5">
+          <label className="block text-[11px] text-foreground mb-1.5">
             Selected Metric
           </label>
 
@@ -220,19 +220,19 @@ export default function Step5Hardware({ form, setForm }) {
               <p className="font-mono text-xs text-foreground">
                 {metricInfo.label}
               </p>
-              <span className="rounded border border-primary/30 bg-primary/10 px-1.5 py-0.5 font-mono text-[10px] text-primary">
+              <span className="rounded border border-primary/30 bg-primary/10 px-1.5 py-0.5 font-mono text-[11px] text-primary">
                 {metricInfo.category}
               </span>
             </div>
 
-            <p className="font-mono text-[10px] text-primary mt-1 break-all">
+            <p className="font-mono text-[11px] text-primary mt-1 break-all">
               {selectedMetric}
             </p>
 
             <Lock className="absolute right-3 top-3.5 size-3.5 text-muted-foreground" />
           </div>
 
-          <p className="mt-1 font-mono text-[10px] text-muted-foreground">
+          <p className="mt-1 text-[11px] text-muted-foreground">
             Read-only — change the metric in Step 4 (Target &amp; Metric).
           </p>
         </div>
@@ -240,7 +240,7 @@ export default function Step5Hardware({ form, setForm }) {
         {/* Operator + Threshold */}
         <div className="grid grid-cols-2 gap-5">
           <div>
-            <label className="block font-mono text-[11px] text-foreground mb-1.5">
+            <label className="block text-[11px] text-foreground mb-1.5">
               Operator <span className="text-destructive">*</span>
             </label>
 
@@ -258,7 +258,7 @@ export default function Step5Hardware({ form, setForm }) {
           </div>
 
           <div>
-            <label className="block font-mono text-[11px] text-foreground mb-1.5">
+            <label className="block text-[11px] text-foreground mb-1.5">
               Threshold <span className="text-destructive">*</span>
             </label>
 
@@ -282,7 +282,7 @@ export default function Step5Hardware({ form, setForm }) {
 
         {/* Duration */}
         <div>
-          <label className="block font-mono text-[11px] text-foreground mb-1.5">
+          <label className="block text-[11px] text-foreground mb-1.5">
             Duration (How long the condition must persist)
           </label>
 
@@ -307,7 +307,7 @@ export default function Step5Hardware({ form, setForm }) {
 
         {/* Evaluation Frequency */}
         <div>
-          <label className="block font-mono text-[11px] text-foreground mb-1.5">
+          <label className="block text-[11px] text-foreground mb-1.5">
             Evaluation Frequency <span className="text-destructive">*</span>
           </label>
 
@@ -321,7 +321,7 @@ export default function Step5Hardware({ form, setForm }) {
 
         {/* Condition Preview (reflects the shared form values) */}
         <div className="rounded-md border border-primary/20 bg-primary/5 p-3 space-y-1">
-          <p className="font-mono text-[10px] uppercase tracking-wider text-primary font-bold">
+          <p className="font-mono text-[11px] uppercase tracking-wider text-primary font-bold">
             Condition Preview
           </p>
 
@@ -336,11 +336,11 @@ export default function Step5Hardware({ form, setForm }) {
             {durationUnit.toLowerCase()}
           </p>
 
-          <p className="font-mono text-[10px] text-muted-foreground">
+          <p className="text-[11px] text-muted-foreground">
             Evaluated {evaluationFrequency.toLowerCase()}
           </p>
 
-          <p className="font-mono text-[10px] text-muted-foreground">
+          <p className="text-[11px] text-muted-foreground">
             Prometheus:{" "}
             <span className="text-primary">{selectedMetric}</span>
           </p>

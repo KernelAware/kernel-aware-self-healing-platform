@@ -1,4 +1,5 @@
 import React from 'react'
+import GrafanaFrame from '@/components/grafana/GrafanaFrame'
 import { Thermometer } from 'lucide-react'
 import { Panel, PanelHeader } from '@/components/kit'
 
@@ -24,7 +25,7 @@ export default function TemperatureMonitor() {
           {/*    const tone = tempTone(t)*/}
           {/*    return (*/}
           {/*      <div key={i} className={`flex flex-col items-center gap-1 rounded-md border py-3 ${tone.ring}`}>*/}
-          {/*        <span className="font-mono text-[10px] text-muted-foreground">C{i}</span>*/}
+          {/*        <span className="font-mono text-[11px] text-muted-foreground">C{i}</span>*/}
           {/*        <span className={`font-mono text-sm font-semibold ${tone.text}`}>{t}°</span>*/}
           {/*      </div>*/}
           {/*    )*/}
@@ -36,17 +37,17 @@ export default function TemperatureMonitor() {
           {/*      <div key={i} className="flex-1 rounded-sm bg-primary/60" style={{ height: `${b}%` }} />*/}
           {/*    ))}*/}
           {/*  </div>*/}
-          {/*  <p className="mt-2 text-center font-mono text-[10px] uppercase tracking-widest text-muted-foreground">*/}
+          {/*  <p className="mt-2 text-center font-mono text-[11px] uppercase tracking-widest text-muted-foreground">*/}
           {/*    Thermal Frequency Telemetry*/}
           {/*  </p>*/}
           {/*</div>*/}
-          <iframe
+          <GrafanaFrame
               src="http://localhost:3000/d-solo/adkfxpq/core-temparature?orgId=1&from=now-5m&to=now&refresh=5s&showCategory=Panel%20links&panelId=panel-1"
-              width="900" height="200" frameBorder="0"></iframe>
+              width="900" height="200" frameBorder="0" />
 
-          <iframe
+          <GrafanaFrame
               src="http://localhost:3000/d-solo/adkfxpq/core-temparature?orgId=1&from=now-5m&to=now&refresh=5s&showCategory=Panel%20links&panelId=panel-2"
-              width="900" height="200" frameBorder="0"></iframe>
+              width="900" height="200" frameBorder="0" />
 
       </Panel>
   )

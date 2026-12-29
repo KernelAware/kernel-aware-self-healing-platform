@@ -17,7 +17,7 @@ export default function StatusFooter() {
   }, [])
 
   return (
-    <footer className="flex h-9 shrink-0 items-center gap-4 border-t border-border bg-background px-6 font-mono text-[11px] text-muted-foreground">
+    <footer className="flex h-9 shrink-0 items-center gap-4 border-t border-border bg-canvas-to px-6 lg:px-8 font-mono text-[11px] text-muted-foreground">
       <span>
         SYS_TIME: <span className="text-foreground/80">{time}</span>
       </span>

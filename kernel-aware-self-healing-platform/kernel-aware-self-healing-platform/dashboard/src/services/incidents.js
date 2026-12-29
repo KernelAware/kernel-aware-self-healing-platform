@@ -27,3 +27,9 @@ export async function fetchMonitoringReadiness(systemId) {
   return parseResponse(response)
 }
 
+
+/** Status of the decision and healing engines, as checked by the backend. */
+export async function fetchEngineHealth() {
+  const response = await fetch(`${BACKEND_URL}/engines/health`)
+  return parseResponse(response)
+}

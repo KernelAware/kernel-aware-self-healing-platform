@@ -1,4 +1,5 @@
 import React from 'react'
+import GrafanaFrame from '@/components/grafana/GrafanaFrame'
 import { MemoryStick } from 'lucide-react'
 import { Panel, PanelHeader } from '@/components/kit'
 
@@ -10,7 +11,7 @@ export default function MemoryUsageBar() {
       {/*  icon={MemoryStick}*/}
       {/*/>*/}
 
-      <iframe
+      <GrafanaFrame
         src="http://localhost:3000/d-solo/adbgpks/available-memory?orgId=1&from=now-5m&to=now&refresh=5s&theme=dark&panelId=panel-3"
         width="100%"
         height="320"

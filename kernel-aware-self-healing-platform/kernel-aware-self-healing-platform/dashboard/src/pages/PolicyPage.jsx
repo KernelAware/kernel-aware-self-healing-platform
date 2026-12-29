@@ -32,10 +32,10 @@ import Step13Disk from "./steps/disk/Step13Disk"
 import { DISK_METRICS } from "./steps/disk/diskHelpers"
 
 const STATS = [
-  { label: "Active Rules", value: "0", hint: "Loaded from database", tone: "text-primary" },
-  { label: "Policies", value: "15", hint: "↑ 3 from last week", tone: "text-primary" },
-  { label: "Auto-Healing", value: "38", hint: "90.5% success rate", tone: "text-primary" },
-  { label: "Pending Approvals", value: "2", hint: "Requires action", tone: "text-warning" },
+  { label: "Active Rules", value: "0", hint: "Loaded from database", tone: "text-primary", tint: "bg-tint-primary-soft" },
+  { label: "Policies", value: "15", hint: "3 from last week", tone: "text-accent", tint: "bg-tint-accent-soft" },
+  { label: "Auto-Healing", value: "38", hint: "90.5% success rate", tone: "text-primary", tint: "bg-tint-primary-soft" },
+  { label: "Pending Approvals", value: "2", hint: "Requires action", tone: "text-warning", tint: "bg-tint-warning-soft" },
 ]
 const TABS = [
   { id: "all-user_rules", label: "All Rules" },
@@ -55,12 +55,12 @@ const EDIT_OPERATORS = [
 
 function EditField({ label, required, hint, children, className = "" }) {
   return <label className={cn("block space-y-2", className)}>
-    <span className="flex items-center gap-1.5 font-mono text-[11px] font-semibold text-foreground">{label}{required && <span className="text-destructive">*</span>}{hint && <Info className="size-3 text-muted-foreground" />}</span>
+    <span className="flex items-center gap-1.5 text-[11px] font-semibold text-foreground">{label}{required && <span className="text-destructive">*</span>}{hint && <Info className="size-3 text-muted-foreground" />}</span>
     {children}
   </label>
 }
 
-const editInputClass = "h-8 w-full rounded-md border border-input bg-background/70 px-2.5 font-mono text-[11px] text-foreground placeholder:text-muted-foreground/70 outline-none transition focus:border-primary focus:ring-1 focus:ring-primary/40"
+const editInputClass = "h-8 w-full rounded-md border border-input bg-field px-2.5 font-mono text-[11px] text-foreground placeholder:text-muted-foreground/70 outline-none transition focus:border-primary focus:ring-1 focus:ring-primary/40"
 const editSelectClass = `${editInputClass} appearance-none pr-9`
 
 function EditRuleModal({ ruleData, onClose, onSaved }) {
@@ -103,10 +103,10 @@ function EditRuleModal({ ruleData, onClose, onSaved }) {
     }
   }
 
-  return <div className="fixed inset-0 z-50 flex min-h-full items-center justify-center overflow-y-auto bg-black/80 p-3" role="dialog" aria-modal="true" aria-labelledby="edit-rule-title" onMouseDown={event => { if (event.target === event.currentTarget) onClose() }}>
-    <form onSubmit={save} className="w-full max-w-[540px] overflow-hidden rounded-lg border border-muted-foreground/50 bg-background shadow-2xl shadow-black/70">
+  return <div className="fixed inset-0 z-50 flex min-h-full items-center justify-center overflow-y-auto bg-overlay p-3" role="dialog" aria-modal="true" aria-labelledby="edit-rule-title" onMouseDown={event => { if (event.target === event.currentTarget) onClose() }}>
+    <form onSubmit={save} className="w-full max-w-[540px] overflow-hidden rounded-lg border border-border bg-popover shadow-popover">
       <div className="flex items-center justify-between border-b border-border px-4 py-3">
-        <div className="flex items-center gap-2.5"><span className="flex size-8 items-center justify-center rounded-md bg-primary/15"><Pencil className="size-4 text-primary" /></span><div className="flex items-baseline gap-2"><h2 id="edit-rule-title" className="text-base font-semibold">Edit Rule</h2><span className="font-mono text-[10px] text-muted-foreground">Rule ID: #{rule.id}</span></div><span className={cn("inline-flex items-center gap-1 rounded-full px-2 py-0.5 font-mono text-[9px] font-bold", form.enabled ? "bg-primary/15 text-primary" : "bg-muted text-muted-foreground")}><span className={cn("size-1.5 rounded-full", form.enabled ? "bg-primary" : "bg-muted-foreground")} />{form.enabled ? "ENABLED" : "DISABLED"}</span></div>
+        <div className="flex items-center gap-2.5"><span className="flex size-8 items-center justify-center rounded-md bg-primary/15"><Pencil className="size-4 text-primary" /></span><div className="flex items-baseline gap-2"><h2 id="edit-rule-title" className="text-base font-semibold">Edit Rule</h2><span className="font-mono text-[10px] text-muted-foreground">Rule ID: #{rule.id}</span></div><span className={cn("inline-flex items-center gap-1 rounded-full px-2 py-0.5 font-mono text-[10px] font-bold", form.enabled ? "bg-primary/15 text-primary" : "bg-muted text-muted-foreground")}><span className={cn("size-1.5 rounded-full", form.enabled ? "bg-primary" : "bg-muted-foreground")} />{form.enabled ? "ENABLED" : "DISABLED"}</span></div>
         <button type="button" onClick={onClose} className="rounded-md p-1 text-muted-foreground hover:bg-secondary hover:text-foreground" aria-label="Close edit form"><X className="size-5" /></button>
       </div>
 
@@ -115,7 +115,7 @@ function EditRuleModal({ ruleData, onClose, onSaved }) {
           <div className="mb-3 flex items-center gap-2 border-b border-border pb-2"><ChevronDown className="size-3.5 text-primary" /><h3 className="text-xs font-semibold">General Information</h3></div>
           <div className="grid gap-3 md:grid-cols-2">
             <EditField label="Rule Name" required><input autoFocus required value={form.name} onChange={event => setValue("name", event.target.value)} className={editInputClass} /></EditField>
-            <EditField label="Status"><div className="flex h-8 items-center gap-2.5"><button type="button" role="switch" aria-checked={form.enabled} onClick={() => setValue("enabled", !form.enabled)} className={cn("relative h-5 w-10 shrink-0 rounded-full transition-colors focus:outline-none focus:ring-2 focus:ring-primary/40", form.enabled ? "bg-primary" : "bg-muted")}><span className={cn("absolute left-0.5 top-0.5 size-4 rounded-full bg-white shadow-sm transition-transform duration-200", form.enabled ? "translate-x-5" : "translate-x-0")} /></button><span className="shrink-0 font-mono text-[11px]">{form.enabled ? "Enabled" : "Disabled"}</span></div><p className="font-mono text-[9px] text-muted-foreground">Enable or disable this rule.</p></EditField>
+            <EditField label="Status"><div className="flex h-8 items-center gap-2.5"><button type="button" role="switch" aria-checked={form.enabled} onClick={() => setValue("enabled", !form.enabled)} className={cn("relative h-5 w-10 shrink-0 rounded-full transition-colors focus:outline-none focus:ring-2 focus:ring-primary/40", form.enabled ? "bg-primary" : "bg-muted-foreground/60")}><span className={cn("absolute left-0.5 top-0.5 size-4 rounded-full bg-white shadow-sm transition-transform duration-200", form.enabled ? "translate-x-5" : "translate-x-0")} /></button><span className="shrink-0 font-mono text-[11px]">{form.enabled ? "Enabled" : "Disabled"}</span></div><p className="text-[10px] text-muted-foreground">Enable or disable this rule.</p></EditField>
             <EditField label="Priority"><div className="relative"><select value={form.priority} onChange={event => setValue("priority", event.target.value)} className={editSelectClass}><option value="Low">Low</option><option value="Medium">Medium</option><option value="High">High</option><option value="Critical">Critical</option></select><ChevronDown className="pointer-events-none absolute right-3 top-3 size-3.5 text-muted-foreground" /></div></EditField>
             <EditField label="Severity" hint=""><div className="relative"><select value={form.severity} onChange={event => setValue("severity", event.target.value)} className={editSelectClass}><option value="Low">Low</option><option value="Warning">Warning</option><option value="High">High</option><option value="Critical">Critical</option></select><ChevronDown className="pointer-events-none absolute right-3 top-3 size-3.5 text-muted-foreground" /></div></EditField>
           </div>
@@ -124,16 +124,16 @@ function EditRuleModal({ ruleData, onClose, onSaved }) {
         <section className="rounded-md border border-border bg-card/30 p-3">
           <div className="mb-3 flex items-center gap-2 border-b border-border pb-2"><ChevronDown className="size-3.5 text-primary" /><h3 className="text-xs font-semibold">Rule Conditions</h3></div>
           <div className="grid gap-3 md:grid-cols-2">
-            <EditField label="Existing Metric" hint=""><div className="relative"><input value={metric.metric || "No metric configured"} readOnly className={`${editInputClass} pr-9 text-muted-foreground`} /><Lock className="absolute right-3 top-3 size-3.5 text-muted-foreground" /></div><p className="font-mono text-[10px] text-muted-foreground">Read-only — the metric cannot be changed.</p></EditField>
+            <EditField label="Existing Metric" hint=""><div className="relative"><input value={metric.metric || "No metric configured"} readOnly className={`${editInputClass} pr-9 text-muted-foreground`} /><Lock className="absolute right-3 top-3 size-3.5 text-muted-foreground" /></div><p className="text-[11px] text-muted-foreground">Read-only — the metric cannot be changed.</p></EditField>
             <EditField label="Operator" hint=""><div className="relative"><select value={form.operator} onChange={event => setValue("operator", event.target.value)} className={editSelectClass}>{EDIT_OPERATORS.map(operator => <option key={operator.value} value={operator.value}>{operator.label}</option>)}</select><ChevronDown className="pointer-events-none absolute right-3 top-3 size-3.5 text-muted-foreground" /></div></EditField>
             <EditField label="Threshold" hint=""><input type="number" step="any" value={form.threshold} onChange={event => setValue("threshold", event.target.value)} placeholder="Enter value..." className={editInputClass} /></EditField>
             <EditField label="Duration (seconds)" hint=""><input type="number" min="0" value={form.duration} onChange={event => setValue("duration", event.target.value)} placeholder="Enter duration..." className={editInputClass} /></EditField>
           </div>
         </section>
-        {error && <p className="rounded-md border border-destructive/30 bg-destructive/10 px-3 py-2 font-mono text-xs text-destructive">{error}</p>}
+        {error && <p className="rounded-md border border-destructive/30 bg-destructive/10 px-3 py-2 text-xs text-destructive">{error}</p>}
       </div>
 
-      <div className="flex justify-end gap-2 border-t border-border bg-secondary/10 px-4 py-3"><button type="button" onClick={onClose} className="inline-flex h-8 items-center gap-2 rounded-md border border-border px-3 font-mono text-[11px] font-semibold hover:bg-secondary">Cancel</button><button disabled={saving} className="inline-flex h-8 items-center gap-2 rounded-md bg-primary px-3 font-mono text-[11px] font-bold text-primary-foreground shadow-glow-primary hover:bg-primary/90 disabled:cursor-not-allowed disabled:opacity-60"><Save className="size-3" />{saving ? "Saving..." : "Save Changes"}</button></div>
+      <div className="flex justify-end gap-2 border-t border-border bg-secondary/40 px-4 py-3"><button type="button" onClick={onClose} className="inline-flex h-8 items-center gap-2 rounded-md border border-border px-3 text-[11px] font-semibold hover:bg-secondary">Cancel</button><button disabled={saving} className="inline-flex h-8 items-center gap-2 rounded-md bg-brand px-3 text-[11px] font-semibold text-primary-foreground shadow-glow-primary hover:brightness-110 disabled:cursor-not-allowed disabled:opacity-60"><Save className="size-3" />{saving ? "Saving..." : "Save Changes"}</button></div>
     </form>
   </div>
 }
@@ -154,11 +154,11 @@ function DeleteRuleModal({ rule, onClose, onDeleted }) {
     }
   }
 
-  return <div className="fixed inset-0 z-50 flex min-h-full items-center justify-center bg-black/80 p-3" role="dialog" aria-modal="true" aria-labelledby="delete-rule-title" onMouseDown={event => { if (event.target === event.currentTarget && !deleting) onClose() }}>
-    <div className="w-full max-w-[420px] overflow-hidden rounded-lg border border-muted-foreground/50 bg-background shadow-2xl shadow-black/70">
-      <div className="flex items-center gap-3 border-b border-border px-4 py-3"><span className="flex size-8 items-center justify-center rounded-md bg-destructive/15"><AlertTriangle className="size-4 text-destructive" /></span><div><h2 id="delete-rule-title" className="text-sm font-semibold">Delete Rule</h2><p className="font-mono text-[10px] text-muted-foreground">Permanent database removal</p></div><button type="button" onClick={onClose} disabled={deleting} className="ml-auto rounded-md p-1 text-muted-foreground hover:bg-secondary hover:text-foreground disabled:opacity-50" aria-label="Close delete confirmation"><X className="size-4" /></button></div>
-      <div className="space-y-3 px-4 py-4"><p className="text-sm text-foreground">Are you sure you want to delete <span className="font-semibold text-destructive">“{rule.name}”</span>?</p><p className="font-mono text-[10px] leading-relaxed text-muted-foreground">This will permanently delete the rule and all of its targets, conditions, actions, notifications, recovery settings, and integration configuration from the database.</p>{error && <p className="rounded-md border border-destructive/30 bg-destructive/10 px-3 py-2 font-mono text-[10px] text-destructive">{error}</p>}</div>
-      <div className="flex justify-end gap-2 border-t border-border bg-secondary/10 px-4 py-3"><button type="button" onClick={onClose} disabled={deleting} className="inline-flex h-8 items-center gap-2 rounded-md border border-border px-3 font-mono text-[11px] font-semibold hover:bg-secondary disabled:opacity-50">Cancel</button><button type="button" onClick={confirmDelete} disabled={deleting} className="inline-flex h-8 items-center gap-2 rounded-md bg-destructive px-3 font-mono text-[11px] font-bold text-destructive-foreground hover:bg-destructive/90 disabled:cursor-not-allowed disabled:opacity-60"><Trash2 className="size-3" />{deleting ? "Deleting..." : "Delete Rule"}</button></div>
+  return <div className="fixed inset-0 z-50 flex min-h-full items-center justify-center bg-overlay p-3" role="dialog" aria-modal="true" aria-labelledby="delete-rule-title" onMouseDown={event => { if (event.target === event.currentTarget && !deleting) onClose() }}>
+    <div className="w-full max-w-[420px] overflow-hidden rounded-lg border border-border bg-popover shadow-popover">
+      <div className="flex items-center gap-3 border-b border-border px-4 py-3"><span className="flex size-8 items-center justify-center rounded-md bg-destructive/15"><AlertTriangle className="size-4 text-destructive" /></span><div><h2 id="delete-rule-title" className="text-sm font-semibold">Delete Rule</h2><p className="text-[11px] text-muted-foreground">Permanent database removal</p></div><button type="button" onClick={onClose} disabled={deleting} className="ml-auto rounded-md p-1 text-muted-foreground hover:bg-secondary hover:text-foreground disabled:opacity-50" aria-label="Close delete confirmation"><X className="size-4" /></button></div>
+      <div className="space-y-3 px-4 py-4"><p className="text-sm text-foreground">Are you sure you want to delete <span className="font-semibold text-destructive">“{rule.name}”</span>?</p><p className="text-[11px] leading-relaxed text-muted-foreground">This will permanently delete the rule and all of its targets, conditions, actions, notifications, recovery settings, and integration configuration from the database.</p>{error && <p className="rounded-md border border-destructive/30 bg-destructive/10 px-3 py-2 text-[11px] text-destructive">{error}</p>}</div>
+      <div className="flex justify-end gap-2 border-t border-border bg-secondary/40 px-4 py-3"><button type="button" onClick={onClose} disabled={deleting} className="inline-flex h-8 items-center gap-2 rounded-md border border-border px-3 text-[11px] font-semibold hover:bg-secondary disabled:opacity-50">Cancel</button><button type="button" onClick={confirmDelete} disabled={deleting} className="inline-flex h-8 items-center gap-2 rounded-md bg-destructive px-3 text-[11px] font-semibold text-destructive-foreground hover:bg-destructive/90 disabled:cursor-not-allowed disabled:opacity-60"><Trash2 className="size-3" />{deleting ? "Deleting..." : "Delete Rule"}</button></div>
     </div>
   </div>
 }
@@ -227,7 +227,7 @@ export default function PolicyPage() {
         <p className="font-mono text-sm text-destructive">{rulesError}</p>
         <button
           onClick={loadRules}
-          className="inline-flex h-9 items-center gap-2 rounded-md border border-border px-4 font-mono text-xs hover:bg-secondary"
+          className="inline-flex h-9 items-center gap-2 rounded-md border border-border px-4 text-xs hover:bg-secondary"
         >
           <RefreshCw className="size-3.5" /> Retry
         </button>
@@ -237,12 +237,12 @@ export default function PolicyPage() {
     if (!rules.length) return (
       <Panel className="flex flex-col items-center justify-center gap-4 py-20">
         <Shield className="size-10 text-muted-foreground/30" />
-        <p className="font-mono text-sm text-muted-foreground">
+        <p className="text-sm text-muted-foreground">
           No rules found in the database
         </p>
         {canManage && <button
           onClick={() => { setActiveTab("create-rule"); setStep(1) }}
-          className="inline-flex h-9 items-center gap-2 rounded-md bg-primary/10 border border-primary/20 px-4 font-mono text-xs text-primary hover:bg-primary/20 transition-colors cursor-pointer"
+          className="inline-flex h-9 items-center gap-2 rounded-md bg-primary/10 border border-primary/20 px-4 text-xs text-primary hover:bg-primary/20 transition-colors cursor-pointer"
         ><Plus className="size-3.5" /> Create New Rule</button>}
       </Panel>
     )
@@ -263,7 +263,7 @@ export default function PolicyPage() {
                 <div className="flex items-center gap-3">
                   <h2 className="text-lg font-semibold">{rule.name}</h2>
                   <span className={cn(
-                    "rounded border px-2 py-0.5 font-mono text-[10px] uppercase",
+                    "rounded border px-2 py-0.5 font-mono text-[11px] uppercase",
                     rule.status === "ENABLED"
                       ? "border-primary/30 bg-primary/10 text-primary"
                       : "border-border text-muted-foreground"
@@ -271,7 +271,7 @@ export default function PolicyPage() {
                     {rule.status || "UNKNOWN"}
                   </span>
                 </div>
-                <p className="mt-1 font-mono text-[11px] text-muted-foreground">
+                <p className="mt-1 text-[11px] text-muted-foreground">
                   ID #{rule.id} · {rule.monitor_type} · {rule.environment || "No environment"} · {rule.region || "No region"}
                 </p>
               </div>
@@ -288,7 +288,7 @@ export default function PolicyPage() {
 
             <div className="grid gap-4 px-5 py-4 md:grid-cols-4">
               <div>
-                <p className="mb-2 font-mono text-[10px] uppercase tracking-widest text-muted-foreground">
+                <p className="mb-2 font-mono text-[11px] uppercase tracking-widest text-muted-foreground">
                   Targets
                 </p>
                 {targets.length ? targets.map((target, index) => (
@@ -297,12 +297,12 @@ export default function PolicyPage() {
                     {target.target}{target.host ? ` @ ${target.host}` : ""}
                   </p>
                 )) : (
-                  <p className="font-mono text-xs text-muted-foreground">—</p>
+                  <p className="text-xs text-muted-foreground">—</p>
                 )}
               </div>
 
               <div>
-                <p className="mb-2 font-mono text-[10px] uppercase tracking-widest text-muted-foreground">
+                <p className="mb-2 font-mono text-[11px] uppercase tracking-widest text-muted-foreground">
                   Conditions
                 </p>
                 {metrics.length ? metrics.map(metric => (
@@ -313,12 +313,12 @@ export default function PolicyPage() {
                     </span>
                   </p>
                 )) : (
-                  <p className="font-mono text-xs text-muted-foreground">—</p>
+                  <p className="text-xs text-muted-foreground">—</p>
                 )}
               </div>
 
               <div>
-                <p className="mb-2 font-mono text-[10px] uppercase tracking-widest text-muted-foreground">
+                <p className="mb-2 font-mono text-[11px] uppercase tracking-widest text-muted-foreground">
                   Actions
                 </p>
                 {actions.length ? actions.map((action, index) => (
@@ -326,12 +326,12 @@ export default function PolicyPage() {
                     {action.action_type}
                   </p>
                 )) : (
-                  <p className="font-mono text-xs text-muted-foreground">—</p>
+                  <p className="text-xs text-muted-foreground">—</p>
                 )}
               </div>
 
               <div>
-                <p className="mb-2 font-mono text-[10px] uppercase tracking-widest text-muted-foreground">
+                <p className="mb-2 font-mono text-[11px] uppercase tracking-widest text-muted-foreground">
                   Notifications
                 </p>
                 {notifications.length ? (
@@ -339,13 +339,13 @@ export default function PolicyPage() {
                     {[...new Set(notifications.map(notification => notification.channel))].join(", ")}
                   </p>
                 ) : (
-                  <p className="font-mono text-xs text-muted-foreground">—</p>
+                  <p className="text-xs text-muted-foreground">—</p>
                 )}
               </div>
             </div>
 
-            <div className="flex items-center justify-between border-t border-border bg-secondary/10 px-5 py-2.5">
-              <span className="font-mono text-[10px] text-muted-foreground">
+            <div className="flex items-center justify-between border-t border-border bg-secondary/40 px-5 py-2.5">
+              <span className="font-mono text-[11px] text-muted-foreground">
                 Owner: {rule.owner || "Unassigned"}
               </span>
 
@@ -360,7 +360,7 @@ export default function PolicyPage() {
                     notifications,
                     ...ruleData
                   })}
-                  className="inline-flex items-center gap-1.5 font-mono text-[10px] text-primary hover:underline"
+                  className="inline-flex items-center gap-1.5 text-[11px] text-primary hover:underline"
                 >
                   <Pencil className="size-3" /> Edit
                 </button>}
@@ -368,7 +368,7 @@ export default function PolicyPage() {
                 {canManage && <button
                   type="button"
                   onClick={() => setDeletingRule(rule)}
-                  className="inline-flex items-center gap-1.5 font-mono text-[10px] text-destructive hover:underline"
+                  className="inline-flex items-center gap-1.5 text-[11px] text-destructive hover:underline"
                 >
                   <Trash2 className="size-3" /> Delete
                 </button>}
@@ -450,20 +450,20 @@ export default function PolicyPage() {
     <div className="space-y-6">
       <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
         <div>
-          <h1 className="text-3xl font-bold tracking-tight">Policy & Rules Engine</h1>
-          <p className="mt-1.5 max-w-xl text-sm text-muted-foreground leading-relaxed">Define intelligent policies and self-healing rules that drive autonomous remediation across your infrastructure.</p>
+          <h1 className="text-2xl font-bold tracking-tight">Policy & Rules Engine</h1>
+          <p className="mt-1.5 max-w-3xl text-sm text-muted-foreground leading-relaxed">Define intelligent policies and self-healing rules that drive autonomous remediation across your infrastructure.</p>
         </div>
-        {canManage && <button onClick={() => { setActiveTab("create-rule"); setStep(1); }} className="inline-flex h-10 shrink-0 items-center gap-2 rounded-md bg-primary px-5 font-mono text-[12px] font-bold tracking-wider text-primary-foreground hover:bg-primary/90 shadow-glow-primary transition-colors cursor-pointer">
+        {canManage && <button onClick={() => { setActiveTab("create-rule"); setStep(1); }} className="inline-flex h-9 shrink-0 items-center gap-2 rounded-md bg-brand px-4 text-xs font-semibold text-primary-foreground hover:brightness-110 shadow-glow-primary transition-colors cursor-pointer">
           <Plus className="size-4" /> Create New Rule
         </button>}
       </div>
 
       <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
         {stats.map(s => (
-          <Panel key={s.label} className="p-4 flex flex-col gap-1">
-            <p className="font-mono text-[10px] uppercase tracking-widest text-muted-foreground">{s.label}</p>
+          <Panel key={s.label} className={cn("p-4 flex flex-col gap-1", s.tint)}>
+            <p className="font-mono text-[11px] uppercase tracking-widest text-muted-foreground">{s.label}</p>
             <p className="text-3xl font-bold tracking-tight">{s.value}</p>
-            <div className="flex items-center gap-1"><TrendingUp className={cn("size-3 shrink-0", s.tone)} /><span className={cn("font-mono text-[10px]", s.tone)}>{s.hint}</span></div>
+            <div className="flex items-center gap-1"><TrendingUp className={cn("size-3 shrink-0", s.tone)} /><span className={cn("font-mono text-[11px]", s.tone)}>{s.hint}</span></div>
           </Panel>
         ))}
       </div>
@@ -471,9 +471,9 @@ export default function PolicyPage() {
       <div className="flex items-center border-b border-border overflow-x-auto [&::-webkit-scrollbar]:hidden [-ms-overflow-style:none] [scrollbar-width:none]">
         {TABS.filter(t => canManage || t.id !== "create-rule").map(t => (
           <button key={t.id} onClick={() => { setActiveTab(t.id); if (t.id === "create-rule") setStep(1); }}
-            className={cn("flex items-center gap-1.5 px-4 py-2.5 font-mono text-[12px] tracking-wide whitespace-nowrap transition-colors cursor-pointer border-b-2 -mb-px", activeTab === t.id ? "text-primary border-primary" : "text-muted-foreground border-transparent hover:text-foreground")}>
+            className={cn("flex items-center gap-1.5 px-4 py-2.5 text-[13px] font-medium whitespace-nowrap transition-colors cursor-pointer border-b-2 -mb-px", activeTab === t.id ? "text-primary border-primary" : "text-muted-foreground border-transparent hover:text-foreground")}>
             {t.label}
-            {t.badge != null && <span className="flex size-4 items-center justify-center rounded-full bg-red-900/80 text-[9px] font-bold text-red-200">{t.badge}</span>}
+            {t.badge != null && <span className="flex size-4 items-center justify-center rounded-full border border-destructive/30 bg-destructive/10 text-[10px] font-bold text-destructive">{t.badge}</span>}
           </button>
         ))}
       </div>
@@ -489,7 +489,7 @@ export default function PolicyPage() {
           )}
         </div>
       ) : activeTab === "all-user_rules" ? renderRules() : (
-        <Panel className="flex flex-col items-center justify-center gap-4 py-20"><Shield className="size-10 text-muted-foreground/30" /><p className="font-mono text-sm text-muted-foreground">{TABS.find(t => t.id === activeTab)?.label} — Click "Create New Rule" to get started</p>{canManage && <button onClick={() => { setActiveTab("create-rule"); setStep(1); }} className="inline-flex h-9 items-center gap-2 rounded-md bg-primary/10 border border-primary/20 px-4 font-mono text-xs text-primary hover:bg-primary/20 transition-colors cursor-pointer"><Plus className="size-3.5" /> Create New Rule</button>}</Panel>
+        <Panel className="flex flex-col items-center justify-center gap-4 py-20"><Shield className="size-10 text-muted-foreground/30" /><p className="text-sm text-muted-foreground">{TABS.find(t => t.id === activeTab)?.label} — Click "Create New Rule" to get started</p>{canManage && <button onClick={() => { setActiveTab("create-rule"); setStep(1); }} className="inline-flex h-9 items-center gap-2 rounded-md bg-primary/10 border border-primary/20 px-4 text-xs text-primary hover:bg-primary/20 transition-colors cursor-pointer"><Plus className="size-3.5" /> Create New Rule</button>}</Panel>
       )}
       {editingRule && <EditRuleModal ruleData={editingRule} onClose={() => setEditingRule(null)} onSaved={async () => { setEditingRule(null); await loadRules(); setActionMessage("Rule updated successfully!") }} />}
       {deletingRule && <DeleteRuleModal rule={deletingRule} onClose={() => setDeletingRule(null)} onDeleted={async () => { setDeletingRule(null); await loadRules() }} />}

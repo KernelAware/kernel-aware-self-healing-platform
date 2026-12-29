@@ -92,8 +92,8 @@ function DashboardLayout({ children }) {
       <Sidebar />
       <div className="flex min-w-0 flex-1 flex-col">
         <Navbar />
-        <main className="flex-1 overflow-y-auto">
-          <div className="mx-auto max-w-[1400px] px-6 py-8">{children}</div>
+        <main className="flex-1 overflow-y-auto bg-canvas">
+          <div className="mx-auto max-w-[1400px] px-6 py-7 lg:px-8">{children}</div>
         </main>
         <StatusFooter />
       </div>

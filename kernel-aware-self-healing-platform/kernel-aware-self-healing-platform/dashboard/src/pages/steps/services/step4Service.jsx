@@ -257,7 +257,7 @@ export default function Step4Service({ form, setForm }) {
     <Panel className="p-6">
       {/* Header */}
       <div className="mb-6">
-        <p className="font-mono text-[10px] uppercase tracking-widest text-primary font-bold">
+        <p className="font-mono text-xs uppercase tracking-widest text-primary font-bold">
           4. Target &amp; Metric
         </p>
 
@@ -270,7 +270,7 @@ export default function Step4Service({ form, setForm }) {
         <div className="space-y-4 lg:col-span-2">
           {/* Service selection */}
           <div>
-            <label className="mb-1.5 block font-mono text-[11px] text-foreground">
+            <label className="mb-1.5 block text-[11px] text-foreground">
               Target Services <span className="text-destructive">*</span>
             </label>
 
@@ -290,7 +290,7 @@ export default function Step4Service({ form, setForm }) {
               {showServiceList && (
                 <div className="absolute left-0 right-0 z-50 mt-1 max-h-[220px] overflow-y-auto rounded-md border bg-background shadow-lg">
                   {loading ? (
-                    <p className="px-3 py-3 font-mono text-[11px] text-muted-foreground">
+                    <p className="px-3 py-3 text-[11px] text-muted-foreground">
                       Loading services...
                     </p>
                   ) : errorMessage ? (
@@ -298,7 +298,7 @@ export default function Step4Service({ form, setForm }) {
                       {errorMessage}
                     </p>
                   ) : filteredServices.length === 0 ? (
-                    <p className="px-3 py-3 font-mono text-[11px] text-muted-foreground">
+                    <p className="px-3 py-3 text-[11px] text-muted-foreground">
                       No matching services.
                     </p>
                   ) : (
@@ -330,7 +330,7 @@ export default function Step4Service({ form, setForm }) {
                             </span>
 
                             {service.recommended && (
-                              <span className="ml-2 text-green-500">
+                              <span className="ml-2 text-success">
                                 Recommended
                               </span>
                             )}
@@ -358,7 +358,7 @@ export default function Step4Service({ form, setForm }) {
                       key={name}
                       type="button"
                       onClick={() => handleServiceChange({ name })}
-                      className="flex items-center gap-2 rounded-md border border-primary/30 bg-primary/10 px-2.5 py-1.5 font-mono text-[10px] text-primary hover:bg-primary/20"
+                      className="flex items-center gap-2 rounded-md border border-primary/30 bg-primary/10 px-2.5 py-1.5 text-[11px] text-primary hover:bg-primary/20"
                     >
                       <span>{name}</span>
                       <span>×</span>
@@ -368,7 +368,7 @@ export default function Step4Service({ form, setForm }) {
               </div>
             )}
 
-            <p className="mt-1 font-mono text-[10px] text-muted-foreground">
+            <p className="mt-1 text-[11px] text-muted-foreground">
               Search by service name, such as ssh.service or cron.service.
             </p>
           </div>
@@ -376,17 +376,17 @@ export default function Step4Service({ form, setForm }) {
           {/* Selected services and metrics */}
           <div className="max-h-[550px] overflow-y-auto rounded-md border border-primary/20 bg-primary/5 p-4">
             <div className="mb-3 flex items-center justify-between">
-              <p className="font-mono text-[10px] font-bold uppercase tracking-wider text-primary">
+              <p className="font-mono text-[11px] font-bold uppercase tracking-wider text-primary">
                 Selected Services
               </p>
 
-              <span className="font-mono text-[10px] text-muted-foreground">
+              <span className="font-mono text-[11px] text-muted-foreground">
                 {selectedServiceTargets.length} selected
               </span>
             </div>
 
             {selectedServices.length === 0 ? (
-              <p className="font-mono text-[11px] text-muted-foreground">
+              <p className="text-[11px] text-muted-foreground">
                 No services selected.
               </p>
             ) : (
@@ -416,7 +416,7 @@ export default function Step4Service({ form, setForm }) {
                         <button
                           type="button"
                           onClick={() => handleServiceChange(service)}
-                          className="shrink-0 text-[10px] text-destructive hover:underline"
+                          className="shrink-0 text-[11px] text-destructive hover:underline"
                         >
                           Remove
                         </button>
@@ -425,7 +425,7 @@ export default function Step4Service({ form, setForm }) {
                       {/* Service state */}
                       <div className="mt-3 grid grid-cols-1 gap-3 sm:grid-cols-3">
                         <div>
-                          <p className="font-mono text-[10px] text-muted-foreground">
+                          <p className="text-[11px] text-muted-foreground">
                             Load State
                           </p>
                           <p className="font-mono text-[11px] text-foreground">
@@ -434,7 +434,7 @@ export default function Step4Service({ form, setForm }) {
                         </div>
 
                         <div>
-                          <p className="font-mono text-[10px] text-muted-foreground">
+                          <p className="text-[11px] text-muted-foreground">
                             Active State
                           </p>
                           <p className="font-mono text-[11px] text-foreground">
@@ -443,7 +443,7 @@ export default function Step4Service({ form, setForm }) {
                         </div>
 
                         <div>
-                          <p className="font-mono text-[10px] text-muted-foreground">
+                          <p className="text-[11px] text-muted-foreground">
                             Sub State
                           </p>
                           <p className="font-mono text-[11px] text-foreground">
@@ -455,7 +455,7 @@ export default function Step4Service({ form, setForm }) {
                       {/* Main PID, CPU, memory and uptime */}
                       <div className="mt-3 grid grid-cols-2 gap-3 sm:grid-cols-4">
                         <div className="rounded border p-2">
-                          <p className="font-mono text-[10px] text-muted-foreground">
+                          <p className="text-[11px] text-muted-foreground">
                             Main PID
                           </p>
                           <p className="mt-1 break-all font-mono text-[11px] text-foreground">
@@ -464,7 +464,7 @@ export default function Step4Service({ form, setForm }) {
                         </div>
 
                         <div className="rounded border p-2">
-                          <p className="font-mono text-[10px] text-muted-foreground">
+                          <p className="text-[11px] text-muted-foreground">
                             CPU Usage
                           </p>
                           <p className="mt-1 font-mono text-[11px] text-foreground">
@@ -473,7 +473,7 @@ export default function Step4Service({ form, setForm }) {
                         </div>
 
                         <div className="rounded border p-2">
-                          <p className="font-mono text-[10px] text-muted-foreground">
+                          <p className="text-[11px] text-muted-foreground">
                             Memory Usage
                           </p>
                           <p className="mt-1 font-mono text-[11px] text-foreground">
@@ -482,7 +482,7 @@ export default function Step4Service({ form, setForm }) {
                         </div>
 
                         <div className="rounded border p-2">
-                          <p className="font-mono text-[10px] text-muted-foreground">
+                          <p className="text-[11px] text-muted-foreground">
                             Uptime
                           </p>
                           <p className="mt-1 font-mono text-[11px] text-foreground">
@@ -504,11 +504,11 @@ export default function Step4Service({ form, setForm }) {
         {/* Information panel */}
         <div className="lg:col-span-1">
           <div className="h-full rounded-md border border-primary/20 bg-primary/5 p-4">
-            <p className="mb-2 font-mono text-[10px] font-bold uppercase tracking-wider text-primary">
+            <p className="mb-2 font-mono text-[11px] font-bold uppercase tracking-wider text-primary">
               Service Monitoring Policies
             </p>
 
-            <p className="font-mono text-[11px] leading-relaxed text-muted-foreground">
+            <p className="text-[11px] leading-relaxed text-muted-foreground">
               Monitor systemd services, detect inactive or failed services,
               evaluate configured policies, and initiate appropriate recovery
               actions.
@@ -517,17 +517,17 @@ export default function Step4Service({ form, setForm }) {
             <div className="mt-4 space-y-3">
               {METRICS.map((metric) => (
                 <div key={metric.key}>
-                  <p className="font-mono text-[10px] font-bold text-foreground">
+                  <p className="font-mono text-[11px] font-bold text-foreground">
                     {metric.label}
                   </p>
-                  <p className="font-mono text-[10px] leading-relaxed text-muted-foreground">
+                  <p className="text-[11px] leading-relaxed text-muted-foreground">
                     {metric.description}
                   </p>
                 </div>
               ))}
             </div>
 
-            <p className="mt-4 font-mono text-[10px] leading-relaxed text-muted-foreground">
+            <p className="mt-4 text-[11px] leading-relaxed text-muted-foreground">
               Metric selections are stored in each service target. Ensure your
               backend rule evaluator supports these metric keys.
             </p>

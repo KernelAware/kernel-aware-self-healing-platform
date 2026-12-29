@@ -10,6 +10,7 @@ from models.incidents import Incident
 from repository.incidents import incident_to_dict, persist_incident
 from routers.websocket import give_message
 from services.monitoring_lifecycle import is_current_generation, store_active_alert
+from services.platform_settings import load_section, notification_block_reason
 
 from integrations.email.email_service import send_incident_detected_emails
 from integrations.slack.slack_service import send_incident_detected_slack
@@ -39,14 +40,54 @@ def _persist_incident_in_worker(event: str, incident_detail: dict, alert: dict):
         db.close()
 
 
+def _notification_block_reason(incident: dict) -> str | None:
+    db = SessionLocal()
+
+    try:
+        return notification_block_reason(
+            load_section(db, "notifications"),
+            incident.get("severity"),
+        )
+    except Exception:
+        # A missed alert is worse than an unwanted one.
+        logger.exception("Could not read notification settings; sending anyway")
+        return None
+    finally:
+        db.close()
+
+
+def _send_incident_notifications(incident: dict):
+    reason = _notification_block_reason(incident)
+
+    if reason:
+        logger.info(
+            "Notifications skipped for incident %s: %s",
+            incident.get("id"),
+            reason,
+        )
+        return
+
+    for send in (
+        send_incident_detected_emails,
+        send_incident_detected_slack,
+        send_incident_detected_teams,
+        send_incident_detected_jira,
+        send_incident_detected_servicenow,
+    ):
+        try:
+            send(incident)
+        except Exception:
+            logger.exception(
+                "%s failed for incident %s",
+                send.__name__,
+                incident.get("id"),
+            )
+
+
 def _schedule_incident_notifications(background_tasks: BackgroundTasks, incident: dict):
     """Schedule external notifications for a newly created incident."""
 
-    background_tasks.add_task(send_incident_detected_emails, incident)
-    background_tasks.add_task(send_incident_detected_slack, incident)
-    background_tasks.add_task(send_incident_detected_teams, incident)
-    background_tasks.add_task(send_incident_detected_jira, incident)
-    background_tasks.add_task(send_incident_detected_servicenow, incident)
+    background_tasks.add_task(_send_incident_notifications, incident)
 
 
 async def _persist_and_broadcast(

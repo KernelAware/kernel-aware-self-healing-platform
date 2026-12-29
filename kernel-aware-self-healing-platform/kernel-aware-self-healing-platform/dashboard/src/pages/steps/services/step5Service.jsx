@@ -134,7 +134,7 @@ export default function Step5Cpu({ form, setForm }) {
       
       <div className="mb-6">
 
-        <p className="font-mono text-[10px] uppercase tracking-widest text-primary font-bold">
+        <p className="font-mono text-xs uppercase tracking-widest text-primary font-bold">
           5. Conditions (When)
         </p>
 
@@ -161,7 +161,7 @@ export default function Step5Cpu({ form, setForm }) {
 
           <div>
 
-            <label className="block font-mono text-[11px] text-foreground mb-2">
+            <label className="block text-[11px] text-foreground mb-2">
               Select Metrics
             </label>
 
@@ -196,7 +196,7 @@ export default function Step5Cpu({ form, setForm }) {
 
             <div className="space-y-4">
 
-              <p className="font-mono text-[10px] uppercase tracking-wider text-muted-foreground">
+              <p className="font-mono text-[11px] uppercase tracking-wider text-muted-foreground">
                 Selected Metrics
               </p>
 
@@ -227,7 +227,7 @@ export default function Step5Cpu({ form, setForm }) {
                         onClick={() =>
                           removeMetric(metric.name)
                         }
-                        className="font-mono text-[10px] text-destructive hover:underline"
+                        className="text-[11px] text-destructive hover:underline"
                       >
                         Remove
                       </button>
@@ -245,7 +245,7 @@ export default function Step5Cpu({ form, setForm }) {
 
                       <div className="mb-4">
 
-                        <label className="block font-mono text-[10px] text-muted-foreground mb-2">
+                        <label className="block text-[11px] text-muted-foreground mb-2">
                           Operator & Threshold
                         </label>
 
@@ -274,7 +274,7 @@ export default function Step5Cpu({ form, setForm }) {
                                 e.target.value
                               )
                             }
-                            className="w-20 rounded-md border border-border bg-card px-3 py-2.5 font-mono text-xs text-foreground text-center focus:border-ring focus:outline-none"
+                            className="w-20 rounded-md border border-input bg-field px-3 py-2.5 font-mono text-xs text-foreground text-center focus:border-ring focus:outline-none"
                             placeholder="80"
                           />
 
@@ -289,7 +289,7 @@ export default function Step5Cpu({ form, setForm }) {
 
                       <div className="mb-4">
 
-                        <label className="block font-mono text-[10px] text-muted-foreground mb-2">
+                        <label className="block text-[11px] text-muted-foreground mb-2">
                           Duration
                         </label>
 
@@ -305,7 +305,7 @@ export default function Step5Cpu({ form, setForm }) {
                                 e.target.value
                               )
                             }
-                            className="w-20 rounded-md border border-border bg-card px-3 py-2.5 font-mono text-xs text-foreground text-center focus:border-ring focus:outline-none"
+                            className="w-20 rounded-md border border-input bg-field px-3 py-2.5 font-mono text-xs text-foreground text-center focus:border-ring focus:outline-none"
                           />
 
                           <SelectBox
@@ -350,7 +350,7 @@ export default function Step5Cpu({ form, setForm }) {
 
                     <div className="mt-2">
 
-                      <label className="block font-mono text-[10px] text-muted-foreground mb-2">
+                      <label className="block text-[11px] text-muted-foreground mb-2">
                         Required Occurrences
                       </label>
 
@@ -369,7 +369,7 @@ export default function Step5Cpu({ form, setForm }) {
                               e.target.value
                             )
                           }
-                          className="w-20 rounded-md border border-border bg-card px-3 py-2.5 font-mono text-xs text-foreground text-center focus:border-ring focus:outline-none"
+                          className="w-20 rounded-md border border-input bg-field px-3 py-2.5 font-mono text-xs text-foreground text-center focus:border-ring focus:outline-none"
                         />
 
                         <span className="font-mono text-xs text-muted-foreground">
@@ -389,7 +389,7 @@ export default function Step5Cpu({ form, setForm }) {
                               e.target.value
                             )
                           }
-                          className="w-20 rounded-md border border-border bg-card px-3 py-2.5 font-mono text-xs text-foreground text-center focus:border-ring focus:outline-none"
+                          className="w-20 rounded-md border border-input bg-field px-3 py-2.5 font-mono text-xs text-foreground text-center focus:border-ring focus:outline-none"
                         />
 
                       </div>
@@ -409,7 +409,7 @@ export default function Step5Cpu({ form, setForm }) {
 
             <div className="rounded-md border border-primary/20 bg-primary/5 p-3">
 
-              <p className="font-mono text-[10px] uppercase tracking-wider text-primary mb-2 font-bold">
+              <p className="font-mono text-[11px] uppercase tracking-wider text-primary mb-2 font-bold">
                 Condition Preview
               </p>
 
@@ -494,11 +494,11 @@ export default function Step5Cpu({ form, setForm }) {
             className="rounded-md border border-primary/20 bg-primary/5 p-4 h-full"
           >
 
-            <p className="font-mono text-[10px] font-bold uppercase tracking-wider text-primary mb-2">
+            <p className="font-mono text-[11px] font-bold uppercase tracking-wider text-primary mb-2">
               About Service Policies and User Rules
             </p>
 
-            <p className="font-mono text-[11px] text-muted-foreground leading-relaxed">
+            <p className="text-[11px] text-muted-foreground leading-relaxed">
               Monitor and detect abnormal behavior or rule violations
               in selected system services. Evaluate service metrics
               against configured policies to determine when recovery
@@ -507,7 +507,7 @@ export default function Step5Cpu({ form, setForm }) {
               have returned to a healthy state.
             </p>
 
-            <p className="mt-3 font-mono text-[10px] text-muted-foreground leading-relaxed">
+            <p className="mt-3 text-[11px] text-muted-foreground leading-relaxed">
               How service metric values are aggregated for evaluation.
             </p>
 

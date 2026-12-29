@@ -3,14 +3,14 @@ import { cn } from '@/utils/cn'
 
 export function PageHeader({ eyebrow, title, description, actions }) {
   return (
-    <div className="mb-6 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+    <div className="mb-6 flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
       <div>
         {eyebrow && (
           <p className="mb-1 font-mono text-xs uppercase tracking-widest text-primary">{eyebrow}</p>
         )}
-        <h1 className="text-3xl font-bold tracking-tight text-balance sm:text-4xl">{title}</h1>
+        <h1 className="text-2xl font-bold tracking-tight text-balance">{title}</h1>
         {description && (
-          <p className="mt-1.5 max-w-2xl text-sm text-muted-foreground text-pretty">{description}</p>
+          <p className="mt-1.5 max-w-3xl text-sm text-muted-foreground text-pretty">{description}</p>
         )}
       </div>
       {actions && <div className="flex shrink-0 items-center gap-2">{actions}</div>}
@@ -20,14 +20,14 @@ export function PageHeader({ eyebrow, title, description, actions }) {
 
 export function ActionButton({ children, variant = 'default', icon: Icon, className, ...props }) {
   const variants = {
-    default: 'border border-border bg-card text-foreground hover:bg-secondary',
-    primary: 'bg-primary text-primary-foreground hover:bg-primary/90 shadow-glow-primary',
-    ghost: 'text-muted-foreground hover:bg-card hover:text-foreground',
+    default: 'border border-border bg-card text-foreground hover:border-input hover:bg-secondary',
+    primary: 'bg-brand text-primary-foreground hover:brightness-110 shadow-glow-primary',
+    ghost: 'text-muted-foreground hover:bg-secondary hover:text-foreground',
   }
   return (
     <button
       className={cn(
-        'inline-flex h-9 items-center gap-2 rounded-md px-3.5 font-mono text-xs font-medium tracking-wide transition-colors cursor-pointer',
+        'inline-flex h-9 items-center gap-2 rounded-md px-3.5 text-xs font-semibold transition-colors cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring disabled:cursor-not-allowed disabled:opacity-60',
         variants[variant],
         className,
       )}
@@ -49,15 +49,23 @@ const toneText = {
 
 const toneBar = {
   success: 'bg-primary',
-  warning: 'bg-warning',
+  warning: 'bg-chart-3',
   danger: 'bg-destructive',
   info: 'bg-accent',
   neutral: 'bg-muted-foreground',
 }
 
+const toneTint = {
+  success: 'bg-tint-primary-soft',
+  warning: 'bg-tint-warning-soft',
+  danger: 'bg-tint-destructive-soft',
+  info: 'bg-tint-accent-soft',
+  neutral: 'bg-tint-primary-soft',
+}
+
 export function StatCard({ label, value, unit, hint, tone = 'neutral', icon: Icon, className }) {
   return (
-    <div className={cn('rounded-lg border border-border bg-card p-4', className)}>
+    <div className={cn('rounded-xl border border-border p-4 shadow-card', toneTint[tone], className)}>
       <div className="flex items-start justify-between">
         <p className="font-mono text-[11px] uppercase tracking-widest text-muted-foreground">
           {label}
@@ -65,7 +73,7 @@ export function StatCard({ label, value, unit, hint, tone = 'neutral', icon: Ico
         {Icon && <Icon className={cn('size-4', toneText[tone])} />}
       </div>
       <div className="mt-2 flex items-baseline gap-1">
-        <span className={cn('text-3xl font-bold tracking-tight', toneText[tone])}>{value}</span>
+        <span className={cn('text-3xl font-bold tracking-tight tabular-nums', toneText[tone])}>{value}</span>
         {unit && <span className="text-sm text-muted-foreground">{unit}</span>}
       </div>
       {hint && <div className="mt-1 text-xs text-muted-foreground">{hint}</div>}
@@ -123,7 +131,7 @@ export function CircularGauge({ value, label, size = 150, tone = 'success' }) {
       <div className="absolute flex flex-col items-center">
         <span className={cn('text-2xl font-bold', toneText[tone])}>{value}%</span>
         {label && (
-          <span className="font-mono text-[10px] uppercase tracking-widest text-muted-foreground">
+          <span className="font-mono text-[11px] uppercase tracking-widest text-muted-foreground">
             {label}
           </span>
         )}
@@ -136,7 +144,7 @@ export function Panel({ className, ...props }) {
   return (
     <div
       className={cn(
-        'rounded-lg border border-border bg-card text-card-foreground',
+        'rounded-xl border border-border bg-card text-card-foreground shadow-card',
         className,
       )}
       {...props}
@@ -149,7 +157,7 @@ export function PanelHeader({ title, icon: Icon, action, className }) {
     <div className={cn('flex items-center justify-between gap-3 px-4 py-3', className)}>
       <div className="flex items-center gap-2">
         {Icon && <Icon className="size-4 text-primary" />}
-        <h3 className="font-mono text-xs font-medium uppercase tracking-widest text-muted-foreground">
+        <h3 className="font-mono text-xs font-semibold uppercase tracking-wider text-foreground">
           {title}
         </h3>
       </div>
@@ -159,18 +167,18 @@ export function PanelHeader({ title, icon: Icon, action, className }) {
 }
 
 const toneClasses = {
-  success: 'bg-primary/12 text-primary border-primary/30',
-  warning: 'bg-warning/12 text-warning border-warning/30',
-  danger: 'bg-destructive/12 text-destructive border-destructive/30',
-  info: 'bg-accent/15 text-accent border-accent/30',
-  muted: 'bg-emerald-500/15 text-emerald-400 border-emerald-500/30',
+  success: 'bg-primary-soft text-primary border-primary/30',
+  warning: 'bg-warning-soft text-warning border-warning/30',
+  danger: 'bg-destructive-soft text-destructive border-destructive/30',
+  info: 'bg-accent-soft text-accent border-accent/30',
+  muted: 'bg-muted text-muted-foreground border-border',
 }
 
 export function StatusBadge({ tone = 'muted', children, className }) {
   return (
     <span
       className={cn(
-        'inline-flex items-center gap-1.5 rounded border px-2 py-0.5 font-mono text-[10px] font-semibold uppercase tracking-wider',
+        'inline-flex items-center gap-1.5 rounded border px-2 py-0.5 font-mono text-[11px] font-semibold uppercase tracking-wider',
         toneClasses[tone],
         className,
       )}
@@ -183,7 +191,7 @@ export function StatusBadge({ tone = 'muted', children, className }) {
 export function Dot({ tone = 'muted', className }) {
   const map = {
     success: 'bg-primary',
-    warning: 'bg-warning',
+    warning: 'bg-chart-3',
     danger: 'bg-destructive',
     info: 'bg-accent',
     muted: 'bg-muted-foreground',

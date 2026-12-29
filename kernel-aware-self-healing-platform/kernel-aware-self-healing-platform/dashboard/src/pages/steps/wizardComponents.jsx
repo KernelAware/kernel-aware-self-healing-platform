@@ -20,7 +20,7 @@ export function Toggle({ checked, onChange }) {
       onClick={() => onChange(!checked)}
       className={cn(
         "relative inline-flex h-6 w-11 shrink-0 cursor-pointer items-center rounded-full transition-colors",
-        checked ? "bg-primary" : "bg-secondary"
+        checked ? "bg-primary" : "bg-muted-foreground/60"
       )}
     >
       <span
@@ -35,7 +35,7 @@ export function Toggle({ checked, onChange }) {
 
 export function TagPill({ label, onRemove }) {
   return (
-    <span className="inline-flex items-center gap-1.5 rounded-md border border-white/5 bg-[#162026] px-2 py-1 font-mono text-[12px] text-foreground">
+    <span className="inline-flex items-center gap-1.5 rounded-md border border-border bg-secondary px-2 py-1 font-mono text-[12px] text-foreground">
       {label}
 
       <button
@@ -57,7 +57,7 @@ export function Radio({ checked }) {
         "flex size-4 shrink-0 items-center justify-center rounded-full border-2",
         checked
           ? "border-primary"
-          : "border-muted-foreground/50"
+          : "border-input"
       )}
     >
       {checked && (
@@ -75,7 +75,7 @@ export function Checkbox({ checked, onClick }) {
         "flex size-4 shrink-0 cursor-pointer items-center justify-center rounded border transition-colors",
         checked
           ? "border-primary bg-primary"
-          : "border-border bg-card"
+          : "border-input bg-field"
       )}
     >
       {checked && (
@@ -96,7 +96,7 @@ export function SelectBox({
       <select
         value={value}
         onChange={(e) => onChange?.(e.target.value)}
-        className="w-full cursor-pointer appearance-none rounded-md border border-border bg-card px-3 py-2.5 pr-8 font-mono text-xs text-foreground focus:border-ring focus:outline-none"
+        className="w-full cursor-pointer appearance-none rounded-md border border-input bg-field px-3 py-2.5 pr-8 text-xs text-foreground focus:border-ring focus:outline-none"
       >
         {options.map((option) => {
           const item =
@@ -123,7 +123,7 @@ export function SelectBox({
 
 export function WizardProgress({ current }) {
   return (
-    <div className="relative mb-2 flex items-center justify-between overflow-x-auto px-6 pb-6 pt-2 [&::-webkit-scrollbar]:hidden [-ms-overflow-style:none] [scrollbar-width:none]">
+    <div className="relative mb-2 flex items-center justify-between overflow-x-auto px-6 pb-10 pt-2 [&::-webkit-scrollbar]:hidden [-ms-overflow-style:none] [scrollbar-width:none]">
       {STEP_DEFS.map((s, i) => {
         const done = s.num < current
         const active = s.num === current
@@ -133,12 +133,12 @@ export function WizardProgress({ current }) {
             <div className="relative z-10 flex shrink-0 flex-col items-center gap-2">
               <div
                 className={cn(
-                  "flex size-8 items-center justify-center rounded-full border text-xs font-bold transition-all",
+                  "flex size-8 items-center justify-center rounded-full border font-mono text-xs font-semibold transition-all",
                   active
                     ? "border-primary bg-primary text-primary-foreground shadow-glow-primary"
                     : done
                       ? "border-primary/50 bg-primary/10 text-primary"
-                      : "border-border bg-card text-muted-foreground"
+                      : "border-input bg-secondary text-muted-foreground"
                 )}
               >
                 {s.num}
@@ -146,9 +146,9 @@ export function WizardProgress({ current }) {
 
               <span
                 className={cn(
-                  "absolute -bottom-6 whitespace-nowrap font-mono text-[10px]",
+                  "absolute -bottom-6 whitespace-nowrap text-[11px]",
                   active
-                    ? "font-bold text-primary"
+                    ? "font-semibold text-primary"
                     : done
                       ? "text-foreground"
                       : "text-muted-foreground"
@@ -162,7 +162,7 @@ export function WizardProgress({ current }) {
               <div
                 className={cn(
                   "h-px min-w-[20px] flex-1 transition-colors",
-                  done ? "bg-primary/50" : "bg-border"
+                  done ? "bg-primary/50" : "bg-input/60"
                 )}
               />
             )}
@@ -184,7 +184,7 @@ export function StepNav({
       <button
         type="button"
         onClick={onBack}
-        className="inline-flex h-9 cursor-pointer items-center gap-2 rounded-md border border-border bg-card px-5 font-mono text-xs text-foreground transition-colors hover:bg-secondary"
+        className="inline-flex h-9 cursor-pointer items-center gap-2 rounded-md border border-border bg-card px-5 text-xs text-foreground transition-colors hover:bg-secondary"
       >
         <ArrowLeft className="size-3.5" />
         Back
@@ -195,7 +195,7 @@ export function StepNav({
       <button
         type="button"
         onClick={onNext}
-        className="inline-flex h-9 cursor-pointer items-center gap-2 rounded-md bg-primary px-5 font-mono text-xs font-bold text-primary-foreground shadow-glow-primary transition-colors hover:bg-primary/90"
+        className="inline-flex h-9 cursor-pointer items-center gap-2 rounded-md bg-brand px-5 text-xs font-semibold text-primary-foreground shadow-glow-primary transition-colors hover:brightness-110"
       >
         {nextLabel}
         <ArrowRight className="size-3.5" />

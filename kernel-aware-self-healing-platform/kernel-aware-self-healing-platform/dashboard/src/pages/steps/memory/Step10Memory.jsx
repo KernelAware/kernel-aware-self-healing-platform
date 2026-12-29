@@ -39,7 +39,7 @@ export default function Step10Memory({ form, setForm }) {
   return (
     <Panel className="p-6">
       <div className="mb-6">
-        <p className="font-mono text-[10px] uppercase tracking-widest text-primary font-bold">
+        <p className="font-mono text-xs uppercase tracking-widest text-primary font-bold">
           10. Verification & Recovery
         </p>
 
@@ -61,7 +61,7 @@ export default function Step10Memory({ form, setForm }) {
 
         {/* Recovery Condition */}
         <div>
-          <label className="block font-mono text-xs font-semibold text-foreground mb-2">
+          <label className="block text-xs font-semibold text-foreground mb-2">
             Recovery Condition
           </label>
 
@@ -95,7 +95,7 @@ export default function Step10Memory({ form, setForm }) {
                   threshold: e.target.value,
                 })
               }
-              className="w-20 rounded-md border border-border bg-card px-3 py-2.5 font-mono text-xs text-foreground text-center focus:border-ring focus:outline-none"
+              className="w-20 rounded-md border border-input bg-field px-3 py-2.5 font-mono text-xs text-foreground text-center focus:border-ring focus:outline-none"
             />
 
             <span className="font-mono text-xs text-muted-foreground">
@@ -106,7 +106,7 @@ export default function Step10Memory({ form, setForm }) {
 
         {/* Recovery Duration */}
         <div>
-          <label className="block font-mono text-xs font-semibold text-foreground mb-2">
+          <label className="block text-xs font-semibold text-foreground mb-2">
             Duration
           </label>
 
@@ -119,7 +119,7 @@ export default function Step10Memory({ form, setForm }) {
                   duration: e.target.value,
                 })
               }
-              className="w-20 rounded-md border border-border bg-card px-3 py-2.5 font-mono text-xs text-foreground text-center focus:border-ring focus:outline-none"
+              className="w-20 rounded-md border border-input bg-field px-3 py-2.5 font-mono text-xs text-foreground text-center focus:border-ring focus:outline-none"
             />
 
             <SelectBox
@@ -134,7 +134,7 @@ export default function Step10Memory({ form, setForm }) {
             />
           </div>
 
-          <p className="mt-1 font-mono text-[10px] text-muted-foreground">
+          <p className="mt-1 text-[11px] text-muted-foreground">
             Condition must be met for the duration before the incident is
             marked as recovered.
           </p>

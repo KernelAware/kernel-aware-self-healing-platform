@@ -59,3 +59,9 @@ Thumbs.db
 
 infrastructure/.postman/
 infrastructure/postman/
+
+# =========================================================
+# Runtime data
+# =========================================================
+
+monitoring-agent/data/

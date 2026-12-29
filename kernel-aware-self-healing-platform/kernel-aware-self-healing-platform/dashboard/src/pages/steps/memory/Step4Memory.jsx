@@ -44,7 +44,7 @@ export default function Step4Memory({ form, setForm }) {
   return (
     <Panel className="p-6">
       <div className="mb-6">
-        <p className="font-mono text-[10px] uppercase tracking-widest text-primary font-bold">4. Target & Metric</p>
+        <p className="font-mono text-xs uppercase tracking-widest text-primary font-bold">4. Target & Metric</p>
         <p className="text-xs text-muted-foreground mt-0.5">Select the memory metric and target for this rule.</p>
       </div>
       <div className="grid grid-cols-3 gap-5">
@@ -52,7 +52,7 @@ export default function Step4Memory({ form, setForm }) {
 
           {/* Category */}
           <div>
-            <label className="block font-mono text-[11px] text-foreground mb-1.5">Memory Category <span className="text-destructive">*</span></label>
+            <label className="block text-[11px] text-foreground mb-1.5">Memory Category <span className="text-destructive">*</span></label>
             <SelectBox
               value={category === "ram" ? "RAM" : "Swap"}
               options={["RAM", "Swap"]}
@@ -62,20 +62,20 @@ export default function Step4Memory({ form, setForm }) {
 
           {/* Metric */}
           <div>
-            <label className="block font-mono text-[11px] text-foreground mb-1.5">Metric <span className="text-destructive">*</span></label>
+            <label className="block text-[11px] text-foreground mb-1.5">Metric <span className="text-destructive">*</span></label>
             <SelectBox
               value={selectedKey}
               options={metricKeys}
               onChange={handleMetric}
             />
-            <p className="mt-1 font-mono text-[10px] text-muted-foreground">
+            <p className="mt-1 text-[11px] text-muted-foreground">
               Prometheus: <span className="text-primary">{selectedKey}</span>
             </p>
           </div>
 
           {/* Target Type */}
           <div>
-            <label className="block font-mono text-[11px] text-foreground mb-1.5">Target Type <span className="text-destructive">*</span></label>
+            <label className="block text-[11px] text-foreground mb-1.5">Target Type <span className="text-destructive">*</span></label>
             <SelectBox
               value={form.targetType || "Host"}
               options={["Host", "Container", "Cluster"]}
@@ -85,7 +85,7 @@ export default function Step4Memory({ form, setForm }) {
 
           {/* Host */}
           <div>
-            <label className="block font-mono text-[11px] text-foreground mb-1.5">Target <span className="text-destructive">*</span></label>
+            <label className="block text-[11px] text-foreground mb-1.5">Target <span className="text-destructive">*</span></label>
             <SelectBox
               value={form.host || ""}
               options={["web-01.prod.local", "web-02.prod.local", "app-01.prod.local", "db-01.prod.local"]}
@@ -95,40 +95,40 @@ export default function Step4Memory({ form, setForm }) {
 
           {/* Aggregation */}
           <div>
-            <label className="block font-mono text-[11px] text-foreground mb-1.5">Aggregation <span className="text-destructive">*</span></label>
+            <label className="block text-[11px] text-foreground mb-1.5">Aggregation <span className="text-destructive">*</span></label>
             <SelectBox
               value={form.aggregation || "Latest"}
               options={["Latest","Average (Avg)", "Maximum (Max)", "Minimum (Min)"]}
               onChange={v => setForm(f => ({ ...f, aggregation: v }))}
             />
-            <p className="mt-1 font-mono text-[10px] text-muted-foreground">How values are aggregated for evaluation.</p>
+            <p className="mt-1 text-[11px] text-muted-foreground">How values are aggregated for evaluation.</p>
           </div>
         </div>
 
         {/* Info Panel */}
         <div className="col-span-1">
           <div className="rounded-md border border-primary/20 bg-primary/5 p-4 h-full space-y-3">
-            <p className="font-mono text-[10px] font-bold uppercase tracking-wider text-primary">
+            <p className="font-mono text-[11px] font-bold uppercase tracking-wider text-primary">
               About {info.label}
             </p>
-            <p className="font-mono text-[11px] text-muted-foreground leading-relaxed">
+            <p className="text-[11px] text-muted-foreground leading-relaxed">
               {info.desc}
             </p>
             <div className="border-t border-primary/10 pt-3 space-y-2.5">
               <div>
-                <p className="font-mono text-[10px] text-primary font-bold uppercase tracking-wider mb-0.5">Prometheus Metric</p>
-                <p className="font-mono text-[10px] text-muted-foreground break-all">{selectedKey}</p>
+                <p className="font-mono text-[11px] text-primary font-bold uppercase tracking-wider mb-0.5">Prometheus Metric</p>
+                <p className="font-mono text-[11px] text-muted-foreground break-all">{selectedKey}</p>
               </div>
               <div>
-                <p className="font-mono text-[10px] text-primary font-bold uppercase tracking-wider mb-0.5">Formula</p>
+                <p className="font-mono text-[11px] text-primary font-bold uppercase tracking-wider mb-0.5">Formula</p>
                 <p className="font-mono text-[11px] text-muted-foreground">{info.formula}</p>
               </div>
               <div>
-                <p className="font-mono text-[10px] text-primary font-bold uppercase tracking-wider mb-0.5">Unit</p>
+                <p className="font-mono text-[11px] text-primary font-bold uppercase tracking-wider mb-0.5">Unit</p>
                 <p className="font-mono text-[11px] text-muted-foreground">{info.unit}</p>
               </div>
               <div>
-                <p className="font-mono text-[10px] text-primary font-bold uppercase tracking-wider mb-0.5">Category</p>
+                <p className="font-mono text-[11px] text-primary font-bold uppercase tracking-wider mb-0.5">Category</p>
                 <span className={`inline-block rounded px-1.5 py-0.5 font-mono text-[10px] border ${
                   category === "ram"
                     ? "bg-primary/10 border-primary/20 text-primary"

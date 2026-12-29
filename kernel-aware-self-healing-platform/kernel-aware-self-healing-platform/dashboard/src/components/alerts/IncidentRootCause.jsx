@@ -71,7 +71,7 @@ export default function IncidentRootCause({ timeline }) {
                 </span>
 
 
-                <span className="font-mono text-[10px] uppercase tracking-wider text-muted-foreground">
+                <span className="font-mono text-[11px] uppercase tracking-wider text-muted-foreground">
                   {t.label}
                 </span>
 
@@ -97,7 +97,7 @@ export default function IncidentRootCause({ timeline }) {
         </ol>
 
         {events.length === 0 && (
-          <p className="py-4 text-center font-mono text-xs text-muted-foreground">
+          <p className="py-4 text-center text-xs text-muted-foreground">
             No incident events have been recorded yet.
           </p>
         )}

@@ -1,4 +1,5 @@
 import React from 'react'
+import GrafanaFrame from '@/components/grafana/GrafanaFrame'
 import { HardDrive } from 'lucide-react'
 import { Panel, PanelHeader } from '@/components/kit'
 
@@ -14,7 +15,7 @@ export default function DiskIOPS() {
 
         {/* Read / Write IOPS */}
         <div className="overflow-hidden rounded-lg border border-border/60 bg-background shadow-sm">
-          <iframe
+          <GrafanaFrame
             src="http://localhost:3000/d-solo/adqmnxx/disk-metrics?orgId=1&from=now-30m&to=now&timezone=browser&refresh=5s&panelId=panel-6"
             width="450"
             height="400"
@@ -29,7 +30,7 @@ export default function DiskIOPS() {
 
           {/* Total IOPS */}
           <div className="overflow-hidden rounded-lg border border-border/60 bg-background shadow-sm">
-            <iframe
+            <GrafanaFrame
               src="http://localhost:3000/d-solo/adqmnxx/disk-metrics?orgId=1&from=now-30m&to=now&timezone=browser&refresh=5s&panelId=panel-7"
               width="450"
               height="220"
@@ -41,7 +42,7 @@ export default function DiskIOPS() {
 
           {/* Per Disk Total IOPS */}
           <div className="overflow-hidden rounded-lg border border-border/60 bg-background shadow-sm">
-            <iframe
+            <GrafanaFrame
               src="http://localhost:3000/d-solo/adqmnxx/disk-metrics?orgId=1&from=now-30m&to=now&timezone=browser&refresh=5s&panelId=panel-14"
               width="450"
               height="220"

@@ -103,29 +103,29 @@ export default function Step5Disk({ form, setForm }) {
 
   return (
     <Panel className="p-6">
-      <div className="mb-6"><p className="font-mono text-[10px] uppercase tracking-widest text-primary font-bold">5. DISK CONDITIONS (WHEN)</p><p className="text-xs text-muted-foreground mt-0.5">Define when this disk rule should trigger.</p></div>
+      <div className="mb-6"><p className="font-mono text-xs uppercase tracking-widest text-primary font-bold">5. DISK CONDITIONS (WHEN)</p><p className="text-xs text-muted-foreground mt-0.5">Define when this disk rule should trigger.</p></div>
       <div className="space-y-5">
         <div className="grid grid-cols-3 gap-3">
-          <div className="rounded-md border border-border bg-card px-3 py-2.5">
-            <p className="font-mono text-[10px] uppercase tracking-wide text-muted-foreground">Selected Disk Metric</p>
-            {metric ? <><p className="mt-1 font-mono text-xs font-semibold text-foreground">{metric.title}</p><p className="mt-0.5 font-mono text-[10px] text-muted-foreground">{metric.id}</p></> : <p role="alert" className="mt-1 font-mono text-xs text-destructive">No Disk metric is selected in Step 4.</p>}
+          <div className="rounded-md border border-input bg-field px-3 py-2.5">
+            <p className="font-mono text-xs uppercase tracking-wide text-muted-foreground">Selected Disk Metric</p>
+            {metric ? <><p className="mt-1 text-xs font-semibold text-foreground">{metric.title}</p><p className="font-mono mt-0.5 text-xs text-muted-foreground">{metric.id}</p></> : <p role="alert" className="mt-1 font-mono text-xs text-destructive">No Disk metric is selected in Step 4.</p>}
           </div>
           <SelectBox value={operator} options={OPERATORS} onChange={v => updateCondition("operator", v)} />
-          <div className="flex items-center gap-2"><input type="number" value={form.condThreshold || condition?.threshold || "90"} onChange={e => updateCondition("threshold", e.target.value)} className="w-full rounded-md border border-border bg-card px-3 py-2.5 font-mono text-xs text-foreground focus:border-ring focus:outline-none" placeholder="Threshold" /><span className="font-mono text-xs text-muted-foreground">{metric?.unit || "—"}</span></div>
+          <div className="flex items-center gap-2"><input type="number" value={form.condThreshold || condition?.threshold || "90"} onChange={e => updateCondition("threshold", e.target.value)} className="w-full rounded-md border border-input bg-field px-3 py-2.5 font-mono text-xs text-foreground focus:border-ring focus:outline-none" placeholder="Threshold" /><span className="font-mono text-xs text-muted-foreground">{metric?.unit || "—"}</span></div>
         </div>
 
         <div>
-          <label className="block font-mono text-[11px] text-foreground mb-1.5">Duration (How long it must persist)</label>
+          <label className="block text-[11px] text-foreground mb-1.5">Duration (How long it must persist)</label>
           <div className="flex items-center gap-2 flex-wrap">
-            <input type="number" value={duration} onChange={e => updateCondition("duration", e.target.value)} className="w-16 rounded-md border border-border bg-card px-3 py-2.5 font-mono text-xs text-foreground text-center focus:border-ring focus:outline-none" />
+            <input type="number" value={duration} onChange={e => updateCondition("duration", e.target.value)} className="w-16 rounded-md border border-input bg-field px-3 py-2.5 font-mono text-xs text-foreground text-center focus:border-ring focus:outline-none" />
             <SelectBox value={form.condDurationUnit || "Minutes"} options={["Seconds","Minutes","Hours"]} onChange={v => updateCondition("durationUnit", v)} className="w-28" />
-            <span className="font-mono text-[11px] text-foreground">Evaluation Frequency <span className="text-primary">*</span></span>
+            <span className="text-[11px] text-foreground">Evaluation Frequency <span className="text-primary">*</span></span>
             <SelectBox value={form.condInterval || "Every 30 seconds"} options={["Every 30 seconds","Every 1 minute","Every 5 minutes"]} onChange={v => updateDisk(setForm, { condInterval: v })} className="w-40" />
           </div>
         </div>
 
         <div className="rounded-md border border-primary/20 bg-primary/5 p-3">
-          <p className="font-mono text-[10px] uppercase tracking-wider text-primary mb-1 font-bold">Condition Preview</p>
+          <p className="font-mono text-xs uppercase tracking-wider text-primary mb-1 font-bold">Condition Preview</p>
           <p className="font-mono text-xs text-foreground">
             {target ? `${target}: ` : ""}{metric?.title || "No Disk metric selected"} {operator} {form.condThreshold || "—"}{metric?.unit || ""} for {duration || "—"} {(form.condDurationUnit || "Minutes").toLowerCase()}
           </p>

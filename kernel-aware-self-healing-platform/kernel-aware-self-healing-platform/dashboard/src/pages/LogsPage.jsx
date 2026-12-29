@@ -74,7 +74,7 @@ export default function LogsPage() {
         </div>
       </div>
 
-      <h2 className="mt-6 mb-3 text-lg font-semibold text-white">
+      <h2 className="mt-6 mb-3 text-lg font-semibold text-foreground">
         Kernel & System Logs
       </h2>
 
@@ -105,7 +105,7 @@ export default function LogsPage() {
         </div>
       </div>
 
-      <h2 className="mt-6 mb-3 text-lg font-semibold text-white">
+      <h2 className="mt-6 mb-3 text-lg font-semibold text-foreground">
         Authentication & Security Logs
       </h2>
 
@@ -145,7 +145,7 @@ export default function LogsPage() {
         </div>
       </div>
 
-      <h2 className="mt-6 mb-3 text-lg font-semibold text-white">
+      <h2 className="mt-6 mb-3 text-lg font-semibold text-foreground">
         Services Logs
       </h2>
 
@@ -179,7 +179,7 @@ export default function LogsPage() {
         </div>
       </div>
 
-      <h2 className="mt-6 mb-3 text-lg font-semibold text-white">
+      <h2 className="mt-6 mb-3 text-lg font-semibold text-foreground">
         Users & Sessions Logs
       </h2>
 
@@ -212,7 +212,7 @@ export default function LogsPage() {
         </div>
       </div>
 
-      <h2 className="mt-6 mb-3 text-lg font-semibold text-white">
+      <h2 className="mt-6 mb-3 text-lg font-semibold text-foreground">
         Log Files / Storage Health
       </h2>
 
@@ -233,7 +233,7 @@ export default function LogsPage() {
         </div>
       </div>
 
-      <h2 className="mt-6 mb-3 text-lg font-semibold text-white">
+      <h2 className="mt-6 mb-3 text-lg font-semibold text-foreground">
         Live Log Explorer
       </h2>
 

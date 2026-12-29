@@ -51,7 +51,7 @@ export default function RegisterPage() {
           <span className="mb-2 block font-mono text-[11px] uppercase tracking-wider text-muted-foreground">Operator name</span>
           <span className="relative block">
             <UserRound className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
-            <input name="operator_name" type="text" autoComplete="name" placeholder="Alex Morgan" className="h-11 w-full rounded-md border border-input bg-background/60 pl-10 pr-3 text-sm text-foreground placeholder:text-muted-foreground outline-none transition-colors focus:border-ring focus:ring-1 focus:ring-ring" required />
+            <input name="operator_name" type="text" autoComplete="name" placeholder="Alex Morgan" className="h-11 w-full rounded-md border border-input bg-field/60 pl-10 pr-3 text-sm text-foreground placeholder:text-muted-foreground outline-none transition-colors focus:border-ring focus:ring-1 focus:ring-ring" required />
           </span>
         </label>
 
@@ -59,7 +59,7 @@ export default function RegisterPage() {
           <span className="mb-2 block font-mono text-[11px] uppercase tracking-wider text-muted-foreground">Work email</span>
           <span className="relative block">
             <Mail className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
-            <input name="email" type="email" autoComplete="email" placeholder="operator@company.com" className="h-11 w-full rounded-md border border-input bg-background/60 pl-10 pr-3 text-sm text-foreground placeholder:text-muted-foreground outline-none transition-colors focus:border-ring focus:ring-1 focus:ring-ring" required />
+            <input name="email" type="email" autoComplete="email" placeholder="operator@company.com" className="h-11 w-full rounded-md border border-input bg-field/60 pl-10 pr-3 text-sm text-foreground placeholder:text-muted-foreground outline-none transition-colors focus:border-ring focus:ring-1 focus:ring-ring" required />
           </span>
         </label>
 
@@ -68,12 +68,12 @@ export default function RegisterPage() {
             <span className="mb-2 block font-mono text-[11px] uppercase tracking-wider text-muted-foreground">Access key</span>
             <span className="relative block">
               <KeyRound className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
-              <input name="operator_key" type="password" autoComplete="new-password" placeholder="••••••••" className="h-11 w-full rounded-md border border-input bg-background/60 pl-10 pr-3 text-sm text-foreground placeholder:text-muted-foreground outline-none transition-colors focus:border-ring focus:ring-1 focus:ring-ring" required minLength={8} />
+              <input name="operator_key" type="password" autoComplete="new-password" placeholder="••••••••" className="h-11 w-full rounded-md border border-input bg-field/60 pl-10 pr-3 text-sm text-foreground placeholder:text-muted-foreground outline-none transition-colors focus:border-ring focus:ring-1 focus:ring-ring" required minLength={8} />
             </span>
           </label>
           <label className="block">
             <span className="mb-2 block font-mono text-[11px] uppercase tracking-wider text-muted-foreground">Confirm key</span>
-            <input name="confirm_key" type="password" autoComplete="new-password" placeholder="••••••••" className="h-11 w-full rounded-md border border-input bg-background/60 px-3 text-sm text-foreground placeholder:text-muted-foreground outline-none transition-colors focus:border-ring focus:ring-1 focus:ring-ring" required minLength={8} />
+            <input name="confirm_key" type="password" autoComplete="new-password" placeholder="••••••••" className="h-11 w-full rounded-md border border-input bg-field/60 px-3 text-sm text-foreground placeholder:text-muted-foreground outline-none transition-colors focus:border-ring focus:ring-1 focus:ring-ring" required minLength={8} />
           </label>
         </div>
 
@@ -83,7 +83,7 @@ export default function RegisterPage() {
         </label>
 
         {error && <p role="alert" className="rounded-md border border-destructive/30 bg-destructive/10 px-3 py-2 font-mono text-xs text-destructive">{error}</p>}
-        <button type="submit" disabled={submitting} className="flex h-11 w-full items-center justify-center gap-2 rounded-md bg-primary px-4 font-mono text-xs font-semibold uppercase tracking-wider text-primary-foreground transition-all hover:bg-primary/90 hover:shadow-glow-primary disabled:cursor-not-allowed disabled:opacity-60">
+        <button type="submit" disabled={submitting} className="flex h-11 w-full items-center justify-center gap-2 rounded-md bg-brand px-4 text-xs font-semibold uppercase tracking-wider text-primary-foreground transition-all hover:brightness-110 hover:shadow-glow-primary disabled:cursor-not-allowed disabled:opacity-60">
           {submitting ? 'Creating account...' : 'Create operator profile'} <ArrowRight className="size-4" />
         </button>
       </form>

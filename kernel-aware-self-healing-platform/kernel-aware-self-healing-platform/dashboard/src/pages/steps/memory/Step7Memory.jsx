@@ -35,7 +35,7 @@ export default function Step7Memory({ form, setForm }) {
   return (
     <Panel className="p-6">
       <div className="mb-5">
-        <p className="font-mono text-[10px] uppercase tracking-widest text-primary font-bold">
+        <p className="font-mono text-xs uppercase tracking-widest text-primary font-bold">
           7. Actions (What to Do)
         </p>
         <p className="text-xs text-muted-foreground mt-0.5">
@@ -69,14 +69,14 @@ export default function Step7Memory({ form, setForm }) {
                   a.bg
                 )}
               >
-                <Icon className="size-4 text-white" />
+                <Icon className="size-4" />
               </div>
 
               <div className="flex-1 min-w-0">
-                <p className="font-mono text-xs font-semibold text-foreground leading-tight">
+                <p className="text-xs font-semibold text-foreground leading-tight">
                   {a.title}
                 </p>
-                <p className="font-mono text-[10px] text-muted-foreground leading-tight mt-0.5">
+                <p className="text-[11px] text-muted-foreground leading-tight mt-0.5">
                   {a.desc}
                 </p>
               </div>

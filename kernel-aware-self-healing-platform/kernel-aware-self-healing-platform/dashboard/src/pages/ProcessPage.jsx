@@ -1,6 +1,6 @@
 import React from 'react'
 import { ListFilter, Zap } from 'lucide-react'
-import { PageHeader, ActionButton, Panel, ProgressBar, CircularGauge } from '@/components/kit'
+import { PageHeader, ActionButton, Panel, PanelHeader } from '@/components/kit'
 import ServicesTable from '@/components/process/ServicesTable'
 import ProcessesTable from '../components/process/ProcessesTable'
 import T0talProcesses from "../components/process/totalProcesses.jsx";
@@ -23,42 +23,22 @@ export default function ProcessPage() {
       />
 
       <div className="space-y-4">
-       <div
-          className="grid grid-cols-1 gap-4 lg:grid-cols-3"
-          style={{
-            display: "flex",
-            flexDirection: "row",
-          }}
-        >
-          <div className="flex flex-col gap-4" style={{
-            display: "flex",
-            flexDirection: "row",
-            justifyContent: "space-between",
-            alignItems: "center",
-            width: "100%",
-          }}>
-            <Panel className="p-4" style={{display:"flex" ,flexDirection: "column"}}>
-              <div>
-                <p className="font-mono text-[11px] uppercase tracking-widest text-muted-foreground">Processes Info Summery</p>
-              </div>
-              <div style={{display:"flex" , flexDirection: "row ",justifyContent: "space-between",gap:"3px",
-            width: "100%",}}>
-                  <div style={{flex:1}}><T0talProcesses/></div>
-                  <div style={{flex:2}}><ProcessesStatus/></div>
-              </div>
-            </Panel>
+        <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
+          <Panel>
+            <PanelHeader title="Processes Summary" />
+            <div className="grid grid-cols-3 gap-2 p-4 pt-0">
+              <div><T0talProcesses /></div>
+              <div className="col-span-2"><ProcessesStatus /></div>
+            </div>
+          </Panel>
 
-            <Panel className="p-4" style={{display:"flex" ,flexDirection: "column"}}>
-              <div>
-                <p className="font-mono text-[11px] uppercase tracking-widest text-muted-foreground">Processes Info Summery</p>
-              </div>
-              <div style={{display:"flex" , flexDirection: "row ",justifyContent: "space-between",gap:"3px",
-            width: "100%",}}>
-                  <div style={{flex:1}}><Total_servieses/></div>
-                  <div style={{flex:2}}><ServiceStatus/></div>
-              </div>
-            </Panel>
-          </div>
+          <Panel>
+            <PanelHeader title="Services Summary" />
+            <div className="grid grid-cols-3 gap-2 p-4 pt-0">
+              <div><Total_servieses /></div>
+              <div className="col-span-2"><ServiceStatus /></div>
+            </div>
+          </Panel>
         </div>
         <ProcessesTable />
         <ServicesTable/>

@@ -11,7 +11,6 @@ import requests
 from incident_management.alert_service import publish_incident
 from load_data.redis_connection.redis_connection import redis_client
 from lifecycle import ANALYTICS_GENERATION
-from load_data.ebpf_events import retrieve_relevant_events
 
 logger = logging.getLogger(__name__)
 DECISION_ENGINE_URL = os.environ.get("DECISION_ENGINE_URL", "http://localhost:8002").rstrip("/")
@@ -101,13 +100,10 @@ def _event(incident: dict, status: str, label: str, tone: str) -> dict:
 
 def _publishable_incident(incident: dict) -> dict:
     """Keep retry bookkeeping in Redis without exposing it in API payloads."""
-    payload = {
+    return {
         key: value for key, value in incident.items()
         if not key.startswith("_")
     }
-    if "ebpf_events" not in payload:
-        payload["ebpf_events"] = retrieve_relevant_events(payload)
-    return payload
 
 
 def _decision_payload(incident: dict) -> dict:

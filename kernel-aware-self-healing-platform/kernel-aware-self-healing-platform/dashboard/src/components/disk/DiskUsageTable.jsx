@@ -1,4 +1,5 @@
 import React from 'react'
+import GrafanaFrame from '@/components/grafana/GrafanaFrame'
 import { Database, FolderOpen, Users, FileText } from 'lucide-react'
 import { Panel, PanelHeader, StatusBadge, ProgressBar } from '@/components/kit'
 
@@ -15,8 +16,8 @@ export default function DiskUsageTable() {
       <PanelHeader title="File System Mounts & Partitions" icon={Database}/>
       <div className="p-2 space-y-10">
         <div className="overflow-hidden rounded-lg border border-border/60 bg-background shadow-sm">
-          <iframe
-            src="http://localhost:3000/d-solo/adqmnxx/disk-metrics?orgId=1&from=now-30m&to=now&timezone=browser&refresh=5s&showCategory=Panel%20options&panelId=panel-16" width="450" height="300" frameborder="0"
+          <GrafanaFrame
+            src="http://localhost:3000/d-solo/adqmnxx/disk-metrics?orgId=1&from=now-30m&to=now&timezone=browser&refresh=5s&showCategory=Panel%20options&panelId=panel-16" width="450" height="300" frameBorder="0"
             className="w-full max-w-full"
             title="Disk Metrics"
           />
@@ -24,8 +25,8 @@ export default function DiskUsageTable() {
 
 
         <div className="mt-2 overflow-hidden rounded-lg border border-border/60 bg-background shadow-sm">
-          <iframe
-            src="http://localhost:3000/d-solo/adqmnxx/disk-metrics?orgId=1&from=now-30m&to=now&timezone=browser&refresh=5s&showCategory=Panel%20options&panelId=panel-15" width="450" height="1060" frameborder="0"
+          <GrafanaFrame
+            src="http://localhost:3000/d-solo/adqmnxx/disk-metrics?orgId=1&from=now-30m&to=now&timezone=browser&refresh=5s&showCategory=Panel%20options&panelId=panel-15" width="450" height="1060" frameBorder="0"
             className="w-full max-w-full"
             title="Disk Metrics Panel 2"
           />

@@ -35,12 +35,11 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from system_config import SYSTEM_ID
 from collectors.ebpf import EBPFManager
 from sender.backend_sender.send_ebpf_events import EBPFEventSender
+from sender.kafka_ebpf_sender import KafkaEBPFEventSender
 import os
 
 
-EBPF_QUEUE_CAPACITY = int(
-    os.getenv("EBPF_QUEUE_CAPACITY", "10000")
-)
+EBPF_QUEUE_CAPACITY = int(os.getenv("EBPF_QUEUE_CAPACITY", "10000"))
 
 EBPF_BATCH_SIZE = int(
     os.getenv("EBPF_BATCH_SIZE", "100")
@@ -52,15 +51,23 @@ EBPF_BATCH_INTERVAL_SECONDS = float(
 
 app = FastAPI()
 logger = logging.getLogger(__name__)
-ebpf_sender = EBPFEventSender(
-    os.environ.get(
-        "KAISP_BACKEND_URL",
-        "http://localhost:8000"
-    ),
-    max_queue_size=EBPF_QUEUE_CAPACITY,
-    batch_size=EBPF_BATCH_SIZE,
-    flush_seconds=EBPF_BATCH_INTERVAL_SECONDS,
-)
+EBPF_EVENT_TRANSPORT = os.getenv("EBPF_EVENT_TRANSPORT", "kafka").lower()
+
+if EBPF_EVENT_TRANSPORT == "kafka":
+    ebpf_sender = KafkaEBPFEventSender(
+        max_queue_size=EBPF_QUEUE_CAPACITY,
+    )
+elif EBPF_EVENT_TRANSPORT == "http":
+    # Kept as an explicit migration fallback. It is never started together
+    # with Kafka, so eBPF events cannot be duplicated across both paths.
+    ebpf_sender = EBPFEventSender(
+        os.environ.get("KAISP_BACKEND_URL", "http://localhost:8000"),
+        max_queue_size=EBPF_QUEUE_CAPACITY,
+        batch_size=EBPF_BATCH_SIZE,
+        flush_seconds=EBPF_BATCH_INTERVAL_SECONDS,
+    )
+else:
+    raise RuntimeError("EBPF_EVENT_TRANSPORT must be 'kafka' or 'http'")
 ebpf_stop = threading.Event()
 
 

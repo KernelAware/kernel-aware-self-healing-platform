@@ -139,12 +139,12 @@ export default function ForgotKeyPage() {
             <span className="mb-2 block font-mono text-[11px] uppercase tracking-wider text-muted-foreground">Operator email</span>
             <span className="relative block">
               <Mail className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
-              <input name="email" type="email" value={email} onChange={(event) => setEmail(event.target.value)} autoComplete="email" placeholder="operator@company.com" className="h-11 w-full rounded-md border border-input bg-background/60 pl-10 pr-3 text-sm text-foreground placeholder:text-muted-foreground outline-none transition-colors focus:border-ring focus:ring-1 focus:ring-ring" required />
+              <input name="email" type="email" value={email} onChange={(event) => setEmail(event.target.value)} autoComplete="email" placeholder="operator@company.com" className="h-11 w-full rounded-md border border-input bg-field/60 pl-10 pr-3 text-sm text-foreground placeholder:text-muted-foreground outline-none transition-colors focus:border-ring focus:ring-1 focus:ring-ring" required />
             </span>
           </label>
 
           {error && <p role="alert" className="rounded-md border border-destructive/30 bg-destructive/10 px-3 py-2 font-mono text-xs text-destructive">{error}</p>}
-          <button type="submit" disabled={submitting} className="flex h-11 w-full items-center justify-center gap-2 rounded-md bg-primary px-4 font-mono text-xs font-semibold uppercase tracking-wider text-primary-foreground transition-all hover:bg-primary/90 hover:shadow-glow-primary disabled:cursor-not-allowed disabled:opacity-60">
+          <button type="submit" disabled={submitting} className="flex h-11 w-full items-center justify-center gap-2 rounded-md bg-brand px-4 text-xs font-semibold uppercase tracking-wider text-primary-foreground transition-all hover:brightness-110 hover:shadow-glow-primary disabled:cursor-not-allowed disabled:opacity-60">
             {submitting ? 'Sending code...' : 'Send one-time code'} <ArrowRight className="size-4" />
           </button>
 
@@ -160,20 +160,20 @@ export default function ForgotKeyPage() {
             <span className="mb-2 block font-mono text-[11px] uppercase tracking-wider text-muted-foreground">One-time verification code</span>
             <span className="relative block">
               <Hash className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
-              <input name="code" type="text" value={code} onChange={(event) => setCode(event.target.value.replace(/\D/g, '').slice(0, 6))} autoComplete="one-time-code" inputMode="numeric" placeholder="000000" className="h-11 w-full rounded-md border border-input bg-background/60 pl-10 pr-3 font-mono text-sm tracking-[0.35em] text-foreground placeholder:text-muted-foreground outline-none transition-colors focus:border-ring focus:ring-1 focus:ring-ring" required pattern="[0-9]{6}" />
+              <input name="code" type="text" value={code} onChange={(event) => setCode(event.target.value.replace(/\D/g, '').slice(0, 6))} autoComplete="one-time-code" inputMode="numeric" placeholder="000000" className="h-11 w-full rounded-md border border-input bg-field/60 pl-10 pr-3 font-mono text-sm tracking-[0.35em] text-foreground placeholder:text-muted-foreground outline-none transition-colors focus:border-ring focus:ring-1 focus:ring-ring" required pattern="[0-9]{6}" />
             </span>
           </label>
 
           {error && <p role="alert" className="rounded-md border border-destructive/30 bg-destructive/10 px-3 py-2 font-mono text-xs text-destructive">{error}</p>}
-          <button type="submit" disabled={submitting} className="flex h-11 w-full items-center justify-center gap-2 rounded-md bg-primary px-4 font-mono text-xs font-semibold uppercase tracking-wider text-primary-foreground transition-all hover:bg-primary/90 hover:shadow-glow-primary disabled:cursor-not-allowed disabled:opacity-60">
+          <button type="submit" disabled={submitting} className="flex h-11 w-full items-center justify-center gap-2 rounded-md bg-brand px-4 text-xs font-semibold uppercase tracking-wider text-primary-foreground transition-all hover:brightness-110 hover:shadow-glow-primary disabled:cursor-not-allowed disabled:opacity-60">
             {submitting ? 'Verifying code...' : 'Confirm code'} <CheckCircle2 className="size-4" />
           </button>
 
           <div className="flex items-center justify-between gap-4">
-            <button type="button" onClick={() => setStep(1)} className="flex items-center gap-2 font-mono text-xs text-muted-foreground transition-colors hover:text-foreground">
+            <button type="button" onClick={() => setStep(1)} className="flex items-center gap-2 text-xs text-muted-foreground transition-colors hover:text-foreground">
               <ArrowLeft className="size-3.5" /> Change email
             </button>
-            <button type="button" disabled={submitting} onClick={handleResend} className="flex items-center gap-2 font-mono text-xs text-primary transition-colors hover:text-accent disabled:cursor-not-allowed disabled:opacity-60">
+            <button type="button" disabled={submitting} onClick={handleResend} className="flex items-center gap-2 text-xs text-primary transition-colors hover:text-accent disabled:cursor-not-allowed disabled:opacity-60">
               <RefreshCw className="size-3.5" /> {resent ? 'Request received' : 'Resend code'}
             </button>
           </div>
@@ -208,7 +208,7 @@ export default function ForgotKeyPage() {
                   autoComplete="new-password"
                   placeholder="••••••••"
                   minLength={8}
-                  className="h-11 w-full rounded-md border border-input bg-background/60 pl-10 pr-3 text-sm text-foreground placeholder:text-muted-foreground outline-none transition-colors focus:border-ring focus:ring-1 focus:ring-ring"
+                  className="h-11 w-full rounded-md border border-input bg-field/60 pl-10 pr-3 text-sm text-foreground placeholder:text-muted-foreground outline-none transition-colors focus:border-ring focus:ring-1 focus:ring-ring"
                   required
                 />
               </span>
@@ -226,7 +226,7 @@ export default function ForgotKeyPage() {
                   autoComplete="new-password"
                   placeholder="••••••••"
                   minLength={8}
-                  className="h-11 w-full rounded-md border border-input bg-background/60 pl-10 pr-3 text-sm text-foreground placeholder:text-muted-foreground outline-none transition-colors focus:border-ring focus:ring-1 focus:ring-ring"
+                  className="h-11 w-full rounded-md border border-input bg-field/60 pl-10 pr-3 text-sm text-foreground placeholder:text-muted-foreground outline-none transition-colors focus:border-ring focus:ring-1 focus:ring-ring"
                   required
                 />
               </span>
@@ -234,7 +234,7 @@ export default function ForgotKeyPage() {
 
             {error && <p role="alert" className="rounded-md border border-destructive/30 bg-destructive/10 px-3 py-2 font-mono text-xs text-destructive">{error}</p>}
 
-            <button type="submit" disabled={submitting} className="flex h-11 w-full items-center justify-center gap-2 rounded-md bg-primary px-4 font-mono text-xs font-semibold uppercase tracking-wider text-primary-foreground transition-all hover:bg-primary/90 hover:shadow-glow-primary disabled:cursor-not-allowed disabled:opacity-60">
+            <button type="submit" disabled={submitting} className="flex h-11 w-full items-center justify-center gap-2 rounded-md bg-brand px-4 text-xs font-semibold uppercase tracking-wider text-primary-foreground transition-all hover:brightness-110 hover:shadow-glow-primary disabled:cursor-not-allowed disabled:opacity-60">
               {submitting ? 'Updating password...' : 'Update password'} <CheckCircle2 className="size-4" />
             </button>
 

@@ -18,8 +18,8 @@ const CATEGORIES = {
         labels: [],
       },
     },
-    color: "text-orange-400",
-    bg: "bg-orange-400/10 border-orange-400/20",
+    color: "text-orange-700 dark:text-orange-300",
+    bg: "bg-orange-500/10 border-orange-600/25",
   },
 
   "Cooling": {
@@ -31,8 +31,8 @@ const CATEGORIES = {
         labels: ["fan"],
       },
     },
-    color: "text-blue-400",
-    bg: "bg-blue-400/10 border-blue-400/20",
+    color: "text-blue-700 dark:text-blue-300",
+    bg: "bg-blue-500/10 border-blue-600/25",
   },
 
   "Disk Hardware Health": {
@@ -50,8 +50,8 @@ const CATEGORIES = {
         labels: ["device"],
       },
     },
-    color: "text-yellow-400",
-    bg: "bg-yellow-400/10 border-yellow-400/20",
+    color: "text-yellow-700 dark:text-yellow-300",
+    bg: "bg-yellow-500/10 border-yellow-600/25",
   },
 }
 
@@ -137,7 +137,7 @@ export default function Step4Hardware({ form, setForm }) {
   return (
     <Panel className="p-6">
       <div className="mb-6">
-        <p className="font-mono text-[10px] uppercase tracking-widest text-primary font-bold">4. Target & Metric</p>
+        <p className="font-mono text-xs uppercase tracking-widest text-primary font-bold">4. Target & Metric</p>
         <p className="text-xs text-muted-foreground mt-0.5">Select the hardware metric and target for this rule.</p>
       </div>
       <div className="grid grid-cols-3 gap-5">
@@ -145,15 +145,15 @@ export default function Step4Hardware({ form, setForm }) {
 
           {/* Category */}
           <div>
-            <label className="block font-mono text-[11px] text-foreground mb-1.5">Hardware Category <span className="text-destructive">*</span></label>
+            <label className="block text-[11px] text-foreground mb-1.5">Hardware Category <span className="text-destructive">*</span></label>
             <SelectBox value={category} options={Object.keys(CATEGORIES)} onChange={handleCategory} />
           </div>
 
           {/* Metric */}
           <div>
-            <label className="block font-mono text-[11px] text-foreground mb-1.5">Metric <span className="text-destructive">*</span></label>
+            <label className="block text-[11px] text-foreground mb-1.5">Metric <span className="text-destructive">*</span></label>
             <SelectBox value={selectedKey} options={metricKeys} onChange={handleMetric} />
-            <p className="mt-1 font-mono text-[10px] text-muted-foreground">
+            <p className="mt-1 text-[11px] text-muted-foreground">
               Prometheus: <span className="text-primary">{selectedKey}</span>
             </p>
           </div>
@@ -161,62 +161,62 @@ export default function Step4Hardware({ form, setForm }) {
           {/* Label selectors if metric has labels */}
           {hasLabels && info.labels.map(lbl => (
             <div key={lbl}>
-              <label className="block font-mono text-[11px] text-foreground mb-1.5 capitalize">{lbl} Selector <span className="text-destructive">*</span></label>
+              <label className="block text-[11px] text-foreground mb-1.5 capitalize">{lbl} Selector <span className="text-destructive">*</span></label>
               <SelectBox
                 value={form[`hardware_label_${lbl}`] || LABEL_OPTIONS[lbl]?.[0] || ""}
                 options={LABEL_OPTIONS[lbl] || []}
                 onChange={v => setForm(f => ({ ...f, [`hardware_label_${lbl}`]: v }))}
               />
-              <p className="mt-1 font-mono text-[10px] text-muted-foreground">Label: <span className="text-primary">{lbl}</span></p>
+              <p className="mt-1 text-[11px] text-muted-foreground">Label: <span className="text-primary">{lbl}</span></p>
             </div>
           ))}
 
           {/* Target Type */}
           <div>
-            <label className="block font-mono text-[11px] text-foreground mb-1.5">Target Type <span className="text-destructive">*</span></label>
+            <label className="block text-[11px] text-foreground mb-1.5">Target Type <span className="text-destructive">*</span></label>
             <SelectBox value={form.targetType || "Host"} options={["Host", "Cluster Node"]} onChange={v => setForm(f => ({ ...f, targetType: v }))} />
           </div>
 
           {/* Host */}
           <div>
-            <label className="block font-mono text-[11px] text-foreground mb-1.5">Host <span className="text-destructive">*</span></label>
+            <label className="block text-[11px] text-foreground mb-1.5">Host <span className="text-destructive">*</span></label>
             <SelectBox value={form.host || ""} options={["web-01.prod.local", "web-02.prod.local", "app-01.prod.local", "db-01.prod.local"]} onChange={v => setForm(f => ({ ...f, host: v }))} />
           </div>
 
           {/* Aggregation */}
           <div>
-            <label className="block font-mono text-[11px] text-foreground mb-1.5">Aggregation <span className="text-destructive">*</span></label>
+            <label className="block text-[11px] text-foreground mb-1.5">Aggregation <span className="text-destructive">*</span></label>
             <SelectBox value={form.aggregation || "Average (Avg)"} options={["Average (Avg)", "Maximum (Max)", "Minimum (Min)", "Last Value"]} onChange={v => setForm(f => ({ ...f, aggregation: v }))} />
-            <p className="mt-1 font-mono text-[10px] text-muted-foreground">How values are aggregated for evaluation.</p>
+            <p className="mt-1 text-[11px] text-muted-foreground">How values are aggregated for evaluation.</p>
           </div>
         </div>
 
         {/* Info Panel */}
         <div className="col-span-1">
           <div className="rounded-md border border-primary/20 bg-primary/5 p-4 h-full space-y-3">
-            <p className="font-mono text-[10px] font-bold uppercase tracking-wider text-primary">About {info.label}</p>
-            <p className="font-mono text-[11px] text-muted-foreground leading-relaxed">{info.desc}</p>
+            <p className="font-mono text-[11px] font-bold uppercase tracking-wider text-primary">About {info.label}</p>
+            <p className="text-[11px] text-muted-foreground leading-relaxed">{info.desc}</p>
             <div className="border-t border-primary/10 pt-3 space-y-2.5">
               <div>
-                <p className="font-mono text-[10px] text-primary font-bold uppercase tracking-wider mb-1">Prometheus Metric</p>
-                <p className="font-mono text-[10px] text-muted-foreground break-all">{selectedKey}</p>
+                <p className="font-mono text-[11px] text-primary font-bold uppercase tracking-wider mb-1">Prometheus Metric</p>
+                <p className="font-mono text-[11px] text-muted-foreground break-all">{selectedKey}</p>
               </div>
               <div>
-                <p className="font-mono text-[10px] text-primary font-bold uppercase tracking-wider mb-1">Unit</p>
+                <p className="font-mono text-[11px] text-primary font-bold uppercase tracking-wider mb-1">Unit</p>
                 <p className="font-mono text-[11px] text-muted-foreground">{info.unit}</p>
               </div>
               {hasLabels && (
                 <div>
-                  <p className="font-mono text-[10px] text-primary font-bold uppercase tracking-wider mb-1">Labels</p>
+                  <p className="font-mono text-[11px] text-primary font-bold uppercase tracking-wider mb-1">Labels</p>
                   <div className="flex flex-wrap gap-1">
                     {info.labels.map(l => (
-                      <span key={l} className="rounded bg-primary/10 border border-primary/20 px-1.5 py-0.5 font-mono text-[10px] text-primary">{l}</span>
+                      <span key={l} className="rounded bg-primary/10 border border-primary/20 px-1.5 py-0.5 font-mono text-[11px] text-primary">{l}</span>
                     ))}
                   </div>
                 </div>
               )}
               <div>
-                <p className="font-mono text-[10px] text-primary font-bold uppercase tracking-wider mb-1">Category</p>
+                <p className="font-mono text-[11px] text-primary font-bold uppercase tracking-wider mb-1">Category</p>
                 <span className={`inline-block rounded px-1.5 py-0.5 font-mono text-[10px] border ${catData.bg} ${catData.color}`}>
                   {category}
                 </span>
@@ -263,8 +263,8 @@ export default function Step4Hardware({ form, setForm }) {
 //   "CPU Temperature": {
 //     description: "Thermal sensors monitoring CPU core dies, socket packages, and VRMs.",
 //     icon: Cpu,
-//     color: "text-orange-400",
-//     bg: "bg-orange-400/10 border-orange-400/20",
+//     color: "text-orange-700 dark:text-orange-300",
+//     bg: "bg-orange-500/10 border-orange-600/25",
 //     metrics: {
 //       "hardware_cpu_average_temperature_celsius": {
 //         label: "CPU Average Temperature",
@@ -312,8 +312,8 @@ export default function Step4Hardware({ form, setForm }) {
 //   "Cooling": {
 //     description: "Chassis fans, liquid cooling loops, PWM duty cycles, and pump flow rates.",
 //     icon: Fan,
-//     color: "text-blue-400",
-//     bg: "bg-blue-400/10 border-blue-400/20",
+//     color: "text-blue-700 dark:text-blue-300",
+//     bg: "bg-blue-500/10 border-blue-600/25",
 //     metrics: {
 //       "hardware_fan_speed_rpm": {
 //         label: "Cooling Fan Tachometer Speed",
@@ -351,8 +351,8 @@ export default function Step4Hardware({ form, setForm }) {
 //   "Disk Hardware Health": {
 //     description: "Storage media operating temperatures, S.M.A.R.T. endurance, and wearout counters.",
 //     icon: HardDrive,
-//     color: "text-yellow-400",
-//     bg: "bg-yellow-400/10 border-yellow-400/20",
+//     color: "text-yellow-700 dark:text-yellow-300",
+//     bg: "bg-yellow-500/10 border-yellow-600/25",
 //     metrics: {
 //       "hardware_disk_temperature_celsius": {
 //         label: "Disk / NVMe Temperature",
@@ -400,8 +400,8 @@ export default function Step4Hardware({ form, setForm }) {
 //   "Power & Voltage": {
 //     description: "Regulated DC power rails (+12V, +5V) and instantaneous wall power draw.",
 //     icon: Zap,
-//     color: "text-emerald-400",
-//     bg: "bg-emerald-400/10 border-emerald-400/20",
+//     color: "text-emerald-700 dark:text-emerald-300",
+//     bg: "bg-emerald-500/10 border-emerald-600/25",
 //     metrics: {
 //       "hardware_voltage_rail_12v": {
 //         label: "+12V Primary Power Rail Voltage",
@@ -439,8 +439,8 @@ export default function Step4Hardware({ form, setForm }) {
 //   "Memory & ECC": {
 //     description: "RAM module temperatures and hardware single-bit/multi-bit ECC error rates.",
 //     icon: Server,
-//     color: "text-purple-400",
-//     bg: "bg-purple-400/10 border-purple-400/20",
+//     color: "text-purple-700 dark:text-purple-300",
+//     bg: "bg-purple-500/10 border-purple-600/25",
 //     metrics: {
 //       "hardware_memory_ecc_ce_rate": {
 //         label: "Memory ECC Correctable Error Rate",
@@ -629,7 +629,7 @@ export default function Step4Hardware({ form, setForm }) {
 //       {/* ------------------------------------------------------------------ */}
 //       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-border pb-4">
 //         <div>
-//           <p className="font-mono text-[10px] uppercase tracking-widest text-primary font-bold">
+//           <p className="font-mono text-xs uppercase tracking-widest text-primary font-bold">
 //             4. Target & Metric
 //           </p>
 //           <p className="text-xs text-muted-foreground mt-0.5">
@@ -677,7 +677,7 @@ export default function Step4Hardware({ form, setForm }) {
 //
 //             {/* Hardware Category Selector */}
 //             <div className="space-y-1.5">
-//               <label className="block font-mono text-[11px] text-foreground">
+//               <label className="block text-[11px] text-foreground">
 //                 Hardware Category <span className="text-destructive">*</span>
 //               </label>
 //               <SelectBox
@@ -685,14 +685,14 @@ export default function Step4Hardware({ form, setForm }) {
 //                 options={Object.keys(CATEGORIES)}
 //                 onChange={handleCategoryChange}
 //               />
-//               <p className="font-mono text-[10px] text-muted-foreground">
+//               <p className="text-[11px] text-muted-foreground">
 //                 {catData.description}
 //               </p>
 //             </div>
 //
 //             {/* Metric Selector */}
 //             <div className="space-y-1.5">
-//               <label className="block font-mono text-[11px] text-foreground">
+//               <label className="block text-[11px] text-foreground">
 //                 Metric <span className="text-destructive">*</span>
 //               </label>
 //               <SelectBox
@@ -701,10 +701,10 @@ export default function Step4Hardware({ form, setForm }) {
 //                 onChange={handleMetricChange}
 //               />
 //               <div className="flex items-center justify-between pt-1">
-//                 <p className="font-mono text-[10px] text-muted-foreground">
+//                 <p className="text-[11px] text-muted-foreground">
 //                   Prometheus Key: <span className="text-primary font-bold">{selectedKey}</span>
 //                 </p>
-//                 <span className="rounded bg-secondary px-2 py-0.5 font-mono text-[10px] text-muted-foreground">
+//                 <span className="rounded bg-secondary px-2 py-0.5 font-mono text-[11px] text-muted-foreground">
 //                   Unit: {info.unit}
 //                 </span>
 //               </div>
@@ -725,7 +725,7 @@ export default function Step4Hardware({ form, setForm }) {
 //                   const currentVal = form[`hardware_label_${lbl}`] || optionsList[0] || ""
 //                   return (
 //                     <div key={lbl} className="space-y-1.5">
-//                       <label className="block font-mono text-[11px] text-foreground capitalize">
+//                       <label className="block text-[11px] text-foreground capitalize">
 //                         {lbl} Selector <span className="text-destructive">*</span>
 //                       </label>
 //                       <SelectBox
@@ -733,7 +733,7 @@ export default function Step4Hardware({ form, setForm }) {
 //                         options={optionsList}
 //                         onChange={v => handleLabelChange(lbl, v)}
 //                       />
-//                       <p className="font-mono text-[10px] text-muted-foreground">
+//                       <p className="text-[11px] text-muted-foreground">
 //                         Filtering Prometheus timeseries label: <span className="text-primary">{lbl}</span>
 //                       </p>
 //                     </div>
@@ -747,7 +747,7 @@ export default function Step4Hardware({ form, setForm }) {
 //
 //               {/* Target Type */}
 //               <div className="space-y-1.5">
-//                 <label className="block font-mono text-[11px] text-foreground">
+//                 <label className="block text-[11px] text-foreground">
 //                   Target Scope Type <span className="text-destructive">*</span>
 //                 </label>
 //                 <SelectBox
@@ -755,7 +755,7 @@ export default function Step4Hardware({ form, setForm }) {
 //                   options={["Host", "Cluster Node", "Datacenter Rack", "All Nodes in Subsystem"]}
 //                   onChange={handleTargetTypeChange}
 //                 />
-//                 <p className="font-mono text-[10px] text-muted-foreground">
+//                 <p className="text-[11px] text-muted-foreground">
 //                   Determines evaluation scope topology.
 //                 </p>
 //               </div>
@@ -763,7 +763,7 @@ export default function Step4Hardware({ form, setForm }) {
 //               {/* Host Selector with Quick Filter */}
 //               <div className="space-y-1.5">
 //                 <div className="flex items-center justify-between">
-//                   <label className="block font-mono text-[11px] text-foreground">
+//                   <label className="block text-[11px] text-foreground">
 //                     Target Host <span className="text-destructive">*</span>
 //                   </label>
 //                   <input
@@ -771,7 +771,7 @@ export default function Step4Hardware({ form, setForm }) {
 //                     placeholder="Filter hosts..."
 //                     value={hostFilterText}
 //                     onChange={e => setHostFilterText(e.target.value)}
-//                     className="w-28 rounded border border-border bg-background px-1.5 py-0.5 font-mono text-[10px] text-foreground focus:outline-none focus:border-primary"
+//                     className="w-28 rounded border border-border bg-background px-1.5 py-0.5 font-mono text-[11px] text-foreground focus:outline-none focus:border-primary"
 //                   />
 //                 </div>
 //                 <SelectBox
@@ -779,7 +779,7 @@ export default function Step4Hardware({ form, setForm }) {
 //                   options={filteredHosts}
 //                   onChange={handleHostChange}
 //                 />
-//                 <p className="font-mono text-[10px] text-muted-foreground">
+//                 <p className="text-[11px] text-muted-foreground">
 //                   Monitored instance endpoint.
 //                 </p>
 //               </div>
@@ -788,7 +788,7 @@ export default function Step4Hardware({ form, setForm }) {
 //
 //             {/* Aggregation Method */}
 //             <div className="space-y-1.5 pt-2">
-//               <label className="block font-mono text-[11px] text-foreground">
+//               <label className="block text-[11px] text-foreground">
 //                 Aggregation Function <span className="text-destructive">*</span>
 //               </label>
 //               <SelectBox
@@ -803,7 +803,7 @@ export default function Step4Hardware({ form, setForm }) {
 //                 ]}
 //                 onChange={handleAggregationChange}
 //               />
-//               <p className="font-mono text-[10px] text-muted-foreground">
+//               <p className="text-[11px] text-muted-foreground">
 //                 Mathematical reduction applied across multi-core or multi-device samples prior to condition evaluation.
 //               </p>
 //             </div>
@@ -822,32 +822,32 @@ export default function Step4Hardware({ form, setForm }) {
 //                   </p>
 //                 </div>
 //
-//                 <p className="font-mono text-[11px] text-muted-foreground leading-relaxed">
+//                 <p className="text-[11px] text-muted-foreground leading-relaxed">
 //                   {info.desc}
 //                 </p>
 //
 //                 <div className="space-y-2.5 pt-2">
 //                   <div className="rounded bg-card/60 border border-border/60 p-2.5 space-y-1">
-//                     <p className="font-mono text-[10px] text-primary font-bold uppercase tracking-wider">
+//                     <p className="font-mono text-[11px] text-primary font-bold uppercase tracking-wider">
 //                       Safe Operating Threshold
 //                     </p>
-//                     <p className="font-mono text-xs text-foreground font-semibold">
+//                     <p className="text-xs text-foreground font-semibold">
 //                       {info.safeRange ? `${info.safeRange[0]}–${info.safeRange[1]} ${info.unit}` : "N/A"}
 //                     </p>
 //                   </div>
 //
 //                   <div className="rounded bg-destructive/10 border border-destructive/20 p-2.5 space-y-1">
-//                     <p className="font-mono text-[10px] text-destructive font-bold uppercase tracking-wider">
+//                     <p className="font-mono text-[11px] text-destructive font-bold uppercase tracking-wider">
 //                       Critical Warning Threshold
 //                     </p>
-//                     <p className="font-mono text-xs text-foreground font-semibold">
+//                     <p className="text-xs text-foreground font-semibold">
 //                       Exceeding {info.criticalThreshold} {info.unit}
 //                     </p>
 //                   </div>
 //                 </div>
 //               </div>
 //
-//               <div className="border-t border-primary/10 pt-3 space-y-2 font-mono text-[10px]">
+//               <div className="border-t border-primary/10 pt-3 space-y-2 font-mono text-[11px]">
 //                 <div className="flex items-center justify-between">
 //                   <span className="text-muted-foreground">Category:</span>
 //                   <span className={`px-1.5 py-0.5 rounded border ${catData.bg} ${catData.color}`}>
@@ -883,7 +883,7 @@ export default function Step4Hardware({ form, setForm }) {
 //                 <Database className="size-5" />
 //               </div>
 //               <div>
-//                 <h4 className="font-mono text-sm font-bold text-foreground">
+//                 <h4 className="text-sm font-bold text-foreground">
 //                   {info.label} ({selectedKey})
 //                 </h4>
 //                 <p className="text-xs text-muted-foreground">
@@ -894,15 +894,15 @@ export default function Step4Hardware({ form, setForm }) {
 //
 //             <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
 //               <div className="rounded-md border border-border bg-background p-4 space-y-1.5">
-//                 <span className="font-mono text-[10px] uppercase text-muted-foreground">Subsystem Domain</span>
+//                 <span className="font-mono text-[11px] uppercase text-muted-foreground">Subsystem Domain</span>
 //                 <p className="font-mono text-xs font-bold text-foreground">{category}</p>
 //               </div>
 //               <div className="rounded-md border border-border bg-background p-4 space-y-1.5">
-//                 <span className="font-mono text-[10px] uppercase text-muted-foreground">Standard Measurement Unit</span>
+//                 <span className="font-mono text-[11px] uppercase text-muted-foreground">Standard Measurement Unit</span>
 //                 <p className="font-mono text-xs font-bold text-primary">{info.unit}</p>
 //               </div>
 //               <div className="rounded-md border border-border bg-background p-4 space-y-1.5">
-//                 <span className="font-mono text-[10px] uppercase text-muted-foreground">Collector Exporter Source</span>
+//                 <span className="font-mono text-[11px] uppercase text-muted-foreground">Collector Exporter Source</span>
 //                 <p className="font-mono text-xs font-bold text-foreground">node_exporter / IPMI BMC</p>
 //               </div>
 //             </div>
@@ -949,7 +949,7 @@ export default function Step4Hardware({ form, setForm }) {
 //               <button
 //                 type="button"
 //                 onClick={handleCopyPromQL}
-//                 className="flex items-center gap-1.5 rounded border border-primary/40 bg-primary/10 px-3 py-1.5 font-mono text-xs font-bold text-primary hover:bg-primary/20 transition-colors cursor-pointer"
+//                 className="flex items-center gap-1.5 rounded border border-primary/40 bg-primary/10 px-3 py-1.5 text-xs font-bold text-primary hover:bg-primary/20 transition-colors cursor-pointer"
 //               >
 //                 {copyFeedback ? "Copied to Clipboard!" : "Copy PromQL Expression"}
 //               </button>
@@ -961,14 +961,14 @@ export default function Step4Hardware({ form, setForm }) {
 //
 //             <div className="grid grid-cols-1 md:grid-cols-2 gap-4 pt-2">
 //               <div className="rounded-md border border-border bg-background p-4 space-y-2">
-//                 <span className="font-mono text-[10px] uppercase text-muted-foreground font-bold">Target Instance Scope</span>
-//                 <p className="font-mono text-xs text-primary font-semibold">{form.host || TARGET_HOSTS[0]}</p>
+//                 <span className="font-mono text-[11px] uppercase text-muted-foreground font-bold">Target Instance Scope</span>
+//                 <p className="text-xs text-primary font-semibold">{form.host || TARGET_HOSTS[0]}</p>
 //                 <p className="text-[11px] text-muted-foreground">Scraped via Prometheus node_exporter discovery job.</p>
 //               </div>
 //
 //               <div className="rounded-md border border-border bg-background p-4 space-y-2">
-//                 <span className="font-mono text-[10px] uppercase text-muted-foreground font-bold">Reduction Aggregation</span>
-//                 <p className="font-mono text-xs text-primary font-semibold">{form.aggregation || "Average (Avg)"}</p>
+//                 <span className="font-mono text-[11px] uppercase text-muted-foreground font-bold">Reduction Aggregation</span>
+//                 <p className="text-xs text-primary font-semibold">{form.aggregation || "Average (Avg)"}</p>
 //                 <p className="text-[11px] text-muted-foreground">Applies vectorized mathematical reduction before rule evaluation.</p>
 //               </div>
 //             </div>
@@ -1012,7 +1012,7 @@ export default function Step4Hardware({ form, setForm }) {
 //                   className="w-full accent-primary cursor-pointer"
 //                 />
 //
-//                 <div className="flex items-center justify-between font-mono text-[10px] text-muted-foreground">
+//                 <div className="flex items-center justify-between font-mono text-[11px] text-muted-foreground">
 //                   <span>Safe Max: {info.safeRange ? info.safeRange[1] : 50} {info.unit}</span>
 //                   <span className="text-destructive font-bold">Critical Threshold: {info.criticalThreshold} {info.unit}</span>
 //                 </div>
@@ -1051,11 +1051,11 @@ export default function Step4Hardware({ form, setForm }) {
 //       {/* ------------------------------------------------------------------ */}
 //       <div className="rounded-lg border border-primary/20 bg-primary/5 p-4 space-y-2">
 //         <div className="flex items-center justify-between">
-//           <p className="font-mono text-[10px] uppercase tracking-wider text-primary font-bold flex items-center gap-1.5">
+//           <p className="font-mono text-[11px] uppercase tracking-wider text-primary font-bold flex items-center gap-1.5">
 //             <Info className="size-3.5" />
 //             Step 4 Selection Summary
 //           </p>
-//           <span className="font-mono text-[10px] text-muted-foreground">
+//           <span className="font-mono text-[11px] text-muted-foreground">
 //             Target Host: <span className="text-foreground font-semibold">{form.host || TARGET_HOSTS[0]}</span>
 //           </span>
 //         </div>

@@ -13,6 +13,7 @@ from models.incidents import Incident
 from models.network_interfaces import NetworkInterface
 from models.organization_members import OrganizationMember
 from models.password_reset import PasswordResetChallenge
+from models.platform_settings import AuditLog, PlatformSetting
 from models.users import User
 from models.user_rules.systems import System
 from models.user_systems import UserSystem
@@ -27,6 +28,7 @@ from routers.monitoring import router as monitoring_router
 from routers.process_inventory import router as process_inventory
 from routers.ebpf import router as ebpf_router
 from routers.systems import router as systems_router
+from routers.platform_settings import router as platform_settings_router
 
 app = FastAPI()
 
@@ -36,6 +38,7 @@ class _RoutineSuccessAccessLogFilter(logging.Filter):
 
     _quiet_paths = (
         "GET /monitoring/readiness",
+        "GET /engines/health",
         "GET /get_user_rules",
         "POST /monitoring/lifecycle",
         "POST /processes_inventory",
@@ -69,6 +72,8 @@ def ensure_incidents_table():
     UserSystem.__table__.create(bind=engine, checkfirst=True)
     OrganizationMember.__table__.create(bind=engine, checkfirst=True)
     PasswordResetChallenge.__table__.create(bind=engine, checkfirst=True)
+    PlatformSetting.__table__.create(bind=engine, checkfirst=True)
+    AuditLog.__table__.create(bind=engine, checkfirst=True)
 
 
 app.add_middleware(
@@ -93,3 +98,4 @@ app.include_router(monitoring_router)
 app.include_router(process_inventory)
 app.include_router(ebpf_router)
 app.include_router(systems_router)
+app.include_router(platform_settings_router)

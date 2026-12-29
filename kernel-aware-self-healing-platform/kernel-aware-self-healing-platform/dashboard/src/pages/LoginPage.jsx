@@ -78,7 +78,7 @@ export default function LoginPage() {
           <span className="mb-2 block font-mono text-[11px] uppercase tracking-wider text-muted-foreground">Operator email</span>
           <span className="relative block">
             <Mail className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
-            <input name="email" type="email" autoComplete="email" defaultValue={location.state?.accountCreated ? location.state.email : ''} placeholder="operator@company.com" className="h-11 w-full rounded-md border border-input bg-background/60 pl-10 pr-3 text-sm text-foreground placeholder:text-muted-foreground outline-none transition-colors focus:border-ring focus:ring-1 focus:ring-ring" required />
+            <input name="email" type="email" autoComplete="email" defaultValue={location.state?.accountCreated ? location.state.email : ''} placeholder="operator@company.com" className="h-11 w-full rounded-md border border-input bg-field/60 pl-10 pr-3 text-sm text-foreground placeholder:text-muted-foreground outline-none transition-colors focus:border-ring focus:ring-1 focus:ring-ring" required />
           </span>
         </label>
 
@@ -89,7 +89,7 @@ export default function LoginPage() {
           </span>
           <span className="relative block">
             <KeyRound className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
-            <input name="operator_key" type="password" autoComplete="current-password" placeholder="••••••••••••" className="h-11 w-full rounded-md border border-input bg-background/60 pl-10 pr-3 text-sm text-foreground placeholder:text-muted-foreground outline-none transition-colors focus:border-ring focus:ring-1 focus:ring-ring" required />
+            <input name="operator_key" type="password" autoComplete="current-password" placeholder="••••••••••••" className="h-11 w-full rounded-md border border-input bg-field/60 pl-10 pr-3 text-sm text-foreground placeholder:text-muted-foreground outline-none transition-colors focus:border-ring focus:ring-1 focus:ring-ring" required />
           </span>
         </label>
 
@@ -101,7 +101,7 @@ export default function LoginPage() {
         {location.state?.accountCreated && <p role="status" className="rounded-md border border-primary/20 bg-primary/5 px-3 py-2 font-mono text-xs text-primary">Account created successfully. Sign in with your email and password.</p>}
         {error && <p role="alert" className="rounded-md border border-destructive/30 bg-destructive/10 px-3 py-2 font-mono text-xs text-destructive">{error}</p>}
 
-        <button type="submit" disabled={submitting} className="flex h-11 w-full items-center justify-center gap-2 rounded-md bg-primary px-4 font-mono text-xs font-semibold uppercase tracking-wider text-primary-foreground transition-all hover:bg-primary/90 hover:shadow-glow-primary disabled:cursor-not-allowed disabled:opacity-60">
+        <button type="submit" disabled={submitting} className="flex h-11 w-full items-center justify-center gap-2 rounded-md bg-brand px-4 text-xs font-semibold uppercase tracking-wider text-primary-foreground transition-all hover:brightness-110 hover:shadow-glow-primary disabled:cursor-not-allowed disabled:opacity-60">
           {submitting ? 'Authenticating...' : 'Authenticate'} <ArrowRight className="size-4" />
         </button>
       </form> : (
@@ -115,7 +115,7 @@ export default function LoginPage() {
               <button
                 type="button"
                 onClick={handleAddSystem}
-                className="flex h-11 w-full items-center justify-center gap-2 rounded-md bg-primary px-4 font-mono text-xs font-semibold uppercase tracking-wider text-primary-foreground transition-all hover:bg-primary/90 hover:shadow-glow-primary"
+                className="flex h-11 w-full items-center justify-center gap-2 rounded-md bg-brand px-4 text-xs font-semibold uppercase tracking-wider text-primary-foreground transition-all hover:brightness-110 hover:shadow-glow-primary"
               >
                 <Plus className="size-4" /> Add new system
               </button>
@@ -136,11 +136,11 @@ export default function LoginPage() {
                     <span className="min-w-0 flex-1">
                       <span className="flex items-center justify-between gap-3">
                         <span className="truncate font-medium text-foreground">{system.hostname}</span>
-                        <span className="inline-flex shrink-0 items-center gap-1 font-mono text-[9px] uppercase tracking-wider text-primary">
+                        <span className="inline-flex shrink-0 items-center gap-1 font-mono text-[10px] uppercase tracking-wider text-primary">
                           <CheckCircle2 className="size-3" /> Select
                         </span>
                       </span>
-                      <span className="mt-1 block font-mono text-[10px] text-muted-foreground">
+                      <span className="mt-1 block font-mono text-[11px] text-muted-foreground">
                         {system.ip_address || 'IP not set'} · {system.environment || 'Environment not set'}
                       </span>
                     </span>
@@ -165,7 +165,7 @@ export default function LoginPage() {
               setSystems([])
               setError('')
             }}
-            className="flex items-center gap-2 font-mono text-xs text-muted-foreground transition-colors hover:text-foreground"
+            className="flex items-center gap-2 text-xs text-muted-foreground transition-colors hover:text-foreground"
           >
             <ArrowLeft className="size-3.5" /> Back to sign in
           </button>

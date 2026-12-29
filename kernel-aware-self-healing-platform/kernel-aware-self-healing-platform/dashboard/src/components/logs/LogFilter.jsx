@@ -12,10 +12,10 @@ export default function LogFilter({ active, sources, toggleSev, toggleSrc, reset
   return (
     <div className="h-fit">
       <div className="mb-4 flex items-center justify-between">
-        <h3 className="font-mono text-sm tracking-wider text-foreground">Log Filters</h3>
+        <h3 className="text-sm tracking-wider text-foreground">Log Filters</h3>
         <button
           onClick={resetAll}
-          className="font-mono text-[11px] text-primary hover:underline cursor-pointer"
+          className="text-[11px] text-primary hover:underline cursor-pointer"
         >
           RESET ALL
         </button>

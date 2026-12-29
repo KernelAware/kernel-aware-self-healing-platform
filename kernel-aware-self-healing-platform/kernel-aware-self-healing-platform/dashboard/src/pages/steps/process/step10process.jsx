@@ -129,7 +129,7 @@ export default function Step10({ form, setForm }) {
   return (
     <Panel className="p-6">
       <div className="mb-6">
-        <p className="font-mono text-[10px] uppercase tracking-widest text-primary font-bold">
+        <p className="font-mono text-xs uppercase tracking-widest text-primary font-bold">
           10. Verification & Recovery
         </p>
 
@@ -150,7 +150,7 @@ export default function Step10({ form, setForm }) {
               Step 5.
             </p>
 
-            <p className="font-mono text-[10px] text-muted-foreground mt-1">
+            <p className="text-xs text-muted-foreground mt-1">
               Add recovery conditions only when you want to explicitly define
               different values for recovery verification.
             </p>
@@ -158,7 +158,7 @@ export default function Step10({ form, setForm }) {
         </div>
 
         <div className="rounded-md border border-primary/20 bg-primary/5 p-3">
-          <p className="font-mono text-[10px] uppercase tracking-wider text-primary mb-1 font-bold">
+          <p className="font-mono text-xs uppercase tracking-wider text-primary mb-1 font-bold">
             Recovery Preview
           </p>
 
@@ -170,11 +170,11 @@ export default function Step10({ form, setForm }) {
         <div>
           <div className="flex items-center justify-between mb-3">
             <div>
-              <p className="font-mono text-xs font-semibold text-foreground">
+              <p className="text-xs font-semibold text-foreground">
                 Recovery Verification
               </p>
 
-              <p className="font-mono text-[10px] text-muted-foreground mt-1">
+              <p className="text-xs text-muted-foreground mt-1">
                 All configured recovery conditions must be satisfied before
                 the incident is marked as recovered.
               </p>
@@ -184,7 +184,7 @@ export default function Step10({ form, setForm }) {
               type="button"
               onClick={addCondition}
               disabled={availableMetrics.length === 0}
-              className="flex items-center gap-1.5 rounded-md border border-primary/30 bg-primary/10 px-3 py-2 font-mono text-[10px] text-primary hover:bg-primary/20 disabled:opacity-40 disabled:cursor-not-allowed"
+              className="flex items-center gap-1.5 rounded-md border border-primary/30 bg-primary/10 px-3 py-2 text-xs text-primary hover:bg-primary/20 disabled:opacity-40 disabled:cursor-not-allowed"
             >
               <Plus className="size-3.5" />
               Add Condition
@@ -194,11 +194,11 @@ export default function Step10({ form, setForm }) {
           <div className="space-y-3">
             {conditions.length === 0 && (
               <div className="rounded-md border border-dashed border-border p-5 text-center">
-                <p className="font-mono text-[11px] text-muted-foreground">
+                <p className="text-[11px] text-muted-foreground">
                   No custom recovery conditions configured.
                 </p>
 
-                <p className="font-mono text-[10px] text-muted-foreground mt-1">
+                <p className="text-xs text-muted-foreground mt-1">
                   Step 5 conditions will automatically be inverted for
                   recovery verification.
                 </p>
@@ -207,7 +207,7 @@ export default function Step10({ form, setForm }) {
                   type="button"
                   onClick={addCondition}
                   disabled={availableMetrics.length === 0}
-                  className="mt-3 font-mono text-[10px] text-primary hover:underline disabled:opacity-40"
+                  className="mt-3 text-xs text-primary hover:underline disabled:opacity-40"
                 >
                   + Add recovery condition
                 </button>
@@ -217,17 +217,17 @@ export default function Step10({ form, setForm }) {
             {conditions.map((condition, index) => (
               <div
                 key={`${condition.metric}-${index}`}
-                className="rounded-md border border-border bg-card p-4"
+                className="rounded-md border border-input bg-field p-4"
               >
                 <div className="flex items-center justify-between mb-4">
-                  <p className="font-mono text-[10px] uppercase tracking-wider text-primary font-bold">
+                  <p className="font-mono text-[11px] uppercase tracking-wider text-primary font-bold">
                     Recovery Condition {index + 1}
                   </p>
 
                   <button
                     type="button"
                     onClick={() => removeCondition(index)}
-                    className="flex items-center gap-1 font-mono text-[10px] text-destructive hover:underline"
+                    className="flex items-center gap-1 text-[11px] text-destructive hover:underline"
                   >
                     <X className="size-3" />
                     Remove
@@ -237,7 +237,7 @@ export default function Step10({ form, setForm }) {
                 <div className="grid grid-cols-3 gap-4">
 
                   <div>
-                    <label className="block font-mono text-[10px] text-muted-foreground mb-1.5">
+                    <label className="block text-[11px] text-muted-foreground mb-1.5">
                       Metric
                     </label>
 
@@ -256,7 +256,7 @@ export default function Step10({ form, setForm }) {
                   </div>
 
                   <div>
-                    <label className="block font-mono text-[10px] text-muted-foreground mb-1.5">
+                    <label className="block text-[11px] text-muted-foreground mb-1.5">
                       Recovery Threshold
                     </label>
 
@@ -286,7 +286,7 @@ export default function Step10({ form, setForm }) {
                           )
                         }
                         placeholder="80"
-                        className="w-20 rounded-md border border-border bg-card px-3 py-2.5 font-mono text-xs text-foreground text-center focus:border-ring focus:outline-none"
+                        className="w-20 rounded-md border border-input bg-field px-3 py-2.5 font-mono text-xs text-foreground text-center focus:border-ring focus:outline-none"
                       />
 
                       <span className="font-mono text-xs text-muted-foreground whitespace-nowrap">
@@ -296,7 +296,7 @@ export default function Step10({ form, setForm }) {
                   </div>
 
                   <div>
-                    <label className="block font-mono text-[10px] text-muted-foreground mb-1.5">
+                    <label className="block text-[11px] text-muted-foreground mb-1.5">
                       Recovery Duration
                     </label>
 
@@ -312,7 +312,7 @@ export default function Step10({ form, setForm }) {
                             e.target.value
                           )
                         }
-                        className="w-20 rounded-md border border-border bg-card px-3 py-2.5 font-mono text-xs text-foreground text-center focus:border-ring focus:outline-none"
+                        className="w-20 rounded-md border border-input bg-field px-3 py-2.5 font-mono text-xs text-foreground text-center focus:border-ring focus:outline-none"
                       />
 
                       <SelectBox
@@ -336,7 +336,7 @@ export default function Step10({ form, setForm }) {
 
                 </div>
 
-                <p className="mt-3 font-mono text-[10px] text-muted-foreground">
+                <p className="mt-3 text-[11px] text-muted-foreground">
                   This condition must remain satisfied for the configured
                   duration before the incident is marked as recovered.
                 </p>
@@ -345,8 +345,8 @@ export default function Step10({ form, setForm }) {
           </div>
         </div>
 
-        <div className="rounded-md border border-border bg-secondary/10 p-3">
-          <p className="font-mono text-[10px] uppercase tracking-wider text-muted-foreground mb-1">
+        <div className="rounded-md border border-input bg-secondary/10 p-3">
+          <p className="font-mono text-[11px] uppercase tracking-wider text-muted-foreground mb-1">
             Stored Recovery Configuration
           </p>
 

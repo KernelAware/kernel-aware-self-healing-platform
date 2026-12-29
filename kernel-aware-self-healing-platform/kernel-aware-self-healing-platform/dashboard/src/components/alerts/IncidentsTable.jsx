@@ -263,7 +263,8 @@ function severityTone(severity) {
   const value = String(severity || '').toLowerCase()
 
   if (value === 'critical') return 'danger'
-  if (value === 'high') return 'warning'
+  if (value === 'high' || value === 'warning') return 'warning'
+  if (value === 'medium') return 'info'
 
   return 'muted'
 }
@@ -368,7 +369,7 @@ export default function IncidentsTable({
                   : 'asc'
             }))
           }
-          className={`inline-flex items-center gap-1.5 rounded-sm transition-colors hover:text-foreground focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring ${
+          className={`inline-flex items-center gap-1.5 whitespace-nowrap rounded-sm uppercase transition-colors hover:text-foreground focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring ${
             alignment === 'right' ? 'flex-row-reverse' : ''
           }`}
           aria-label={`Sort by ${label}${
@@ -415,7 +416,7 @@ export default function IncidentsTable({
                 placeholder="Search incident history..."
                 value={search}
                 onChange={event => setSearch(event.target.value)}
-                className="h-8 w-full rounded-md border border-input bg-background pl-8 pr-8 font-mono text-xs text-foreground placeholder:text-muted-foreground focus:border-ring focus:outline-none sm:w-64"
+                className="h-8 w-full rounded-md border border-input bg-field pl-8 pr-8 font-mono text-xs text-foreground placeholder:text-muted-foreground focus:border-ring focus:outline-none sm:w-64"
               />
 
               {search && (
@@ -438,7 +439,7 @@ export default function IncidentsTable({
             <select
               value={statusFilter}
               onChange={event => setStatusFilter(event.target.value)}
-              className="h-8 rounded-md border border-input bg-background px-2 font-mono text-[11px] text-foreground outline-none focus:border-ring"
+              className="h-8 rounded-md border border-input bg-field px-2 text-[11px] text-foreground outline-none focus:border-ring"
               aria-label="Filter by incident status"
             >
               <option value="all">All Status</option>
@@ -450,7 +451,7 @@ export default function IncidentsTable({
             <select
               value={priorityFilter}
               onChange={event => setPriorityFilter(event.target.value)}
-              className="h-8 rounded-md border border-input bg-background px-2 font-mono text-[11px] text-foreground outline-none focus:border-ring"
+              className="h-8 rounded-md border border-input bg-field px-2 text-[11px] text-foreground outline-none focus:border-ring"
               aria-label="Filter by incident priority"
             >
               <option value="all">All Priority</option>
@@ -465,8 +466,8 @@ export default function IncidentsTable({
 
       <div className="max-h-[360px] overflow-y-auto overflow-x-auto">
         <table className="w-full min-w-[900px] text-sm">
-          <thead className="sticky top-0 z-10 bg-card/95 backdrop-blur-sm">
-            <tr className="border-y border-border font-mono text-[11px] uppercase tracking-wider text-muted-foreground">
+          <thead className="sticky top-0 z-10 bg-field/95 backdrop-blur-sm">
+            <tr className="border-y border-input font-mono text-[11px] uppercase tracking-wider text-muted-foreground">
               {sortableHeader('Incident Title', 'title')}
               {sortableHeader('Violated Metric', 'condition')}
               {sortableHeader('Target', 'target')}
@@ -522,14 +523,14 @@ export default function IncidentsTable({
                     {priority || '—'}
                   </td>
 
-                  <td className="px-4 py-3 font-mono text-muted-foreground">
+                  <td className="whitespace-nowrap px-4 py-3 font-mono text-muted-foreground">
                     {formatTime(openedAt(incident))}
                   </td>
 
                   <td className="px-4 py-3 text-right text-accent hover:underline">
                     <button
                       type="button"
-                      className="cursor-pointer"
+                      className="cursor-pointer whitespace-nowrap"
                       onClick={() => {
                         // Connect this action to your existing incident
                         // detail navigation if that callback is available.

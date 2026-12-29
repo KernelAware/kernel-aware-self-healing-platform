@@ -75,13 +75,13 @@ export default function Sidebar() {
 
   return (
     <aside className="flex h-full w-64 shrink-0 flex-col border-r border-sidebar-border bg-sidebar text-sidebar-foreground">
-      <div className="flex items-center gap-3 border-b border-sidebar-border px-5 py-4">
-        <div className="flex size-9 items-center justify-center rounded-md bg-sidebar-primary/15 text-sidebar-primary">
+      <div className="flex items-center h-16 shrink-0 gap-3 border-b border-sidebar-border px-5">
+        <div className="flex size-9 items-center justify-center rounded-md border border-sidebar-primary/25 bg-sidebar-primary/10 text-sidebar-primary">
           <SquareTerminal className="size-5" />
         </div>
         <div className="leading-tight">
           <p className="text-sm font-semibold tracking-tight">Autonomous Shell</p>
-          <p className="font-mono text-[10px] uppercase tracking-widest text-muted-foreground">
+          <p className="font-mono text-[11px] uppercase tracking-widest text-muted-foreground">
             v.4.2.0-alpha
           </p>
         </div>
@@ -98,10 +98,10 @@ export default function Sidebar() {
                 >
                   {/* Parent button */}
                   <div className={cn(
-                    'group flex items-center gap-3 rounded-md px-3 py-2 font-mono text-[13px] transition-colors cursor-pointer select-none',
+                    'group flex items-center gap-3 rounded-md border px-3 py-2 text-[13px] font-medium transition-colors cursor-pointer select-none',
                     systemMonitoringActive
-                      ? 'bg-sidebar-accent text-sidebar-accent-foreground'
-                      : 'text-muted-foreground hover:bg-sidebar-accent/50 hover:text-sidebar-foreground',
+                      ? 'border-sidebar-primary/25 bg-sidebar-accent text-sidebar-accent-foreground'
+                      : 'border-transparent text-muted-foreground hover:bg-sidebar-accent/50 hover:text-sidebar-foreground',
                   )}>
                     <item.icon className={cn(
                       'size-4 shrink-0',
@@ -132,7 +132,7 @@ export default function Sidebar() {
                             <Link
                               to={child.href}
                               className={cn(
-                                'group flex items-center gap-2.5 rounded-md px-2 py-1.5 font-mono text-[12px] transition-colors',
+                                'group flex items-center gap-2.5 rounded-md px-2 py-1.5 text-xs font-medium transition-colors',
                                 childActive
                                   ? 'bg-sidebar-accent text-sidebar-accent-foreground'
                                   : 'text-muted-foreground hover:bg-sidebar-accent/50 hover:text-sidebar-foreground',
@@ -163,10 +163,10 @@ export default function Sidebar() {
                 <Link
                   to={item.href}
                   className={cn(
-                    'group flex items-center gap-3 rounded-md px-3 py-2 font-mono text-[13px] transition-colors',
+                    'group flex items-center gap-3 rounded-md border px-3 py-2 text-[13px] font-medium transition-colors',
                     active
-                      ? 'bg-sidebar-accent text-sidebar-accent-foreground'
-                      : 'text-muted-foreground hover:bg-sidebar-accent/50 hover:text-sidebar-foreground',
+                      ? 'border-sidebar-primary/25 bg-sidebar-accent text-sidebar-accent-foreground'
+                      : 'border-transparent text-muted-foreground hover:bg-sidebar-accent/50 hover:text-sidebar-foreground',
                   )}
                 >
                   <Icon
@@ -186,20 +186,20 @@ export default function Sidebar() {
         </ul>
       </nav>
 
-      <div className="border-t border-sidebar-border px-3 py-4">
+      <div className="border-t border-sidebar-border p-3">
         <button
           type="button"
           aria-expanded={userMenuOpen}
           aria-haspopup="menu"
           onClick={() => setUserMenuOpen((open) => !open)}
-          className="flex w-full items-center gap-3 rounded-md px-3 py-2 text-left transition-colors hover:bg-sidebar-accent/50"
+          className="flex w-full items-center gap-3 rounded-md border border-sidebar-border px-3 py-2 text-left transition-colors hover:bg-sidebar-accent/50"
         >
-          <span className="flex size-8 shrink-0 items-center justify-center rounded-full bg-sidebar-accent text-sidebar-primary">
-            <span className="font-mono text-xs">{userInitials || 'OP'}</span>
+          <span className="flex size-8 shrink-0 items-center justify-center rounded-md border border-sidebar-primary/25 bg-sidebar-accent text-sidebar-primary">
+            <span className="font-mono text-xs font-semibold">{userInitials || 'OP'}</span>
           </span>
           <span className="min-w-0 flex-1 leading-tight">
             <span className="block truncate text-sm font-medium">{userName}</span>
-            <span className="block truncate font-mono text-[10px] uppercase tracking-wider text-muted-foreground">
+            <span className="block truncate font-mono text-[11px] uppercase tracking-wider text-muted-foreground">
               {userRole}
             </span>
           </span>
@@ -211,7 +211,7 @@ export default function Sidebar() {
               type="button"
               role="menuitem"
               onClick={signOut}
-              className="flex w-full items-center gap-3 rounded-md px-3 py-2 font-mono text-[13px] text-muted-foreground transition-colors hover:bg-sidebar-accent/50 hover:text-sidebar-foreground"
+              className="flex w-full items-center gap-3 rounded-md border px-3 py-2 text-[13px] text-muted-foreground transition-colors hover:bg-sidebar-accent/50 hover:text-sidebar-foreground"
             >
               <LogOut className="size-4" />
               Sign out

@@ -142,13 +142,13 @@ export default function Step13({ form, onCancel ,setForm}) {
             <Check className="size-10 text-primary" />
           </div>
 
-          <div className="absolute -top-1 -right-1 flex size-6 items-center justify-center rounded-full bg-primary text-primary-foreground">
+          <div className="absolute -top-1 -right-1 flex size-6 items-center justify-center rounded-full bg-brand text-primary-foreground">
             <Star className="size-3" />
           </div>
         </div>
 
         <div>
-          <h2 className="text-2xl font-bold text-foreground mb-2">
+          <h2 className="text-2xl font-semibold text-foreground mb-2">
             Rule Created Successfully!
           </h2>
 
@@ -158,7 +158,7 @@ export default function Step13({ form, onCancel ,setForm}) {
         </div>
 
         <div className="rounded-lg border border-border bg-card/50 p-4 text-left w-full max-w-sm">
-          <div className="grid grid-cols-2 gap-x-4 gap-y-2 font-mono text-xs">
+          <div className="grid grid-cols-2 gap-x-4 gap-y-2 text-xs">
             <span className="text-muted-foreground">Rule Name</span>
 
             <span className="text-foreground font-semibold">
@@ -188,7 +188,7 @@ export default function Step13({ form, onCancel ,setForm}) {
         <div className="flex gap-3">
           <button
             type="button"
-            className="inline-flex h-10 items-center gap-2 rounded-md border border-border bg-card px-5 font-mono text-xs text-foreground hover:bg-secondary transition-colors cursor-pointer"
+            className="inline-flex h-10 items-center gap-2 rounded-md border border-border bg-card px-5 text-xs text-foreground hover:bg-secondary transition-colors cursor-pointer"
           >
             View Rule Details
           </button>
@@ -200,7 +200,7 @@ export default function Step13({ form, onCancel ,setForm}) {
               onCancel()
               setForm(INITIAL_FORM)
             }}
-            className="inline-flex h-10 items-center gap-2 rounded-md bg-primary px-5 font-mono text-xs font-bold text-primary-foreground hover:bg-primary/90 shadow-glow-primary transition-colors cursor-pointer"
+            className="inline-flex h-10 items-center gap-2 rounded-md bg-brand px-5 text-xs font-semibold text-primary-foreground hover:brightness-110 shadow-glow-primary transition-colors cursor-pointer"
           >
             <Plus className="size-3.5" />
             Create Another Rule
@@ -215,11 +215,11 @@ export default function Step13({ form, onCancel ,setForm}) {
 
       <Panel className="p-4">
         <div className="flex items-center justify-between mb-3">
-          <p className="font-mono text-[10px] uppercase tracking-widest text-muted-foreground">
+          <p className="text-[11px] uppercase tracking-widest text-muted-foreground">
             Review Checklist
           </p>
 
-          <span className="font-mono text-[10px] text-primary">
+          <span className="text-[11px] text-primary">
             {checklist.length}/{checklist.length} Completed
           </span>
         </div>
@@ -232,7 +232,7 @@ export default function Step13({ form, onCancel ,setForm}) {
             >
               <CheckCircle className="size-3.5 text-primary shrink-0" />
 
-              <span className="font-mono text-[10px] text-foreground">
+              <span className="text-[11px] text-foreground">
                 {item}
               </span>
             </div>
@@ -241,98 +241,98 @@ export default function Step13({ form, onCancel ,setForm}) {
       </Panel>
 
       <Panel className="p-5">
-          <p className="font-mono text-[10px] uppercase tracking-widest text-muted-foreground mb-4">
+          <p className="text-[11px] uppercase tracking-widest text-muted-foreground mb-4">
           {isDisk ? "DISK RULE SUMMARY" : "Rule Summary"}
         </p>
 
         <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-x-6 gap-y-4">
 
           <div>
-            <p className="font-mono text-[10px] text-muted-foreground">
+            <p className="text-[11px] text-muted-foreground">
               Rule Name
             </p>
 
-            <p className="font-mono text-xs text-foreground font-semibold">
+            <p className="text-xs text-foreground font-semibold">
               {form.ruleName || "Not provided"}
             </p>
           </div>
 
           <div>
-            <p className="font-mono text-[10px] text-muted-foreground">
+            <p className="text-[11px] text-muted-foreground">
               Status
             </p>
 
-            <p className="font-mono text-xs text-primary font-semibold">
+            <p className="text-xs text-primary font-semibold">
               {form.enabled ? "Enabled" : "Disabled"}
             </p>
           </div>
 
           <div>
-            <p className="font-mono text-[10px] text-muted-foreground">
+            <p className="text-[11px] text-muted-foreground">
               Priority
             </p>
 
-            <p className="font-mono text-xs text-foreground font-semibold">
+            <p className="text-xs text-foreground font-semibold">
               {form.priority || "Medium"}
             </p>
           </div>
 
           <div>
-            <p className="font-mono text-[10px] text-muted-foreground">
+            <p className="text-[11px] text-muted-foreground">
               Severity
             </p>
 
-            <p className="font-mono text-xs text-warning font-semibold">
+            <p className="text-xs text-warning font-semibold">
               {form.severity || "Warning"}
             </p>
           </div>
 
           <div>
-            <p className="font-mono text-[10px] text-muted-foreground">
+            <p className="text-[11px] text-muted-foreground">
               Owner
             </p>
 
-            <p className="font-mono text-xs text-foreground">
+            <p className="text-xs text-foreground">
               {form.owner || "Not specified"}
             </p>
           </div>
 
           <div>
-            <p className="font-mono text-[10px] text-muted-foreground">
+            <p className="text-[11px] text-muted-foreground">
               Environment
             </p>
 
-            <p className="font-mono text-xs text-foreground">
+            <p className="text-xs text-foreground">
               {form.environment || "Not specified"}
             </p>
           </div>
 
           <div>
-            <p className="font-mono text-[10px] text-muted-foreground">
+            <p className="text-[11px] text-muted-foreground">
               Region
             </p>
 
-            <p className="font-mono text-xs text-foreground">
+            <p className="text-xs text-foreground">
               {form.region || "Not specified"}
             </p>
           </div>
 
           <div>
-            <p className="font-mono text-[10px] text-muted-foreground">
+            <p className="text-[11px] text-muted-foreground">
               Monitor Source
             </p>
 
-            <p className="font-mono text-xs text-foreground">
+            <p className="text-xs text-foreground">
               {form.monitorSource || "Not specified"}
             </p>
           </div>
 
           <div className="col-span-2 md:col-span-3 lg:col-span-4">
-            <p className="font-mono text-[10px] text-muted-foreground">
+            <p className="text-[11px] text-muted-foreground">
               Description
             </p>
 
-            <p className="font-mono text-xs text-foreground leading-relaxed">
+            <p className="text-xs text-foreground leading-relaxed">
               {form.description || "Not provided"}
             </p>
           </div>
@@ -340,8 +340,8 @@ export default function Step13({ form, onCancel ,setForm}) {
       </Panel>
 
       {isDisk && <Panel className="p-4">
-        <p className="font-mono text-[10px] uppercase tracking-widest text-muted-foreground mb-3">Disk Monitoring & Condition</p>
-        <div className="grid grid-cols-2 md:grid-cols-4 gap-3 font-mono text-xs">
+        <p className="text-[11px] uppercase tracking-widest text-muted-foreground mb-3">Disk Monitoring & Condition</p>
+        <div className="grid grid-cols-2 md:grid-cols-4 gap-3 text-xs">
           <div><p className="text-muted-foreground">Metric</p><p>{diskMetric}</p></div>
           <div><p className="text-muted-foreground">Unit</p><p>{diskUnit}</p></div>
           <div><p className="text-muted-foreground">Target Type</p><p>{form.targetType || "Host"}</p></div>
@@ -355,11 +355,11 @@ export default function Step13({ form, onCancel ,setForm}) {
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
 
         <Panel className="p-4">
-          <p className="font-mono text-[10px] uppercase tracking-widest text-muted-foreground mb-3">
+          <p className="text-[11px] uppercase tracking-widest text-muted-foreground mb-3">
             Scope
           </p>
 
-          <div className="space-y-2 font-mono text-xs">
+          <div className="space-y-2 text-xs">
 
             <div className="flex gap-3">
               <span className="text-muted-foreground w-24 shrink-0">
@@ -394,48 +394,48 @@ export default function Step13({ form, onCancel ,setForm}) {
         </Panel>
 
         <Panel className="p-4">
-          <p className="font-mono text-[10px] uppercase tracking-widest text-muted-foreground mb-3">
+          <p className="text-[11px] uppercase tracking-widest text-muted-foreground mb-3">
             Monitoring Overview
           </p>
 
           <div className="grid grid-cols-2 gap-3">
 
             <div className="rounded-md border border-border bg-card p-3">
-              <p className="font-mono text-[10px] text-muted-foreground">
+              <p className="text-[11px] text-muted-foreground">
                 Source
               </p>
 
-              <p className="font-mono text-xs text-foreground mt-1">
+              <p className="text-xs text-foreground mt-1">
                 {form.monitorSource || "Not specified"}
               </p>
             </div>
 
             <div className="rounded-md border border-border bg-card p-3">
-              <p className="font-mono text-[10px] text-muted-foreground">
+              <p className="text-[11px] text-muted-foreground">
                 Targets
               </p>
 
-              <p className="font-mono text-sm text-primary font-semibold mt-1">
+              <p className="text-sm text-primary font-semibold mt-1">
                 {targets.length}
               </p>
             </div>
 
             <div className="rounded-md border border-border bg-card p-3">
-              <p className="font-mono text-[10px] text-muted-foreground">
+              <p className="text-[11px] text-muted-foreground">
                 Metrics
               </p>
 
-              <p className="font-mono text-sm text-primary font-semibold mt-1">
+              <p className="text-sm text-primary font-semibold mt-1">
                 {totalMetrics}
               </p>
             </div>
 
             <div className="rounded-md border border-border bg-card p-3">
-              <p className="font-mono text-[10px] text-muted-foreground">
+              <p className="text-[11px] text-muted-foreground">
                 Trigger Conditions
               </p>
 
-              <p className="font-mono text-sm text-primary font-semibold mt-1">
+              <p className="text-sm text-primary font-semibold mt-1">
                 {totalConditions}
               </p>
             </div>
@@ -446,18 +446,18 @@ export default function Step13({ form, onCancel ,setForm}) {
 
       <Panel className="p-4">
         <div className="flex items-center justify-between mb-3">
-          <p className="font-mono text-[10px] uppercase tracking-widest text-muted-foreground">
+          <p className="text-[11px] uppercase tracking-widest text-muted-foreground">
             Targets & Metrics
           </p>
 
-          <span className="font-mono text-[10px] text-muted-foreground">
+          <span className="text-[11px] text-muted-foreground">
             {targets.length} target{targets.length !== 1 ? "s" : ""}
           </span>
         </div>
 
         {targets.length === 0 ? (
           <div className="rounded-md border border-dashed border-border p-4 text-center">
-            <p className="font-mono text-xs text-muted-foreground">
+            <p className="text-xs text-muted-foreground">
               No targets configured.
             </p>
           </div>
@@ -473,7 +473,7 @@ export default function Step13({ form, onCancel ,setForm}) {
                     {getTargetName(target)}
                   </span>
 
-                  <span className="rounded border border-border px-2 py-0.5 font-mono text-[9px] text-muted-foreground">
+                  <span className="rounded border border-border px-2 py-0.5 font-mono text-[10px] text-muted-foreground">
                     {target.type || "target"}
                   </span>
                 </div>
@@ -486,7 +486,7 @@ export default function Step13({ form, onCancel ,setForm}) {
                         key={`${metric.name}-${metricIndex}`}
                         className="rounded-md border border-border/70 bg-secondary/10 p-2.5"
                       >
-                        <p className="font-mono text-[11px] text-foreground font-semibold">
+                        <p className="text-[11px] text-foreground font-semibold">
                           {metric.name || "Unnamed metric"}
                         </p>
 
@@ -507,7 +507,7 @@ export default function Step13({ form, onCancel ,setForm}) {
                             )}
                           </div>
                         ) : (
-                          <p className="mt-1 font-mono text-[10px] text-muted-foreground">
+                          <p className="mt-1 text-[10px] text-muted-foreground">
                             No conditions configured.
                           </p>
                         )}
@@ -515,7 +515,7 @@ export default function Step13({ form, onCancel ,setForm}) {
                     ))}
                   </div>
                 ) : (
-                  <p className="font-mono text-[10px] text-muted-foreground">
+                  <p className="text-[10px] text-muted-foreground">
                     No metrics configured.
                   </p>
                 )}
@@ -534,7 +534,7 @@ export default function Step13({ form, onCancel ,setForm}) {
 
               {(isDisk ? diskActions : actions).length === 0 ? (
             <div className="rounded-md border border-dashed border-border p-3">
-              <p className="font-mono text-xs text-muted-foreground">
+              <p className="text-xs text-muted-foreground">
                 No actions configured.
               </p>
             </div>
@@ -678,7 +678,7 @@ export default function Step13({ form, onCancel ,setForm}) {
                           {condition.metric || form.recoveryMetric || "Unknown metric"}
                         </span>
 
-                        <span className="text-[9px] text-muted-foreground">
+                        <span className="text-[10px] text-muted-foreground">
                           Condition {index + 1}
                         </span>
                       </div>
@@ -705,7 +705,7 @@ export default function Step13({ form, onCancel ,setForm}) {
           <div className="space-y-3">
 
             <div>
-              <p className="font-mono text-[10px] text-muted-foreground mb-1">
+              <p className="text-[10px] text-muted-foreground mb-1">
                 Events
               </p>
 
@@ -721,14 +721,14 @@ export default function Step13({ form, onCancel ,setForm}) {
                   ))}
                 </div>
               ) : (
-                <p className="font-mono text-xs text-muted-foreground">
+                <p className="text-xs text-muted-foreground">
                   None configured
                 </p>
               )}
             </div>
 
             <div>
-              <p className="font-mono text-[10px] text-muted-foreground mb-1">
+              <p className="text-[10px] text-muted-foreground mb-1">
                 Channels
               </p>
 
@@ -740,7 +740,7 @@ export default function Step13({ form, onCancel ,setForm}) {
             </div>
 
             <div>
-              <p className="font-mono text-[10px] text-muted-foreground mb-1">
+              <p className="text-[10px] text-muted-foreground mb-1">
                 Recipients
               </p>
 
@@ -808,7 +808,7 @@ export default function Step13({ form, onCancel ,setForm}) {
       </div>
 
       <Panel className="p-4">
-        <p className="font-mono text-[10px] uppercase tracking-widest text-muted-foreground mb-2">
+        <p className="font-mono text-[11px] uppercase tracking-widest text-muted-foreground mb-2">
           Rule Logic
         </p>
 
@@ -841,7 +841,7 @@ export default function Step13({ form, onCancel ,setForm}) {
         {/*      console.error(error);*/}
         {/*    }*/}
         {/*  }}*/}
-        {/*  className="inline-flex h-9 items-center gap-2 rounded-md bg-primary px-6 font-mono text-xs font-bold tracking-wide text-primary-foreground hover:bg-primary/90 shadow-glow-primary transition-colors cursor-pointer"*/}
+        {/*  className="inline-flex h-9 items-center gap-2 rounded-md bg-brand px-6 text-xs font-semibold tracking-wide text-primary-foreground hover:brightness-110 shadow-glow-primary transition-colors cursor-pointer"*/}
         {/*>*/}
         {/*  Create Rule*/}
         {/*  <ArrowRight className="size-3.5" />*/}
@@ -876,7 +876,7 @@ export default function Step13({ form, onCancel ,setForm}) {
         {/*          }*/}
         {/*        }}*/}
 
-        {/*    className="inline-flex h-9 items-center gap-2 rounded-md bg-primary px-6 font-mono text-xs font-bold tracking-wide text-primary-foreground hover:bg-primary/90 shadow-glow-primary transition-colors cursor-pointer"*/}
+        {/*    className="inline-flex h-9 items-center gap-2 rounded-md bg-brand px-6 text-xs font-semibold tracking-wide text-primary-foreground hover:brightness-110 shadow-glow-primary transition-colors cursor-pointer"*/}
         {/*  >*/}
         {/*    Create Rule*/}
         {/*    <ArrowRight className="size-3.5" />*/}
@@ -941,7 +941,7 @@ export default function Step13({ form, onCancel ,setForm}) {
       alert(error?.message || "Failed to create rule");
     }
   }}
-  className="inline-flex h-9 items-center gap-2 rounded-md bg-primary px-6 font-mono text-xs font-bold tracking-wide text-primary-foreground hover:bg-primary/90 shadow-glow-primary transition-colors cursor-pointer"
+  className="inline-flex h-9 items-center gap-2 rounded-md bg-brand px-6 text-xs font-semibold tracking-wide text-primary-foreground hover:brightness-110 shadow-glow-primary transition-colors cursor-pointer"
 >
   Create Rule
   <ArrowRight className="size-3.5" />

@@ -127,7 +127,7 @@ export default function ActiveAlertsList({
         title="Active Incidents"
         icon={TriangleAlert}
         action={
-          <span className="font-mono text-[10px] text-muted-foreground">
+          <span className="font-mono text-[11px] text-muted-foreground">
             {activeCount} Active
           </span>
         }
@@ -154,7 +154,7 @@ export default function ActiveAlertsList({
                 hover:bg-secondary/50
                 ${
                   isSelected
-                    ? 'border-yellow-500 bg-yellow-500/5'
+                    ? 'border-warning bg-warning/5'
                     : ""
                 }
               `}
@@ -179,7 +179,7 @@ export default function ActiveAlertsList({
                 {a.title}
               </h4>
 
-              <span className="mt-1 inline-block font-mono text-[9px] uppercase tracking-wider text-primary">
+              <span className="mt-1 inline-block font-mono text-[10px] uppercase tracking-wider text-primary">
                 {a.category || 'unknown category'}
               </span>
 
@@ -212,7 +212,7 @@ export default function ActiveAlertsList({
                 <div>
                   {a.acked ? (
 
-                    <span className="rounded border border-border bg-secondary px-2 py-1 font-mono text-[9px] uppercase tracking-wider text-muted-foreground">
+                    <span className="rounded border border-border bg-secondary px-2 py-1 font-mono text-[10px] uppercase tracking-wider text-muted-foreground">
                       Acknowledged
                     </span>
 
@@ -230,9 +230,9 @@ export default function ActiveAlertsList({
                         tracking-wider
                         ${
                           isCritical
-                            ? 'border-yellow-500/50 bg-yellow-500/10 text-yellow-400'
+                            ? 'border-warning/50 bg-warning/10 text-warning'
                             : isWarning
-                              ? 'border-blue-500/50 bg-blue-500/10 text-blue-400'
+                              ? 'border-accent/50 bg-accent/10 text-accent'
                               : 'border-border bg-secondary text-muted-foreground'
                         }
                       `}
@@ -360,7 +360,7 @@ export default function ActiveAlertsList({
         {activeSnapshotError && (
           <div
             role="alert"
-            className="rounded-md border border-destructive/40 bg-destructive/5 p-3 font-mono text-[10px] text-destructive"
+            className="rounded-md border border-destructive/40 bg-destructive/5 p-3 font-mono text-[11px] text-destructive"
           >
             Current-run Disk alerts are unavailable: {activeSnapshotError}
           </div>

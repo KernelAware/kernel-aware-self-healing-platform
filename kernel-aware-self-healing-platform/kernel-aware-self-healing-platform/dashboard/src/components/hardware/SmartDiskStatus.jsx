@@ -218,7 +218,7 @@ export default function SmartDiskStatus() {
                   {disk.name}
                 </span>
 
-                <div className="font-mono text-[10px] text-muted-foreground">
+                <div className="font-mono text-[11px] text-muted-foreground">
                   {disk.device}
                 </div>
               </div>
